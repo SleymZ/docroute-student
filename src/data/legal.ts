@@ -31,8 +31,8 @@ export const legalInfo = {
   minimumAccountAge: 16,
   /** Date the current versions of the documents take effect. */
   termsUpdated: "2026-11-09",
-  privacyUpdated: "2026-11-21",
-  cookiesUpdated: "2026-11-16",
+  privacyUpdated: "2026-12-07",
+  cookiesUpdated: "2026-12-07",
   /** Slovak data protection authority, where anyone can complain. */
   supervisoryAuthority: {
     name: "Office for Personal Data Protection of the Slovak Republic (Úrad na ochranu osobných údajov SR)",
@@ -49,7 +49,8 @@ export const legalPages = [
 
 /**
  * Everything DocRoute keeps in the browser. Only strictly necessary items:
- * no analytics, advertising or third-party tracking. The Cookie Policy
+ * no advertising or third-party tracking (visit statistics store nothing
+ * on the device). The Cookie Policy
  * renders this list, so it must stay in sync with the code (tests check the
  * keys against the source).
  */

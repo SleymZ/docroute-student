@@ -71,9 +71,9 @@ const dataRows = [
     kept: `At most ${FEEDBACK_KEEP_MONTHS} months.`,
   },
   {
-    what: "Visit statistics, only if you choose \u201cAccept all\u201d on the cookie banner: page address without the part after \u201c?\u201d (except campaign tags such as utm_source that say which of our posts or channels a link came from), referring site, country or region, browser, operating system and device type. No cookies; a visit is recognised by a hash that is discarded after 24 hours. We see only totals.",
+    what: "Visit statistics, unless you choose \u201cNecessary only\u201d on the cookie banner or your browser sends Global Privacy Control: page address without the part after \u201c?\u201d (except campaign tags such as utm_source that say which of our posts or channels a link came from), referring site, country or region, browser, operating system and device type. No cookies; a visit is recognised by a hash that is discarded after 24 hours. We see only totals.",
     why: "To see which pages are used and where people get stuck.",
-    basis: "Your consent (Art. 6(1)(a)), which you can withdraw on the Cookies page at any time.",
+    basis: "Legitimate interest in knowing how the site is used and which of our posts bring visitors (Art. 6(1)(f)). You can object at any time by choosing \u201cNecessary only\u201d on the Cookies page.",
     kept: "Aggregated by Vercel under its Web Analytics terms.",
   },
   {
@@ -104,7 +104,7 @@ const processors = [
   },
   {
     name: "Vercel, Inc.",
-    role: "Hosting: delivers the website, records technical logs and, only with \u201cAccept all\u201d, counts visits (Web Analytics).",
+    role: "Hosting: delivers the website, records technical logs and counts visits without cookies (Web Analytics), unless you choose \u201cNecessary only\u201d.",
     link: "https://vercel.com/legal/privacy-policy",
   },
   {
@@ -145,8 +145,8 @@ export default function PrivacyPage() {
           <ul>
             <li>
               No advertising, no tracking across sites, no selling of data.
-              Anonymous visit statistics only if you choose &ldquo;Accept
-              all&rdquo;.
+              Anonymous visit statistics without cookies; you can turn them
+              off with &ldquo;Necessary only&rdquo;.
             </li>
             <li>
               Nothing is shared with universities, employers or authorities.
@@ -346,8 +346,9 @@ export default function PrivacyPage() {
       <h2>8. Cookies</h2>
       <p>
         DocRoute uses strictly necessary cookies and browser storage, for
-        example to keep you signed in, and cookieless visit statistics only
-        if you choose &ldquo;Accept all&rdquo;. Details are in the{" "}
+        example to keep you signed in, and anonymous visit statistics without
+        cookies, which you can turn off with &ldquo;Necessary only&rdquo;.
+        Details are in the{" "}
         <Link href="/cookies">Cookie Policy</Link>.
       </p>
 

@@ -65,6 +65,22 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Visit statistics for everyone, without cookies (2026-12-07)
+
+Owner decision 2026-12-07 (before the ad campaign): count every visit with
+cookieless Vercel Web Analytics, not only after "Accept all".
+`statisticsAllowed()` in `src/lib/cookie-consent.ts`: on unless the visitor
+chose "Necessary only" (banner or /cookies) or the browser sends Global
+Privacy Control; `ConsentedAnalytics` uses it for loading and for every
+event (`beforeSend`). Query strings are still dropped except safe `utm_*`.
+Banner (long and phone text), Cookie Policy and Privacy Policy rewritten:
+legal basis for statistics is now legitimate interest (Art. 6(1)(f)) with
+objection via "Necessary only"; dates 2026-12-07. Banner translated
+ru/es/zh/hi (legal pages stay English, as before). Tests:
+`tests/feedback-analytics.test.ts`, `tests/legal.test.ts`. Note: the UTM
+panel in Vercel still needs Pro + Web Analytics Plus; on Hobby use the
+`/go/` short links. Sign-ups are counted in Supabase (`auth.users`).
+
 ## Home like the Airbnb mockup (2026-12-06, night)
 
 Owner picked mockup "Variant 4 B" (light, like Airbnb) on the design canvas

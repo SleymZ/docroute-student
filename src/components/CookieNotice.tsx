@@ -36,16 +36,17 @@ export function CookieNotice() {
           Cookies on DocRoute
         </p>
         <p className={styles.long}>
-          We use necessary cookies to keep you signed in and remember your
-          progress. With &ldquo;Accept all&rdquo; we also count visits with
-          cookieless, anonymous statistics (Vercel Web Analytics) to improve
-          the site. No ads, no tracking across sites. <Link href="/cookies">Details and settings</Link>
+          We use only necessary cookies, to keep you signed in and remember
+          your progress. To improve the site we count visits with anonymous
+          statistics that use no cookies (Vercel Web Analytics); choose
+          &ldquo;Necessary only&rdquo; to turn them off. No ads, no tracking
+          across sites. <Link href="/cookies">Details and settings</Link>
         </p>
         {/* Phones: the same facts in one line, so the banner does not cover
             a third of the screen. */}
         <p className={styles.short}>
-          Necessary cookies only; &ldquo;Accept all&rdquo; adds anonymous
-          statistics without cookies. No ads. <Link href="/cookies">Details</Link>
+          Necessary cookies only, plus anonymous statistics without cookies.
+          No ads. <Link href="/cookies">Details</Link>
         </p>
       </div>
       <div className={styles.buttons}>

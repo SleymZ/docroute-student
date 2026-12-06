@@ -1797,8 +1797,6 @@
 "We have not yet verified a {0} {1} programme here for the {2} intake. The institution remains visible in the country directory.": "Мы ещё не проверили здесь программу {0} {1} на набор {2}. Заведение остаётся в каталоге страны.",
 "We have not yet verified whether this institution offers {0}. It is shown as part of the complete country directory.": "Мы ещё не проверили, есть ли здесь «{0}». Заведение показано как часть полного каталога страны.",
 "We show conditions and missing information — never a made-up match percentage.": "Мы показываем условия и недостающие данные — никогда не выдуманный процент совпадения.",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites.": "Мы используем необходимые cookies, чтобы вы оставались в аккаунте и сохранялся прогресс. С «Принять все» мы также считаем посещения анонимной статистикой без cookies (Vercel Web Analytics), чтобы улучшать сайт. Без рекламы и без отслеживания между сайтами.",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites. <0/>": "Мы используем необходимые cookies, чтобы вы оставались в аккаунте и сохранялся прогресс. С «Принять все» мы также считаем посещения анонимной статистикой без cookies (Vercel Web Analytics), чтобы улучшать сайт. Без рекламы и без отслеживания между сайтами. <0/>",
 "We use your education, every language you know, and available evidence to explain which admission route fits — without hiding missing requirements behind a percentage.": "Мы используем ваше образование, все языки, которые вы знаете, и имеющиеся основания, чтобы объяснить, какой способ поступления подходит, — не пряча недостающие требования за процентом.",
 "We will add universities and document requirements only after reviewing official sources.": "Мы добавим университеты и требования к документам только после проверки официальных источников.",
 "We will not convert a foreign grade scale automatically. It is stored as context and marked for official review.": "Мы не пересчитываем иностранную шкалу оценок автоматически. Она сохраняется как контекст и отмечается для официальной проверки.",
@@ -2044,9 +2042,7 @@
 "“Verified” means a full route built from the university's official rules for the intake. “Rules checked” means we read the official rules and list them, but the route is not built yet. <0/>": "«Проверено» — полный маршрут по официальным правилам университета на этот набор. «Правила проверены» — мы прочитали официальные правила и показываем их, но маршрут ещё не построен. <0/>",
 "← Earlier comments": "← Более ранние комментарии",
 "← Newer": "← Новее",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads. <0/>": "Только необходимые cookies; «Принять все» добавляет анонимную статистику без cookies. Без рекламы. <0/>",
 "Details": "Подробнее",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads.": "Только необходимые cookies; «Принять все» добавляет анонимную статистику без cookies. Без рекламы.",
 "<0/> After the admission letter you also need a residence permit. In Slovakia the police may take up to {0} days to decide, in Czechia up to {1} days, so plan it as soon as you are admitted. <1/> · <2/>": "<0/> После письма о зачислении нужен ещё вид на жительство. В Словакии полиция может решать до {0} дней, в Чехии — до {1} дней, поэтому займитесь им сразу после зачисления. <1/> · <2/>",
 "Not an EU, EEA or Swiss citizen?": "Вы не гражданин ЕС, ЕЭЗ или Швейцарии?",
 "<0/> Checked {0}": "<0/> Проверено {0}",
@@ -2456,5 +2452,9 @@
 "Every step with its deadline, a link to the official page and the date it was checked. Free, no ads.": "Каждый шаг со сроком, ссылкой на официальную страницу и датой проверки. Бесплатно, без рекламы.",
 "Žilina": "Жилина",
 "Hradec Králové": "Градец-Кралове",
-"Photo:": "Фото:"
+"Photo:": "Фото:",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites.": "Мы используем только необходимые cookies: чтобы вы оставались в аккаунте и сохранялся прогресс. Чтобы улучшать сайт, мы считаем визиты анонимной статистикой без cookies (Vercel Web Analytics); выберите «Только необходимые», чтобы её отключить. Без рекламы и без слежки на других сайтах.",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites. <0/>": "Мы используем только необходимые cookies: чтобы вы оставались в аккаунте и сохранялся прогресс. Чтобы улучшать сайт, мы считаем визиты анонимной статистикой без cookies (Vercel Web Analytics); выберите «Только необходимые», чтобы её отключить. Без рекламы и без слежки на других сайтах. <0/>",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads.": "Только необходимые cookies и анонимная статистика без cookies. Без рекламы.",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads. <0/>": "Только необходимые cookies и анонимная статистика без cookies. Без рекламы. <0/>"
 }

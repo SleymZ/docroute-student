@@ -52,14 +52,15 @@ test("analytics keep only safe campaign tags, so a post's link can be counted", 
   assert.equal(stripQuery("/home?utm_source=ig"), "/home");
 });
 
-test("statistics load only after Accept all, in production", () => {
+test("cookieless statistics run for everyone except Necessary only, in production", () => {
   const loader = read("src/components/ConsentedAnalytics.tsx");
-  assert.match(loader, /if \(hasOptionalConsent\(\)\) load\(\)/);
-  assert.match(loader, /prepareAnalyticsEvent\(event, hasOptionalConsent\(\)\)/);
+  assert.match(loader, /if \(statisticsAllowed\(\)\) load\(\)/);
+  assert.match(loader, /prepareAnalyticsEvent\(event, statisticsAllowed\(\)\)/);
+  assert.doesNotMatch(loader, /hasOptionalConsent/);
   assert.match(loader, /NEXT_PUBLIC_VERCEL_ENV !== "production"/);
   assert.match(read("src/app/layout.tsx"), /<ConsentedAnalytics \/>/);
   assert.match(read("src/app/cookies/page.tsx"), /Vercel\s+Web Analytics/);
-  assert.match(read("src/app/privacy/page.tsx"), /Visit statistics, only if you choose/);
+  assert.match(read("src/app/privacy/page.tsx"), /Visit statistics, unless you choose \\u201cNecessary only\\u201d/);
 });
 
 test("every route page asks for feedback", () => {
@@ -67,4 +68,27 @@ test("every route page asks for feedback", () => {
     assert.match(read(`src/components/${screen}.tsx`), /<FeedbackForm route=/, screen);
   }
   assert.match(read("src/components/SiteFooter.tsx"), /href="\/feedback"/);
+});
+
+test("statistics are on by default, off after Necessary only or with Global Privacy Control", async () => {
+  const store = new Map<string, string>();
+  const nav: { globalPrivacyControl?: boolean } = {};
+  (globalThis as unknown as { window: unknown }).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    },
+    navigator: nav,
+    dispatchEvent: () => true,
+  };
+  const { statisticsAllowed, saveCookieConsent } = await import("../src/lib/cookie-consent");
+  assert.equal(statisticsAllowed(), true); // no choice yet
+  saveCookieConsent("all");
+  assert.equal(statisticsAllowed(), true);
+  saveCookieConsent("necessary");
+  assert.equal(statisticsAllowed(), false);
+  saveCookieConsent("all");
+  nav.globalPrivacyControl = true;
+  assert.equal(statisticsAllowed(), false);
+  delete (globalThis as unknown as { window?: unknown }).window;
 });
