@@ -2439,5 +2439,9 @@
 "A route looks like this: every step with its deadline and official link.": "路线就是这样：每一步都有截止日期和官方链接。",
 "Where routes exist": "已有路线的国家",
 "Work, family and business": "工作、家庭和创业",
-"The other EU countries: official links for every step.": "其他欧盟国家：每一步都有官方链接。"
+"The other EU countries: official links for every step.": "其他欧盟国家：每一步都有官方链接。",
+"This is what you get after the form": "填完表单后你会得到这些",
+"decision in up to {0} days": "最多 {0} 天内作出决定",
+"work up to {0} h a month": "每月最多工作 {0} 小时",
+"Also open now": "现在还开放的"
 }

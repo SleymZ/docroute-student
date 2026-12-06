@@ -41,7 +41,7 @@ test("/home: an example route from live data beside the form, the map below with
   assert.match(read("src/app/home/page.tsx"), /className="phone-route-preview"/);
   for (const locale of ["ru", "es", "zh", "hi"]) {
     const catalog = JSON.parse(read(`src/i18n/catalogs/${locale}.json`));
-    for (const key of ["Where routes exist", "Checked route", "A route looks like this: every step with its deadline and official link."]) {
+    for (const key of ["Where routes exist", "Checked route", "This is what you get after the form"]) {
       assert.ok(catalog[key], `${locale}: ${key}`);
     }
   }

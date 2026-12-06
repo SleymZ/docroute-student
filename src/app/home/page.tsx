@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { Header } from "@/components/Header";
-import { HomeSections } from "@/components/home/HomeSections";
+import { HomeProof, HomeSections } from "@/components/home/HomeSections";
 import { PhoneHero } from "@/components/home/PhoneHero";
 import { HomeCoverage, RoutePreview } from "@/components/home/RoutePreview";
 import { RoutePlanner } from "@/components/RoutePlanner";
@@ -34,7 +34,7 @@ export default async function Home() {
         <PhoneHero today={today} />
         <RoutePlanner
           initialDocumentCountry={initialDocumentCountry}
-          preview={<RoutePreview today={today} locale={locale} />}
+          preview={<RoutePreview today={today} locale={locale} footer={<HomeProof placement="hero" today={today} />} />}
         />
         {/* Phones: the example route follows the form (the hero column is hidden). */}
         <div className="phone-route-preview">

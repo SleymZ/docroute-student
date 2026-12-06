@@ -2,13 +2,25 @@
    screens; after the form on phones) and "Where routes exist" with the map.
    Owner decision 2026-12-06 ("option 3"). */
 
+/* A framed panel (owner feedback 2026-12-06 "a bit empty"): a soft coral
+   light and a dot grid behind the phone, so the column reads as one card
+   level with the form. */
 .preview {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  align-content: center;
+  align-content: space-between;
   justify-items: center;
   gap: 18px;
   margin: 0;
-  padding: 28px 0 8px;
+  padding: 28px 28px 24px;
+  overflow: hidden;
+  border: 1px solid light-dark(#cfdfe6, rgba(132, 184, 206, 0.2));
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 38%, light-dark(rgba(212, 80, 47, 0.12), rgba(255, 121, 95, 0.12)), transparent 55%),
+    radial-gradient(circle, light-dark(rgba(16, 43, 56, 0.12), rgba(132, 184, 206, 0.12)) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    light-dark(rgba(255, 255, 255, 0.7), rgba(9, 26, 37, 0.7));
 }
 
 /* The phone and the badges around it; the badges sit on the empty right
@@ -18,7 +30,37 @@
   z-index: 0;
   display: grid;
   justify-items: center;
-  width: min(600px, 100%);
+  width: min(660px, 100%);
+}
+
+.head {
+  justify-self: stretch;
+  display: grid;
+  gap: 4px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.headTitle {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.stageNote {
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .glow {
@@ -38,9 +80,9 @@
   position: relative;
   display: grid;
   align-content: start;
-  gap: 10px;
-  width: min(360px, 100%);
-  padding: 16px 14px 22px;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 18px 18px 26px;
   border: 10px solid light-dark(#dbe7ec, #1a2d3a);
   border-radius: 42px;
   background: light-dark(#ffffff, #07121b);
@@ -71,7 +113,7 @@
 
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -80,7 +122,7 @@
 .subtitle {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -102,8 +144,8 @@
 }
 
 .stage {
-  margin: 4px 0 0;
-  font-size: 13px;
+  margin: 8px 0 0;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -114,22 +156,22 @@
 
 .step {
   display: grid;
-  gap: 3px;
-  padding: 11px 13px;
+  gap: 5px;
+  padding: 15px 17px;
   border: 1px solid light-dark(#d4e2e8, rgba(132, 184, 206, 0.2));
   border-radius: 14px;
   background: light-dark(#f4f8fa, #102633);
 }
 
 .step strong {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .step span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -139,7 +181,7 @@
 
 .stepActive span {
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .stepActive em {
@@ -193,18 +235,100 @@
 }
 
 .badgeFree {
-  bottom: 10px;
-  left: 30px;
+  bottom: -16px;
+  left: 40px;
   border-color: var(--coral);
   font-weight: 600;
 }
 
-.caption {
-  max-width: 340px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+/* Wide-screen panel only: two more open deadlines under the phone. */
+.also {
+  justify-self: stretch;
+  display: grid;
+  gap: 10px;
+}
+
+.also ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.also a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid light-dark(#d4e2e8, rgba(132, 184, 206, 0.22));
+  border-radius: 14px;
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(16, 38, 51, 0.85));
+  color: var(--text);
+  text-decoration: none;
+}
+
+.also a:hover {
+  border-color: var(--coral);
+}
+
+.also a > svg {
+  color: var(--coral);
+}
+
+.alsoDate {
+  display: grid;
+  gap: 2px;
   text-align: center;
+}
+
+.alsoDate b {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.alsoDate em {
+  color: var(--coral);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.alsoText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alsoText strong,
+.alsoText span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alsoText strong {
+  font-size: 14px;
+}
+
+.alsoText span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1199px) {
+  .also {
+    display: none;
+  }
+}
+
+/* The wide-screen panel carries the numbers strip (footer) at the bottom. */
+.preview > ul:last-child {
+  justify-self: stretch;
 }
 
 /* Floating badges only where there is room beside the phone. */
@@ -214,9 +338,17 @@
   }
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 700px) {
   .preview {
-    padding-top: 8px;
+    padding: 20px 12px 18px;
+  }
+
+  .head {
+    padding-inline: 6px;
+  }
+
+  .headTitle {
+    font-size: 19px;
   }
 }
 

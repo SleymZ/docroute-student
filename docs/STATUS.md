@@ -80,8 +80,14 @@ phone map (`MapArt`, same highlighted countries) beside the countries with
 a checked route, computed from the data (study: SK, CZ; work, family and
 business: SK, CZ, AT, CH, DE) and a link to all countries. The phone hero
 no longer starts with the map; `EuropeMap` is no longer used on /home.
-Entry page `/` and its map are unchanged. Checked locally at 1440, 1024 and
-390 px, dark and light, and in Russian.
+Entry page `/` and its map are unchanged. Owner feedback the same evening
+("a bit empty"): the example is a framed panel with the heading "Example
+route · This is what you get after the form", a larger phone, the residence
+decision time and student work hours from the residence data (Slovakia),
+two more open deadlines ("Also open now", wide screens) and the numbers
+strip at the bottom; the hero no longer keeps a fixed height, so there is
+no empty band above the headline. Checked locally at 1440, 1024 and 390 px,
+dark and light, and in Russian.
 
 ## Home form in three steps with "Find my country" (2026-12-06)
 

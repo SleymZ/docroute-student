@@ -1,3 +1,4 @@
+import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
@@ -7,6 +8,9 @@ import { LOCALE_TAGS, type Locale } from "@/i18n/config";
 import { countryPages, findCountryPage, purposeRoute, type CountryPurpose } from "@/lib/country-list";
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { flagSrc } from "@/lib/flags";
+
+import { czechiaResidenceRules } from "@/data/czechia-residence";
+import { slovakiaResidenceRules } from "@/data/slovakia-residence";
 
 import { MapArt } from "./PhoneHero";
 import styles from "./RoutePreview.module.css";
@@ -23,16 +27,28 @@ function dateFormat(locale: Locale) {
     new Intl.DateTimeFormat(tag, { timeZone: "UTC", ...options }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-export function RoutePreview({ today, locale }: { today: string; locale: Locale }) {
+export function RoutePreview({ today, locale, footer = null }: { today: string; locale: Locale; footer?: React.ReactNode }) {
   const rows = upcomingFacultyDeadlines(verifiedPrograms, today);
   const row =
     rows.find((item) => item.universityId === EXAMPLE_UNIVERSITY && item.category === "Computer Science") ?? rows[0];
   if (!row) return null;
   const dateOf = dateFormat(locale);
   const country = findCountryPage(row.countryCode)?.name ?? row.countryCode;
+  // Longest legal time for the residence decision, from the residence data.
+  const decisionDays =
+    row.countryCode === "SK"
+      ? slovakiaResidenceRules.processingTimeDays
+      : row.countryCode === "CZ"
+        ? czechiaResidenceRules.study.processingDays
+        : null;
+  const workHours = row.countryCode === "SK" ? slovakiaResidenceRules.universityStudentWorkHoursPerMonth : null;
 
   return (
     <figure className={styles.preview}>
+      <figcaption className={styles.head}>
+        <span className={styles.eyebrow}>Example route</span>
+        <span className={styles.headTitle}>This is what you get after the form</span>
+      </figcaption>
       <div className={styles.stageArea}>
         <span className={styles.glow} aria-hidden="true" />
         <div className={styles.device}>
@@ -80,9 +96,11 @@ export function RoutePreview({ today, locale }: { today: string; locale: Locale 
           </p>
           <p className={styles.stage}>
             <b>3</b> Residence permit
+            {decisionDays ? <span className={styles.stageNote}>decision in up to {decisionDays} days</span> : null}
           </p>
           <p className={styles.stage}>
             <b>4</b> After arrival
+            {workHours ? <span className={styles.stageNote}>work up to {workHours} h a month</span> : null}
           </p>
         </div>
         <span className={`${styles.badge} ${styles.badgeSource}`}>
@@ -94,7 +112,32 @@ export function RoutePreview({ today, locale }: { today: string; locale: Locale 
         </span>
         <span className={`${styles.badge} ${styles.badgeFree}`}>Free, no ads</span>
       </div>
-      <figcaption className={styles.caption}>A route looks like this: every step with its deadline and official link.</figcaption>
+      {footer ? (
+        <div className={styles.also}>
+          <p className={styles.eyebrow}>Also open now</p>
+          <ul>
+            {rows
+              .filter((item) => item.key !== row.key)
+              .slice(0, 2)
+              .map((item) => (
+                <li key={item.key}>
+                  <Link href={item.universityHref}>
+                    <span className={styles.alsoDate}>
+                      <b>{dateOf(item.deadline, { day: "numeric", month: "short" })}</b>
+                      <em>{item.daysLeft} days left</em>
+                    </span>
+                    <span className={styles.alsoText}>
+                      <strong>{item.universityName}</strong>
+                      <span>{item.faculty}</span>
+                    </span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ) : null}
+      {footer}
     </figure>
   );
 }

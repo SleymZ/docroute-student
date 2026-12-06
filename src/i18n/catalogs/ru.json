@@ -2439,5 +2439,9 @@
 "A route looks like this: every step with its deadline and official link.": "Так выглядит маршрут: каждый шаг со сроком и официальной ссылкой.",
 "Where routes exist": "Где уже есть маршруты",
 "Work, family and business": "Работа, семья и бизнес",
-"The other EU countries: official links for every step.": "Остальные страны ЕС — официальные ссылки на каждый шаг."
+"The other EU countries: official links for every step.": "Остальные страны ЕС — официальные ссылки на каждый шаг.",
+"This is what you get after the form": "Вот что вы получите после формы",
+"decision in up to {0} days": "решение до {0} дней",
+"work up to {0} h a month": "работа до {0} ч в месяц",
+"Also open now": "Сейчас открыты и другие"
 }

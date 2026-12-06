@@ -828,6 +828,7 @@ a svg {
 @media (min-width: 1200px) {
   .hero.hero-has-preview {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 0;
   }
 }
 
