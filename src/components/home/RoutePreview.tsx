@@ -112,31 +112,6 @@ export function RoutePreview({ today, locale, footer = null }: { today: string; 
         </span>
         <span className={`${styles.badge} ${styles.badgeFree}`}>Free, no ads</span>
       </div>
-      {footer ? (
-        <div className={styles.also}>
-          <p className={styles.eyebrow}>Also open now</p>
-          <ul>
-            {rows
-              .filter((item) => item.key !== row.key)
-              .slice(0, 2)
-              .map((item) => (
-                <li key={item.key}>
-                  <Link href={item.universityHref}>
-                    <span className={styles.alsoDate}>
-                      <b>{dateOf(item.deadline, { day: "numeric", month: "short" })}</b>
-                      <em>{item.daysLeft} days left</em>
-                    </span>
-                    <span className={styles.alsoText}>
-                      <strong>{item.universityName}</strong>
-                      <span>{item.faculty}</span>
-                    </span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </div>
-      ) : null}
       {footer}
     </figure>
   );

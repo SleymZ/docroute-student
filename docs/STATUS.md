@@ -86,7 +86,12 @@ route · This is what you get after the form", a larger phone, the residence
 decision time and student work hours from the residence data (Slovakia),
 two more open deadlines ("Also open now", wide screens) and the numbers
 strip at the bottom; the hero no longer keeps a fixed height, so there is
-no empty band above the headline. Checked locally at 1440, 1024 and 390 px,
+no empty band above the headline. Then "too big on the PC": from 1200 px
+the hero is compact (form column 1.25fr, headline up to 50 px, goal
+buttons in one row with the icon beside the label, step 3 fields side by
+side, a smaller phone that scales with the width, numbers two by two;
+"Also open now" removed), so on 1536×864 the whole form with its button
+and the example fit on the first screen. Checked locally at 1440, 1024 and 390 px,
 dark and light, and in Russian.
 
 ## Home form in three steps with "Find my country" (2026-12-06)

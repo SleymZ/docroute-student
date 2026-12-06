@@ -401,3 +401,36 @@
     transition: transform 180ms ease;
   }
 }
+
+/* Computer, /home with the example route (owner feedback 2026-12-06 "too
+   big on the PC"): a compact form so the whole first screen fits. */
+@media (min-width: 1200px) {
+  :global(.hero-has-preview) .purpose {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  :global(.hero-has-preview) .purpose svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  :global(.hero-has-preview) .purposeRow,
+  :global(.hero-has-preview) .stepBlock {
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+
+  :global(.hero-has-preview) .matchTile {
+    padding: 8px 12px;
+  }
+
+  :global(.hero-has-preview) .matchIcon {
+    width: 32px;
+    height: 32px;
+  }
+}
