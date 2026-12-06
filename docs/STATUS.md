@@ -65,6 +65,24 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Home: an example route instead of the map (2026-12-06, "option 3")
+
+Owner decision 2026-12-06 (mockup "Вариант 3: пример маршрута" on the design
+canvas): on `/home` the right hero column shows a real example route in a
+phone frame (`src/components/home/RoutePreview.tsx`): the University of
+Žilina Computer Science faculty while its deadline is open, else the
+soonest open one, from `upcomingFacultyDeadlines` (deadline, days left,
+official page, fee, language, the four stages) with badges "Source: the
+faculty's own page", "Checked <date>", "Free, no ads" (badges from 1280 px).
+On phones the same example follows the form (`.phone-route-preview`). The
+map moved down to "Where routes exist" (`HomeCoverage`): the static
+phone map (`MapArt`, same highlighted countries) beside the countries with
+a checked route, computed from the data (study: SK, CZ; work, family and
+business: SK, CZ, AT, CH, DE) and a link to all countries. The phone hero
+no longer starts with the map; `EuropeMap` is no longer used on /home.
+Entry page `/` and its map are unchanged. Checked locally at 1440, 1024 and
+390 px, dark and light, and in Russian.
+
 ## Home form in three steps with "Find my country" (2026-12-06)
 
 Owner request 2026-12-06 ("the old form stays, the quiz joins it"): the home

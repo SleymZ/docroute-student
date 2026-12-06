@@ -28,3 +28,21 @@ test("/home shows the phone hero and offers the country match inside the form", 
   assert.match(form, /Not sure yet\? Find my country/);
   assert.doesNotMatch(read("src/components/home/HomeSections.tsx"), /PhoneMatchTeaser/);
 });
+
+test("/home: an example route from live data beside the form, the map below with the checked countries", () => {
+  const preview = read("src/components/home/RoutePreview.tsx");
+  assert.match(preview, /upcomingFacultyDeadlines\(verifiedPrograms, today\)/);
+  assert.match(preview, /href=\{row\.applicationUrl\}/);
+  // Countries come from the data, never a hand-written list.
+  assert.match(preview, /verifiedPrograms\.map\(\(program\) => program\.countryCode\)/);
+  assert.match(preview, /purposeRoute\(code, purpose\)\.coverage === "verified"/);
+  assert.match(preview, /<MapArt \/>/);
+  // Phones get the same example after the form.
+  assert.match(read("src/app/home/page.tsx"), /className="phone-route-preview"/);
+  for (const locale of ["ru", "es", "zh", "hi"]) {
+    const catalog = JSON.parse(read(`src/i18n/catalogs/${locale}.json`));
+    for (const key of ["Where routes exist", "Checked route", "A route looks like this: every step with its deadline and official link."]) {
+      assert.ok(catalog[key], `${locale}: ${key}`);
+    }
+  }
+});

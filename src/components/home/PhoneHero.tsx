@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { verifiedPrograms } from "@/data/verified-programs";
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 
@@ -9,7 +7,7 @@ import styles from "./PhoneHero.module.css";
 // coloured with CSS, so it follows the theme and adds nothing to the HTML.
 // The overlay uses the same crop of the 1100×600 home map; cities projected
 // with mapProjection: Bratislava 567,343; Prague 526,298.
-function MapArt() {
+export function MapArt() {
   return (
     <span className={styles.map}>
       <span className={styles.layerEurope} />
@@ -48,24 +46,12 @@ function Stats({ today }: { today: string }) {
   );
 }
 
-/** Phone first screen of /home (owner decision 2026-11-21: the map, as on
- *  the computer). Hidden above 700px, where the desktop hero shows. */
+/** Phone first screen of /home. Hidden above 700px, where the desktop hero
+ *  shows. Owner decision 2026-12-06 ("option 3"): the map moved down to
+ *  "Where routes exist" (HomeCoverage), so the headline opens the screen. */
 export function PhoneHero({ today }: { today: string }) {
   return (
     <section className={styles.hero}>
-      <Link href="/countries" className={styles.mapCard} aria-label="Countries on DocRoute">
-        <MapArt />
-        <span className={styles.legend}>
-          <span>
-            <i data-route="" />
-            Study route checked
-          </span>
-          <span>
-            <i />
-            More countries
-          </span>
-        </span>
-      </Link>
       <h1 className={styles.title}>
         Your move to Europe, <span>mapped.</span>
       </h1>

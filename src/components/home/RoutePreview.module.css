@@ -1,0 +1,330 @@
+/* /home: an example route in a phone frame (hero, right column on wide
+   screens; after the form on phones) and "Where routes exist" with the map.
+   Owner decision 2026-12-06 ("option 3"). */
+
+.preview {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 28px 0 8px;
+}
+
+/* The phone and the badges around it; the badges sit on the empty right
+   side of the rows they stand by, so no text is covered. */
+.stageArea {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  justify-items: center;
+  width: min(600px, 100%);
+}
+
+.glow {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  z-index: -1;
+  width: min(460px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, light-dark(rgba(212, 80, 47, 0.14), rgba(255, 121, 95, 0.12)), transparent 68%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.device {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: min(360px, 100%);
+  padding: 16px 14px 22px;
+  border: 10px solid light-dark(#dbe7ec, #1a2d3a);
+  border-radius: 42px;
+  background: light-dark(#ffffff, #07121b);
+  box-shadow: 0 30px 80px light-dark(rgba(16, 43, 56, 0.18), rgba(0, 0, 0, 0.45));
+  color: var(--text);
+}
+
+.notch {
+  justify-self: center;
+  width: 90px;
+  height: 6px;
+  margin-bottom: 4px;
+  border-radius: 3px;
+  background: light-dark(#dbe7ec, #1a2d3a);
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: light-dark(#13804d, #77e4ac);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 2px 0;
+}
+
+.progress i {
+  height: 4px;
+  border-radius: 2px;
+  background: light-dark(#dbe7ec, #22394a);
+}
+
+.progress i[data-on] {
+  background: var(--coral);
+}
+
+.stage {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stage b {
+  margin-right: 8px;
+  color: var(--coral);
+}
+
+.step {
+  display: grid;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid light-dark(#d4e2e8, rgba(132, 184, 206, 0.2));
+  border-radius: 14px;
+  background: light-dark(#f4f8fa, #102633);
+}
+
+.step strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.step span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.stepActive {
+  border-color: var(--coral);
+}
+
+.stepActive span {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.stepActive em {
+  color: var(--coral);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.stepActive a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.stepActive a:hover {
+  text-decoration: underline;
+}
+
+.badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid light-dark(#c9dbe3, rgba(132, 184, 206, 0.3));
+  border-radius: 12px;
+  background: light-dark(#ffffff, #0b1b27);
+  box-shadow: 0 10px 30px light-dark(rgba(16, 43, 56, 0.12), rgba(0, 0, 0, 0.35));
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.badgeSource {
+  top: 150px;
+  right: 0;
+}
+
+.badgeSource svg {
+  color: light-dark(#13804d, #77e4ac);
+}
+
+.badgeChecked {
+  right: 8px;
+  bottom: 86px;
+}
+
+.badgeFree {
+  bottom: 10px;
+  left: 30px;
+  border-color: var(--coral);
+  font-weight: 600;
+}
+
+.caption {
+  max-width: 340px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Floating badges only where there is room beside the phone. */
+@media (max-width: 1279px) {
+  .badge {
+    display: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .preview {
+    padding-top: 8px;
+  }
+}
+
+/* ---- Where routes exist ---- */
+
+.coverage {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  margin-top: 40px;
+  padding: 24px;
+  border: 1px solid light-dark(#cfdfe6, rgba(132, 184, 206, 0.2));
+  border-radius: 24px;
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(11, 27, 39, 0.85));
+}
+
+.coverageMap {
+  display: block;
+  overflow: hidden;
+  border: 1px solid light-dark(#b9cfd8, #24485a);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 68% 52%, light-dark(rgba(241, 115, 91, 0.18), rgba(255, 121, 95, 0.16)), transparent 52%),
+    light-dark(#eaf5f9, #0a2330);
+}
+
+.coverageText {
+  display: grid;
+  gap: 16px;
+}
+
+.coverageText h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.group {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 6px 8px;
+  border: 1px solid light-dark(#d4e2e8, rgba(132, 184, 206, 0.22));
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.flags img {
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--coral);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .coverage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .coverage {
+    margin-top: 28px;
+  }
+}

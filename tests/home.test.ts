@@ -22,8 +22,10 @@ test("the site address opens the entry page, the full site lives at /home", () =
   assert.doesNotMatch(entry, /force-static/);
   const home = read("src/app/home/page.tsx");
   assert.match(home, /<RoutePlanner\s+initialDocumentCountry=\{initialDocumentCountry\}/);
-  // The numbers strip stands under the map on wide screens (2026-11-18).
-  assert.match(home, /mapFooter=\{<HomeProof placement="hero" today=\{getAdmissionDate\(\)\} \/>\}/);
+  // Owner decision 2026-12-06 ("option 3"): an example route stands beside
+  // the form instead of the map; the map moved down to "Where routes exist".
+  assert.match(home, /preview=\{<RoutePreview today=\{today\} locale=\{locale\} \/>\}/);
+  assert.match(home, /<HomeCoverage \/>/);
   assert.match(read("src/app/home/loading.tsx"), /<RouteLoader/);
 });
 
@@ -151,7 +153,7 @@ test("the new home text is translated in every site language", () => {
 
 test("home shows the soonest verified deadlines and facts from the residence data", () => {
   const page = read("src/app/home/page.tsx");
-  assert.match(page, /<HomeSections today=\{getAdmissionDate\(\)\} locale=\{locale\} \/>/);
+  assert.match(page, /<HomeSections today=\{today\} locale=\{locale\} \/>/);
   const sections = read("src/components/home/HomeSections.tsx");
   assert.match(sections, /upcomingFacultyDeadlines\(verifiedPrograms, today\)/);
   assert.match(sections, /slovakiaResidenceRules\.processingTimeDays/);

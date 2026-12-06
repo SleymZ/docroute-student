@@ -9,7 +9,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
-  isFeaturedDestination,
   plannerDestinationCodes,
   plannerDestinationOptions,
   programOptions,
@@ -18,9 +17,7 @@ import { verifiedPrograms } from "@/data/verified-programs";
 import { hasCountryGuide } from "@/lib/residence/country-guides";
 import type { MovePurpose } from "@/data/move-purposes";
 
-import type { Destination } from "@/types/destination";
 import { RouteForm } from "@/components/RouteForm";
-import { EuropeMap } from "@/components/EuropeMap";
 import { isCitizenshipCode } from "@/data/region-names";
 
 const destinationCountryCodes: Record<string, string> = plannerDestinationCodes;
@@ -44,11 +41,12 @@ const studyResidenceRouteCountries = new Set(["CZ"]);
 
 export function RoutePlanner({
   initialDocumentCountry = "",
-  mapFooter = null,
+  preview = null,
 }: {
   initialDocumentCountry?: string;
-  /** Shown under the map on wide screens (the /home numbers strip). */
-  mapFooter?: React.ReactNode;
+  /** The right column on wide screens: an example route (owner decision
+   *  2026-12-06, "option 3"; the map moved down to "Where routes exist"). */
+  preview?: React.ReactNode;
 }) {
   const router = useRouter();
   const [purpose, setPurpose] = useState<MovePurpose>("study");
@@ -56,9 +54,6 @@ export function RoutePlanner({
   // otherwise empty, so the picker asks instead of guessing.
   const [documentCountry, setDocumentCountry] = useState(initialDocumentCountry);
   const [destination, setDestination] = useState<string>("Slovakia");
-  // The map keeps its five featured destinations: another country in the
-  // form leaves the map on the last featured one.
-  const [mapDestination, setMapDestination] = useState<Destination>("Slovakia");
   const [program, setProgram] = useState("Computer Science");
 
   const destinationCountryCode =
@@ -111,7 +106,6 @@ export function RoutePlanner({
 
       if (validDestination) {
         setDestination(validDestination);
-        if (isFeaturedDestination(validDestination)) setMapDestination(validDestination);
       }
 
       if (validProgram) {
@@ -193,7 +187,6 @@ export function RoutePlanner({
     if (!matchingDestination) return;
 
     setDestination(matchingDestination);
-    if (isFeaturedDestination(matchingDestination)) setMapDestination(matchingDestination);
   }
 
   function handleProgramChange(value: string) {
@@ -201,7 +194,7 @@ export function RoutePlanner({
   }
 
   return (
-    <section className="hero" id="route-builder">
+    <section className={preview ? "hero hero-has-preview" : "hero"} id="route-builder">
       <div className="hero-copy">
         <p className="eyebrow">Documents → Deadlines → Residence</p>
 
@@ -238,16 +231,8 @@ export function RoutePlanner({
         <FreePlusBadge className="hero-free-plus" />
       </div>
 
-      {/* On phones the map is too small to read and pushes the content
-          below the form out of reach; the form already picks the country. */}
-      <div className="hero-map">
-        <EuropeMap
-          destination={mapDestination}
-          program={program}
-          onDestinationChange={handleDestinationChange}
-        />
-        {mapFooter}
-      </div>
+      {/* On phones the preview follows the form instead (home page). */}
+      {preview ? <div className="hero-map hero-preview">{preview}</div> : null}
     </section>
   );
 }

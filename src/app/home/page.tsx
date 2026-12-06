@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { Header } from "@/components/Header";
-import { HomeProof, HomeSections } from "@/components/home/HomeSections";
+import { HomeSections } from "@/components/home/HomeSections";
 import { PhoneHero } from "@/components/home/PhoneHero";
+import { HomeCoverage, RoutePreview } from "@/components/home/RoutePreview";
 import { RoutePlanner } from "@/components/RoutePlanner";
 import { applicantCountryOptions } from "@/data/applicant-countries";
 import { getLocale } from "@/i18n/server";
@@ -24,17 +25,23 @@ async function visitorCountry() {
 export default async function Home() {
   const initialDocumentCountry = await visitorCountry();
   const locale = await getLocale();
+  const today = getAdmissionDate();
   return (
     <main>
       <Header />
 
       <div className="page-container phone-hero-on">
-        <PhoneHero today={getAdmissionDate()} />
+        <PhoneHero today={today} />
         <RoutePlanner
           initialDocumentCountry={initialDocumentCountry}
-          mapFooter={<HomeProof placement="hero" today={getAdmissionDate()} />}
+          preview={<RoutePreview today={today} locale={locale} />}
         />
-        <HomeSections today={getAdmissionDate()} locale={locale} />
+        {/* Phones: the example route follows the form (the hero column is hidden). */}
+        <div className="phone-route-preview">
+          <RoutePreview today={today} locale={locale} />
+        </div>
+        <HomeCoverage />
+        <HomeSections today={today} locale={locale} />
       </div>
     </main>
   );
