@@ -65,6 +65,8 @@ test("guests can take the country match; the profile page still needs an account
   // The goal picked on the home page survives for signed-in people.
   assert.match(page, /\/account\/match\?edit=1&purpose=\$\{purpose\}/);
   assert.match(read("src/app/account/match/page.tsx"), /initialPurpose=\{initialPurpose\}/);
+  // Editing unsaved answers is never redirected away (they would be lost).
+  assert.match(page, /if \(userId && !answers && !editing\)/);
   assert.match(page, /signUpHref\(saveTarget\)/);
   assert.match(read("src/components/match/CountryMatchQuiz.tsx"), /router\.push\(`\/match\?a=\$\{encodeMatchAnswers\(answers\)\}`\)/);
   assert.match(read("src/components/home/PhoneMatchTeaser.tsx"), /href="\/match"/);

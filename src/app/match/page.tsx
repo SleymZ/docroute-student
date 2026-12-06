@@ -57,9 +57,11 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     } = await supabase.auth.getUser();
     userId = user?.id ?? null;
 
-    // Signed in, nothing to show or save here: their own quiz page.
-    if (userId && !answers) {
-      redirect(purpose ? `/account/match?edit=1&purpose=${purpose}` : editing ? "/account/match?edit=1" : "/account/match");
+    // Signed in with nothing to show, save or edit here: their own quiz page.
+    // Editing unsaved answers (?edit=…) stays here, so a person who just
+    // signed up does not lose the quiz they completed.
+    if (userId && !answers && !editing) {
+      redirect(purpose ? `/account/match?edit=1&purpose=${purpose}` : "/account/match");
     }
   }
 
