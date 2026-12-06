@@ -76,10 +76,13 @@ opens it at step 2), and the answers go to the address as base64url JSON
 `src/lib/country-match-answers.ts`, checked by `parseMatchAnswers`, at most
 6000 characters), like the work route. `/match?a=…` computes the three
 countries on the server and shows them with a "Save my countries" panel;
-nothing is stored. Saving goes through sign-up (`next=/match?a=…&save=1`),
-then the page saves the answers to `move_profiles` and opens
-`/account/match`. Signed-in visitors without answers are sent to
-`/account/match`. The phone teaser on `/home` links to `/match`. Access row
+nothing is stored. Saving goes through sign-up (`next=/match?a=…&save=1`);
+back on the page, "Save to my profile" posts the server action
+`saveMatchAnswers` (`src/app/match/actions.ts`), which writes
+`move_profiles` and opens `/account/match`. Opening a link never writes
+(Codex review). Signed-in visitors without answers are sent to
+`/account/match`, with `?purpose=` kept so the quiz opens on the goal they
+picked. The phone teaser on `/home` links to `/match`. Access row
 and CLAUDE.md updated. Tests: `tests/match-public.test.ts`.
 
 ## Account page opens on "Create account" for new visitors (2026-12-06)

@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { CountryMatchQuiz, type MatchPrefill } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
 import { signUpHref } from "@/lib/access";
-import { educationFromStudyProfile, levelFromCefr, matchLanguages } from "@/lib/country-match-answers";
+import { educationFromStudyProfile, levelFromCefr, matchLanguages, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
 import { loadApplicantProfile } from "@/lib/supabase/applicant-profile";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 type MatchPageProps = {
-  searchParams: Promise<{ edit?: string | string[] }>;
+  searchParams: Promise<{ edit?: string | string[]; purpose?: string | string[] }>;
 };
 
 export default async function CountryMatchPage({ searchParams }: MatchPageProps) {
@@ -57,6 +57,9 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
     unavailable = true;
   }
   const editing = query.edit === "1" || !saved;
+  // The goal picked on the home page (via /match), kept for signed-in people.
+  const rawPurpose = Array.isArray(query.purpose) ? query.purpose[0] : query.purpose;
+  const initialPurpose = (matchPurposes as readonly string[]).includes(rawPurpose ?? "") ? (rawPurpose as MatchPurpose) : null;
 
   if (saved && !editing) {
     const result = computeCountryMatch(saved.answers);
@@ -127,7 +130,13 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
             countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
           </p>
         </header>
-        <CountryMatchQuiz userId={user.id} initial={saved?.answers ?? null} prefill={prefill} unavailable={unavailable} />
+        <CountryMatchQuiz
+          userId={user.id}
+          initial={saved?.answers ?? null}
+          prefill={prefill}
+          initialPurpose={initialPurpose}
+          unavailable={unavailable}
+        />
       </div>
     </main>
   );

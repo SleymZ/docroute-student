@@ -57,7 +57,14 @@ test("guests can take the country match; the profile page still needs an account
   assert.equal(needsAccount("/account/match"), true);
   const page = read("src/app/match/page.tsx");
   assert.match(page, /userId=\{null\}/);
-  assert.match(page, /saveMoveProfile\(supabase, userId, answers\)/);
+  // Saving is a POST server action, never a side effect of opening a link.
+  assert.doesNotMatch(page, /saveMoveProfile/);
+  assert.match(page, /<form action=\{saveMatchAnswers\}>/);
+  assert.match(read("src/app/match/actions.ts"), /^"use server";/);
+  assert.match(read("src/app/match/actions.ts"), /saveMoveProfile\(supabase, user\.id, answers\)/);
+  // The goal picked on the home page survives for signed-in people.
+  assert.match(page, /\/account\/match\?edit=1&purpose=\$\{purpose\}/);
+  assert.match(read("src/app/account/match/page.tsx"), /initialPurpose=\{initialPurpose\}/);
   assert.match(page, /signUpHref\(saveTarget\)/);
   assert.match(read("src/components/match/CountryMatchQuiz.tsx"), /router\.push\(`\/match\?a=\$\{encodeMatchAnswers\(answers\)\}`\)/);
   assert.match(read("src/components/home/PhoneMatchTeaser.tsx"), /href="\/match"/);

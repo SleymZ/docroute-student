@@ -223,16 +223,17 @@ export function CountryMatchQuiz({
   userId: string | null;
   initial: MatchAnswers | null;
   prefill: MatchPrefill | null;
-  /** The purpose already chosen on the home page: the quiz opens at step 2. */
+  /** The purpose already chosen on the home page: it replaces a saved one
+   *  and the quiz opens at step 2. */
   initialPurpose?: MatchPurpose | null;
   unavailable?: boolean;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(() => {
     const start = initialDraft(initial, prefill);
-    return !start.purpose && initialPurpose ? { ...start, purpose: initialPurpose } : start;
+    return initialPurpose ? { ...start, purpose: initialPurpose } : start;
   });
-  const [stepIndex, setStepIndex] = useState(() => (!initial && initialPurpose ? 1 : 0));
+  const [stepIndex, setStepIndex] = useState(() => (initialPurpose ? 1 : 0));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);

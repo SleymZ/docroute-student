@@ -11,8 +11,9 @@ import { signUpHref } from "@/lib/access";
 import { decodeMatchAnswers, encodeMatchAnswers, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { saveMoveProfile } from "@/lib/supabase/move-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+import { saveMatchAnswers } from "./actions";
 
 import accountStyles from "../account/AccountPage.module.css";
 import styles from "@/components/match/CountryMatch.module.css";
@@ -30,7 +31,13 @@ export const metadata: Metadata = {
 };
 
 type MatchPageProps = {
-  searchParams: Promise<{ a?: string | string[]; save?: string | string[]; purpose?: string | string[]; edit?: string | string[] }>;
+  searchParams: Promise<{
+    a?: string | string[];
+    save?: string | string[];
+    purpose?: string | string[];
+    edit?: string | string[];
+    error?: string | string[];
+  }>;
 };
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
@@ -50,22 +57,19 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     } = await supabase.auth.getUser();
     userId = user?.id ?? null;
 
-    if (userId && answers && first(query.save) === "1") {
-      let saved = true;
-      try {
-        await saveMoveProfile(supabase, userId, answers);
-      } catch {
-        saved = false;
-      }
-      if (saved) redirect("/account/match");
-    }
     // Signed in, nothing to show or save here: their own quiz page.
-    if (userId && !answers) redirect(editing || purpose ? "/account/match?edit=1" : "/account/match");
+    if (userId && !answers) {
+      redirect(purpose ? `/account/match?edit=1&purpose=${purpose}` : editing ? "/account/match?edit=1" : "/account/match");
+    }
   }
 
   if (answers) {
     const encoded = encodeMatchAnswers(answers);
     const saveTarget = `/match?a=${encoded}&save=1`;
+    // Back from sign-up: the account exists, one click saves (a POST, so a
+    // link alone never overwrites saved answers).
+    const justSignedUp = Boolean(userId) && first(query.save) === "1";
+    const saveFailed = first(query.error) === "save";
     const result = computeCountryMatch(answers);
     return (
       <main>
@@ -95,15 +99,30 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
           <section className={styles.savePanel} aria-label="Save">
             <Bookmark size={22} aria-hidden="true" />
             <div>
-              <strong>Save my countries</strong>
+              <strong>{justSignedUp ? "Your account is ready" : "Not saved yet"}</strong>
               <p>
-                Free account, email or Google. Your answers move to your profile, so your route starts filled in. Until
-                then nothing is stored.
+                {justSignedUp
+                  ? "Save these three countries to your profile, so your route starts filled in."
+                  : "Free account, email or Google. Your answers move to your profile, so your route starts filled in. Until then nothing is stored."}
               </p>
+              {saveFailed && (
+                <p className={styles.saveError} role="alert">
+                  We could not save your answers. Please try again in a moment.
+                </p>
+              )}
             </div>
-            <Link href={userId ? saveTarget : signUpHref(saveTarget)} className={styles.primary}>
-              {userId ? "Save to my profile" : "Save my countries"}
-            </Link>
+            {userId ? (
+              <form action={saveMatchAnswers}>
+                <input type="hidden" name="a" value={encoded} />
+                <button type="submit" className={styles.primary}>
+                  Save to my profile
+                </button>
+              </form>
+            ) : (
+              <Link href={signUpHref(saveTarget)} className={styles.primary}>
+                Save my countries
+              </Link>
+            )}
           </section>
           <CountryMatchResults result={result} answers={answers} updatedAt={null} editHref={`/match?edit=${encoded}`} />
         </div>

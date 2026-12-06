@@ -1280,12 +1280,22 @@
   line-height: 1.55;
 }
 
+.saveError {
+  color: light-dark(#b3261e, #ff8a80) !important;
+  font-weight: 600;
+}
+
 @media (max-width: 640px) {
   .savePanel {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .savePanel > a {
+  .savePanel > a,
+  .savePanel > form {
     grid-column: 1 / -1;
+  }
+
+  .savePanel > form button {
+    width: 100%;
   }
 }
