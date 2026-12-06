@@ -71,7 +71,8 @@ Owner request 2026-12-07: `FREE_PLUS_LAST_DAY` is now "18 December 2026"
 (badge, /plus, account page; the date is localised in ru/es/zh/hi). The
 home countries block said "The other EU countries" next to Switzerland;
 now "Other countries in Europe: official links for every step." and the
-last pill "Other countries" (translated). Tests in `tests/access.test.ts`.
+last pill "Other countries" (translated). Footer link "Cookies" translated
+(ru/es/zh/hi). Tests in `tests/access.test.ts`.
 
 ## Home like the Airbnb mockup (2026-12-06, night)
 
