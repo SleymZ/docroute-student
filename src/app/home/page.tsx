@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { Header } from "@/components/Header";
-import { HomeProof, HomeSections } from "@/components/home/HomeSections";
-import { HomeCoverage, HomeWhatYouGet } from "@/components/home/RoutePreview";
+import { HomeCountries, HomePlanBanner, HomeUniversities } from "@/components/home/HomeBrowse";
+import { HomeSections } from "@/components/home/HomeSections";
 import { RoutePlanner } from "@/components/RoutePlanner";
 import { applicantCountryOptions } from "@/data/applicant-countries";
 import { getLocale } from "@/i18n/server";
@@ -30,12 +30,11 @@ export default async function Home() {
       <Header />
 
       <div className="page-container">
-        <RoutePlanner
-          initialDocumentCountry={initialDocumentCountry}
-          stats={<HomeProof placement="hero" today={today} />}
-        />
-        <HomeWhatYouGet today={today} locale={locale} />
-        <HomeCoverage />
+        <RoutePlanner initialDocumentCountry={initialDocumentCountry} />
+        {/* Owner decision 2026-12-06 (mockup "Variant 4 B", like Airbnb). */}
+        <HomeUniversities today={today} locale={locale} />
+        <HomeCountries />
+        <HomePlanBanner today={today} />
         <HomeSections today={today} locale={locale} />
       </div>
     </main>

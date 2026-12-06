@@ -65,6 +65,23 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Home like the Airbnb mockup (2026-12-06, night)
+
+Owner picked mockup "Variant 4 B" (light, like Airbnb) on the design canvas
+and asked to fit it to the site. `/home` now: the question "Where are you
+moving?" and one line; goal tabs with icons (Study / Work / Family /
+Business, underlined when chosen); one rounded search bar (Where to ·
+documents country · programme for study · coral "Build my route" with a
+search icon; a stacked card below 1000 px); "Not sure yet? Find my country"
+under it. Then `HomeBrowse`: the four soonest deadlines as picture cards
+(drawn city skylines, no photos; a sideways carousel on phones), "Countries
+with a checked route" as pills from the data, and a banner "One page
+instead of ten official websites" with the numbers. `HomeSections` keeps
+the four stages, FAQ and the closing call (its deadline list is replaced by
+the cards). The example-route phone (`RoutePreview`) and the map block are
+removed from /home. Both themes via `light-dark`. Checked locally at 1440,
+1366 and 390 px, dark and light.
+
 ## Home: new structure (2026-12-06, late evening)
 
 Owner request "change the whole structure as you see fit" (after option 3

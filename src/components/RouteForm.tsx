@@ -31,6 +31,7 @@ import {
   Stethoscope,
   TrendingUp,
   UsersRound,
+  Search,
 } from "lucide-react";
 
 import {
@@ -453,7 +454,7 @@ function PurposeSelector({
                 if (purpose.available) onChange(purpose.id);
               }}
             >
-              <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
               {purpose.label}
               {!purpose.available && (
                 <span className={styles.srOnly}>, coming soon</span>
@@ -489,20 +490,11 @@ export function RouteForm({
   onSubmit,
 }: RouteFormProps) {
   return (
-    // Owner decision 2026-12-06 ("change the whole structure"): one search
-    // bar under the headline: the goal as tabs, then the country, the
-    // documents country, the programme (study) and the button in one row.
+    // Owner decision 2026-12-06 (mockup "Variant 4 B", like Airbnb): the
+    // goal as icon tabs, then one rounded search bar: country, documents
+    // country, programme (study) and the button.
     <form className="route-form route-bar" onSubmit={onSubmit}>
-      <div className={styles.barTop}>
-        <PurposeSelector value={purpose} onChange={onPurposeChange} />
-        {/* People who do not know the country yet go to the country match
-            (/match, open to guests); the goal chosen here opens it at step 2. */}
-        <Link href={`/match?purpose=${purpose}`} className={styles.matchLink}>
-          <Compass size={17} strokeWidth={1.9} aria-hidden="true" />
-          <span>Not sure yet? Find my country</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </div>
+      <PurposeSelector value={purpose} onChange={onPurposeChange} />
 
       <div className={`${styles.barFields} ${purpose === "study" ? styles.barFieldsStudy : ""}`}>
         <VisualSelect
@@ -540,6 +532,7 @@ export function RouteForm({
           className={`primary-button route-button ${styles.barButton}`}
           disabled={purpose !== "study" && !routeAvailable}
         >
+          <Search size={18} strokeWidth={2.4} aria-hidden="true" />
           {purpose !== "study"
             ? routeAvailable
               ? `Build my ${purpose} route`
@@ -549,9 +542,16 @@ export function RouteForm({
                 ? "Build my residence route"
                 : "Build my route"
               : "Explore universities"}
-          <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
+
+      {/* People who do not know the country yet go to the country match
+          (/match, open to guests); the goal chosen above opens it at step 2. */}
+      <Link href={`/match?purpose=${purpose}`} className={styles.matchLink}>
+        <Compass size={16} strokeWidth={1.9} aria-hidden="true" />
+        <span>Not sure yet? Find my country</span>
+        <ArrowRight size={15} aria-hidden="true" />
+      </Link>
 
       <div className="trust-row">
         <span>

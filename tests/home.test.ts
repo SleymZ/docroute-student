@@ -22,10 +22,9 @@ test("the site address opens the entry page, the full site lives at /home", () =
   assert.doesNotMatch(entry, /force-static/);
   const home = read("src/app/home/page.tsx");
   assert.match(home, /<RoutePlanner\s+initialDocumentCountry=\{initialDocumentCountry\}/);
-  // Owner decision 2026-12-06 (new structure): the numbers under the search
-  // bar, then the example route, then the map with the checked countries.
-  assert.match(home, /stats=\{<HomeProof placement="hero" today=\{today\} \/>\}/);
-  assert.match(home, /<HomeCoverage \/>/);
+  // Owner decision 2026-12-06 (mockup "Variant 4 B"): cards, countries and
+  // the numbers banner follow the search bar.
+  assert.match(home, /<HomePlanBanner today=\{today\} \/>/);
   assert.match(read("src/app/home/loading.tsx"), /<RouteLoader/);
 });
 
@@ -126,7 +125,10 @@ test("a sign-in code that lands on the bare domain finishes the sign-in", () => 
 
 test("home says who it is for and offers the deadlines without an account", () => {
   const planner = read("src/components/RoutePlanner.tsx");
-  assert.match(planner, /Applying to a university in Slovakia or Czechia from outside\s+the EU\?/);
+  // Owner decision 2026-12-06 (mockup "Variant 4 B"): the question and one
+  // line under it; the long description is gone.
+  assert.match(planner, /Where are you moving\?/);
+  assert.match(planner, /Every rule from the official source\. Free\./);
   assert.match(planner, /<Link href="\/deadlines" className="hero-deadlines-link">/);
 });
 

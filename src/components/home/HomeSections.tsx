@@ -1,9 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
   BriefcaseBusiness,
-  CalendarClock,
   FileStack,
   GraduationCap,
   ShieldCheck,
@@ -13,9 +11,8 @@ import {
 import { czechiaResidenceRules } from "@/data/czechia-residence";
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
 import { verifiedPrograms } from "@/data/verified-programs";
-import { LOCALE_TAGS, type Locale } from "@/i18n/config";
-import { upcomingFacultyDeadlines, type FacultyDeadline } from "@/lib/deadline-list";
-import { flagSrc } from "@/lib/flags";
+import type { Locale } from "@/i18n/config";
+import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { getAdmissionDate } from "@/lib/admission-date";
 
 import styles from "./HomeSections.module.css";
@@ -23,39 +20,6 @@ import styles from "./HomeSections.module.css";
 // Everything below the route form on /home. Every number comes from the
 // same verified data the routes use (programmes, deadlines, residence
 // rules), so the home page never says more than the site has checked.
-
-const COUNTRY_NAMES: Record<string, string> = { SK: "Slovakia", CZ: "Czechia" };
-
-function DaysLeft({ days }: { days: number }) {
-  const tone = days <= 30 ? styles.soon : days <= 90 ? styles.near : styles.ok;
-  if (days === 0) return <span className={`${styles.days} ${styles.soon}`}>Last day today</span>;
-  if (days === 1) return <span className={`${styles.days} ${styles.soon}`}>1 day left</span>;
-  return <span className={`${styles.days} ${tone}`}>{days} days left</span>;
-}
-
-function DeadlineRow({ row, date }: { row: FacultyDeadline; date: string }) {
-  return (
-    <li className={styles.deadline}>
-      <Link href={row.universityHref} className={styles.deadlineLink}>
-        <span className={styles.deadlineDate}>
-          <strong>{date}</strong>
-          <DaysLeft days={row.daysLeft} />
-        </span>
-        <span className={styles.deadlineWhat}>
-          <span className={styles.deadlinePlace}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={flagSrc(row.countryCode)} alt="" width={18} height={13} />
-            <span>{COUNTRY_NAMES[row.countryCode]} · {row.city}</span>
-          </span>
-          <span className={styles.deadlineName}>{row.universityName}</span>
-          <span className={styles.deadlineFaculty}>{row.faculty}</span>
-        </span>
-        <span className={styles.deadlineField}>{row.category}</span>
-        <ArrowUpRight size={16} aria-hidden="true" className={styles.deadlineArrow} />
-      </Link>
-    </li>
-  );
-}
 
 /** Numbers from the verified data. On wide screens it stands under the map
  *  in the hero (owner request 2026-11-18: fill the space there); below
@@ -86,40 +50,13 @@ export function HomeProof({ placement, today }: { placement: "hero" | "below"; t
   );
 }
 
-export function HomeSections({ today, locale }: { today: string; locale: Locale }) {
-  const tag = locale === "en" ? "en-GB" : LOCALE_TAGS[locale];
-  const dateOf = (iso: string) =>
-    new Intl.DateTimeFormat(tag, { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(`${iso}T00:00:00Z`));
+export function HomeSections({ today }: { today: string; locale: Locale }) {
 
   const deadlines = upcomingFacultyDeadlines(verifiedPrograms, today);
-  const soonest = deadlines.slice(0, 6);
   const next = deadlines[0];
 
   return (
     <div className={styles.sections}>
-
-      {soonest.length > 0 ? (
-        <section className={styles.block} aria-labelledby="home-deadlines">
-          <div className={styles.heading}>
-            <div>
-              <p className={styles.eyebrow}>
-                <CalendarClock size={14} aria-hidden="true" />
-                OPEN NOW · 2027/28
-              </p>
-              <h2 id="home-deadlines">Applications that close soonest</h2>
-              <p className={styles.intro}>Checked on each faculty&apos;s official page. No account needed.</p>
-            </div>
-            <Link href="/deadlines" className={styles.more}>
-              All deadlines <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-          <ol className={styles.deadlines}>
-            {soonest.map((row) => (
-              <DeadlineRow key={row.key} row={row} date={dateOf(row.deadline)} />
-            ))}
-          </ol>
-        </section>
-      ) : null}
 
       <section className={styles.block} aria-labelledby="home-journey">
         <div className={styles.heading}>

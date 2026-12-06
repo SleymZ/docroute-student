@@ -30,18 +30,20 @@ test("/home: one hero for every screen, with the country match inside the form",
   assert.doesNotMatch(read("src/components/home/HomeSections.tsx"), /PhoneMatchTeaser/);
 });
 
-test("/home: an example route from live data beside the form, the map below with the checked countries", () => {
-  const preview = read("src/components/home/RoutePreview.tsx");
-  assert.match(preview, /upcomingFacultyDeadlines\(verifiedPrograms, today\)/);
-  assert.match(preview, /href=\{row\.applicationUrl\}/);
+test("/home like the Airbnb mockup: deadline cards, checked countries and numbers from the data", () => {
+  const browse = read("src/components/home/HomeBrowse.tsx");
+  assert.match(browse, /upcomingFacultyDeadlines\(verifiedPrograms, today\)\.slice\(0, 4\)/);
+  assert.match(browse, /href=\{row\.universityHref\}/);
   // Countries come from the data, never a hand-written list.
-  assert.match(preview, /verifiedPrograms\.map\(\(program\) => program\.countryCode\)/);
-  assert.match(preview, /purposeRoute\(code, purpose\)\.coverage === "verified"/);
-  assert.match(preview, /<MapArt \/>/);
-  assert.match(read("src/app/home/page.tsx"), /<HomeWhatYouGet today=\{today\} locale=\{locale\} \/>/);
+  assert.match(browse, /verifiedPrograms\.map\(\(program\) => program\.countryCode\)/);
+  assert.match(browse, /purposeRoute\(code, purpose\)\.coverage === "verified"/);
+  const page = read("src/app/home/page.tsx");
+  assert.match(page, /<HomeUniversities today=\{today\} locale=\{locale\} \/>/);
+  assert.match(page, /<HomeCountries \/>/);
+  assert.match(page, /<HomePlanBanner today=\{today\} \/>/);
   for (const locale of ["ru", "es", "zh", "hi"]) {
     const catalog = JSON.parse(read(`src/i18n/catalogs/${locale}.json`));
-    for (const key of ["Where routes exist", "Checked route", "This is what you get after the form"]) {
+    for (const key of ["Where are you moving?", "Countries with a checked route", "Checked route"]) {
       assert.ok(catalog[key], `${locale}: ${key}`);
     }
   }

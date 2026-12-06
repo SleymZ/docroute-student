@@ -193,21 +193,14 @@ export function RoutePlanner({
   }
 
   return (
-    // Owner decision 2026-12-06 ("change the whole structure"): one
-    // centred first screen, headline, one-line search bar and the numbers;
-    // the example route and the map follow as their own sections.
+    // Owner decision 2026-12-06 (mockup "Variant 4 B", like Airbnb): a
+    // light, centred first screen: the question, goal tabs, one rounded
+    // search bar; universities, countries and numbers follow below.
     <section className="hero home-hero" id="route-builder">
-      <p className="eyebrow">Documents → Deadlines → Residence</p>
-
-      <h1>
-        Your move to Europe, <span>mapped.</span>
-      </h1>
+      <h1>Where are you moving?</h1>
 
       <p className="hero-description">
-        Applying to a university in Slovakia or Czechia from outside
-        the EU? See which documents you need and the deadline for each
-        one, from the application to the residence permit. Every rule
-        links to its official source. Free.
+        Documents, deadlines and the residence permit, step by step. Every rule from the official source. Free.
       </p>
 
       <RouteForm

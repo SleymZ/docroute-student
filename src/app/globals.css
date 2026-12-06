@@ -823,45 +823,47 @@ a svg {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* /home first screen (owner decision 2026-12-06, new structure): centred
-   headline, one search bar, the numbers. Keeps the .hero background. */
+/* /home first screen (owner decision 2026-12-06, mockup "Variant 4 B",
+   like Airbnb): the question, goal tabs and one rounded search bar, centred,
+   without a card around the form. Keeps the .hero background. */
 .hero.home-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-height: 0;
-  padding-top: clamp(12px, 4vh, 48px);
+  padding-top: clamp(16px, 5vh, 56px);
+  padding-bottom: 8px;
   text-align: center;
 }
 
 .home-hero h1 {
-  margin: 14px 0 0;
-  font-size: clamp(36px, 4.4vw, 60px);
-  line-height: 1.04;
+  margin: 0;
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
 
 .home-hero .hero-description {
-  max-width: 680px;
-  margin: 14px auto 0;
-  font-size: 15.5px;
-}
-
-/* The section stays full width so the .hero background reaches the edges;
-   the bar and the numbers keep a readable width. */
-.home-hero .route-form,
-.home-hero > ul {
-  max-width: 1120px;
+  max-width: 620px;
+  margin: 12px auto 0;
+  font-size: 16px;
 }
 
 .home-hero .route-form {
-  margin-top: 26px;
-  padding: 16px 18px 14px;
+  max-width: 960px;
+  margin-top: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
   text-align: left;
-  box-shadow: 0 24px 60px light-dark(rgba(16, 43, 56, 0.12), rgba(0, 0, 0, 0.35));
 }
 
 .home-hero .trust-row {
-  font-size: 11px;
+  justify-content: center;
+  margin-top: 10px;
+  font-size: 11.5px;
 }
 
 .home-hero-links {
@@ -870,7 +872,7 @@ a svg {
   align-items: center;
   justify-content: center;
   gap: 10px 18px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .home-hero-links .hero-deadlines-link,
@@ -880,14 +882,10 @@ a svg {
 
 @media (max-width: 700px) {
   .home-hero h1 {
-    font-size: clamp(34px, 10vw, 42px);
+    font-size: clamp(30px, 8.6vw, 38px);
   }
 
   .home-hero .hero-description {
     font-size: 14.5px;
-  }
-
-  .home-hero .route-form {
-    padding: 14px;
   }
 }
