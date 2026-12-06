@@ -32,7 +32,11 @@ function dateFormat(locale: Locale) {
 }
 
 export function HomeUniversities({ today, locale }: { today: string; locale: Locale }) {
-  const rows = upcomingFacultyDeadlines(verifiedPrograms, today).slice(0, 4);
+  // One card per university (its soonest deadline), so no photo repeats.
+  const seen = new Set<string>();
+  const rows = upcomingFacultyDeadlines(verifiedPrograms, today)
+    .filter((row) => !seen.has(row.universityId) && seen.add(row.universityId))
+    .slice(0, 4);
   if (!rows.length) return null;
   const dateOf = dateFormat(locale);
 

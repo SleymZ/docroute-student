@@ -32,7 +32,9 @@ test("/home: one hero for every screen, with the country match inside the form",
 
 test("/home like the Airbnb mockup: deadline cards, checked countries and numbers from the data", () => {
   const browse = read("src/components/home/HomeBrowse.tsx");
-  assert.match(browse, /upcomingFacultyDeadlines\(verifiedPrograms, today\)\.slice\(0, 4\)/);
+  assert.match(browse, /upcomingFacultyDeadlines\(verifiedPrograms, today\)/);
+  // One card per university, so a photo never repeats.
+  assert.match(browse, /!seen\.has\(row\.universityId\)/);
   assert.match(browse, /href=\{row\.universityHref\}/);
   // Countries come from the data, never a hand-written list.
   assert.match(browse, /verifiedPrograms\.map\(\(program\) => program\.countryCode\)/);
