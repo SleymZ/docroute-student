@@ -49,6 +49,39 @@
   list-style: none;
 }
 
+.item {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.card:hover .photo {
+  transform: scale(1.04);
+}
+
+.credit {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.credit:hover {
+  text-decoration: underline;
+}
+
 .card {
   display: grid;
   gap: 4px;
@@ -306,7 +339,7 @@
     scrollbar-width: none;
   }
 
-  .cards > li {
+  .cards > .item {
     flex: 0 0 72%;
     scroll-snap-align: start;
   }

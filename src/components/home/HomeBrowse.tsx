@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
+import { universityPhotos } from "@/data/university-photos";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { LOCALE_TAGS, type Locale } from "@/i18n/config";
 import { countryHref, countryPages, findCountryPage, purposeRoute, type CountryPurpose } from "@/lib/country-list";
@@ -48,30 +49,45 @@ export function HomeUniversities({ today, locale }: { today: string; locale: Loc
         </Link>
       </div>
       <ul className={styles.cards}>
-        {rows.map((row, index) => (
-          <li key={row.key}>
-            <Link href={row.universityHref} className={styles.card}>
-              <span className={`${styles.picture} ${styles[`art${index % 4}`]}`}>
-                <span className={styles.tag}>
-                  <ShieldCheck size={13} aria-hidden="true" />
-                  Checked route
+        {rows.map((row, index) => {
+          const photo = universityPhotos[row.universityId];
+          return (
+            <li key={row.key} className={styles.item}>
+              <Link href={row.universityHref} className={styles.card}>
+                <span className={`${styles.picture} ${styles[`art${index % 4}`]}`}>
+                  <span className={styles.tag}>
+                    <ShieldCheck size={13} aria-hidden="true" />
+                    Checked route
+                  </span>
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photo.src} alt="" loading="lazy" decoding="async" className={styles.photo} />
+                  ) : (
+                    <svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                      <circle cx="150" cy="60" r="20" className={styles.sun} />
+                      <path d={skylines[index % skylines.length]} />
+                    </svg>
+                  )}
                 </span>
-                <svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-                  <circle cx="150" cy="60" r="20" className={styles.sun} />
-                  <path d={skylines[index % skylines.length]} />
-                </svg>
-              </span>
-              <strong>{row.universityName}</strong>
-              <span className={styles.meta}>
-                <Image src={flagSrc(row.countryCode.toLowerCase())} alt="" width={18} height={13} unoptimized />
-                <span>{row.category}</span> · <span>{row.city}</span>
-              </span>
-              <span className={styles.when}>
-                <b>{dateOf(row.deadline)}</b> · <em>{row.daysLeft} days left</em>
-              </span>
-            </Link>
-          </li>
-        ))}
+                <strong>{row.universityName}</strong>
+                <span className={styles.meta}>
+                  <Image src={flagSrc(row.countryCode.toLowerCase())} alt="" width={18} height={13} unoptimized />
+                  <span>{row.category}</span> · <span>{row.city}</span>
+                </span>
+                <span className={styles.when}>
+                  <b>{dateOf(row.deadline)}</b> · <em>{row.daysLeft} days left</em>
+                </span>
+              </Link>
+              {/* The licences ask for the author, the licence and a link. */}
+              {photo ? (
+                <a href={photo.page} className={styles.credit} target="_blank" rel="noreferrer">
+                  <span>Photo:</span>{" "}
+                  <span translate="no">{`${photo.author}, ${photo.license}, Wikimedia Commons`}</span>
+                </a>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

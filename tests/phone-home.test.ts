@@ -48,3 +48,18 @@ test("/home like the Airbnb mockup: deadline cards, checked countries and number
     }
   }
 });
+
+test("every university with a verified route has a free-licence photo with its credit", async () => {
+  const { universityPhotos } = await import("../src/data/university-photos");
+  const { verifiedPrograms } = await import("../src/data/verified-programs");
+  for (const id of new Set(verifiedPrograms.map((program) => program.universityId))) {
+    const photo = universityPhotos[id];
+    assert.ok(photo, `photo for ${id}`);
+    assert.match(photo.src, /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//);
+    assert.match(photo.license, /^(CC0|CC BY(-SA)? [34]\.0)$/);
+    assert.match(photo.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    assert.ok(photo.author);
+  }
+  // The card shows the credit the licences require.
+  assert.match(read("src/components/home/HomeBrowse.tsx"), /href=\{photo\.page\}/);
+});

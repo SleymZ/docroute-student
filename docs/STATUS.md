@@ -80,7 +80,14 @@ instead of ten official websites" with the numbers. `HomeSections` keeps
 the four stages, FAQ and the closing call (its deadline list is replaced by
 the cards). The example-route phone (`RoutePreview`) and the map block are
 removed from /home. Both themes via `light-dark`. Checked locally at 1440,
-1366 and 390 px, dark and light.
+1366 and 390 px, dark and light. Same night, owner feedback: the cards show
+photos of the universities (`src/data/university-photos.ts`: one Wikimedia
+Commons photo per university with a verified route, CC0 / CC BY / CC BY-SA,
+960 px thumbnails served by Wikimedia, author, licence and file page
+credited under each card; drawn skyline only as a fallback; a test checks
+every verified university has one); "Not sure yet? Find my country" is a
+full-size pill button like "Build my route" (text colour fill); the logo
+mark and "DocRoute" stand above the question.
 
 ## Home: new structure (2026-12-06, late evening)
 

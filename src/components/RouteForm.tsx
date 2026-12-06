@@ -548,9 +548,9 @@ export function RouteForm({
       {/* People who do not know the country yet go to the country match
           (/match, open to guests); the goal chosen above opens it at step 2. */}
       <Link href={`/match?purpose=${purpose}`} className={styles.matchLink}>
-        <Compass size={16} strokeWidth={1.9} aria-hidden="true" />
+        <Compass size={19} strokeWidth={2} aria-hidden="true" />
         <span>Not sure yet? Find my country</span>
-        <ArrowRight size={15} aria-hidden="true" />
+        <ArrowRight size={17} aria-hidden="true" />
       </Link>
 
       <div className="trust-row">

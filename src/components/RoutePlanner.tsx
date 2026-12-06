@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type React from "react";
 
 import { FreePlusBadge } from "@/components/FreePlusBadge";
+import { LogoMark, LogoWord } from "@/components/Logo";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -197,6 +198,12 @@ export function RoutePlanner({
     // light, centred first screen: the question, goal tabs, one rounded
     // search bar; universities, countries and numbers follow below.
     <section className="hero home-hero" id="route-builder">
+      {/* Owner request 2026-12-06: the name and the app logo on the first screen. */}
+      <p className="home-hero-brand">
+        <LogoMark size={48} />
+        <LogoWord className="home-hero-word" />
+      </p>
+
       <h1>Where are you moving?</h1>
 
       <p className="hero-description">

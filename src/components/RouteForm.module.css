@@ -504,18 +504,30 @@
   white-space: nowrap;
 }
 
+/* "Not sure yet? Find my country": as strong as "Build my route" (owner
+   request 2026-12-06), in the text colour so the two read as a pair. */
 .matchLink {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 9px;
   width: fit-content;
+  min-height: 52px;
   margin: 16px auto 0;
-  color: light-dark(#b23f22, #ff9a85);
-  font-size: 14px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: light-dark(#17232b, #f5f3ee);
+  box-shadow: 0 8px 22px light-dark(rgba(16, 35, 45, 0.18), rgba(0, 0, 0, 0.35));
+  color: light-dark(#ffffff, #07121b);
+  font-size: 15px;
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.matchLink:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px light-dark(rgba(16, 35, 45, 0.24), rgba(0, 0, 0, 0.45));
 }
 
 /* Tablets and phones: the bar becomes a rounded card, fields stacked. */
@@ -541,6 +553,11 @@
     justify-content: center;
     width: 100%;
     margin-top: 6px;
+    border-radius: 14px;
+  }
+
+  .matchLink {
+    width: 100%;
     border-radius: 14px;
   }
 }
