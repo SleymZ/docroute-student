@@ -65,6 +65,20 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Home form in three steps with "Find my country" (2026-12-06)
+
+Owner request 2026-12-06 ("the old form stays, the quiz joins it"): the home
+route form (`src/components/RouteForm.tsx`) is now three numbered steps:
+1 "Why are you moving?" (larger goal cards with icons), 2 "Where to?" with
+the tile "Not sure yet? Find my country" (links to `/match?purpose=<goal>`,
+which opens the quiz at step 2) above "Or choose the country", and 3 "Last
+details" ("School certificate from" for study, "Your documents are from"
+otherwise, plus the programme). The trust line now names the five countries
+with checked work, family and business routes (SK, CZ, DE, AT, CH). The
+separate phone teaser is removed (the tile is in the form on every screen).
+Labels are larger (11 px). `/match` shows a "What you get" column beside the
+quiz from 1280 px. Checked locally at 1440 and 390 px, dark and light.
+
 ## Country match for guests (2026-12-06)
 
 Owner decision 2026-12-06 (after the user review and the home mockups on the

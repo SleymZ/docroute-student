@@ -366,7 +366,11 @@ a svg {
 /* Laptops: the hero column is narrow, so the three study fields stack and
    programme names ("Computer Science", "Economics & Business") stay whole. */
 @media (min-width: 1200px) and (max-width: 1699px) {
-  .form-grid:not(.form-grid-two) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-grid.form-grid-two {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -812,4 +816,9 @@ a svg {
 .hero-free-plus {
   align-self: flex-start;
   margin-top: 12px;
+}
+
+/* One field in "Last details" (work, family, business). */
+.form-grid.form-grid-one {
+  grid-template-columns: minmax(0, 1fr);
 }

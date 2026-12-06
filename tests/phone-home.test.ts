@@ -17,10 +17,14 @@ test("the phone home map is three small static masks in the same crop", () => {
   assert.doesNotMatch(read("src/components/home/PhoneHero.tsx"), /europe-map-paths/);
 });
 
-test("/home shows the phone hero and the country match teaser", () => {
+test("/home shows the phone hero and offers the country match inside the form", () => {
   const page = read("src/app/home/page.tsx");
   assert.match(page, /<PhoneHero /);
   assert.match(page, /phone-hero-on/);
-  assert.match(read("src/components/home/HomeSections.tsx"), /<PhoneMatchTeaser \/>/);
-  assert.match(read("src/components/home/PhoneMatchTeaser.tsx"), /href="\/match"/);
+  // Owner decision 2026-12-06: "Not sure yet? Find my country" is step 2 of
+  // the route form, for every screen size, so the separate teaser is gone.
+  const form = read("src/components/RouteForm.tsx");
+  assert.match(form, /href=\{`\/match\?purpose=\$\{purpose\}`\}/);
+  assert.match(form, /Not sure yet\? Find my country/);
+  assert.doesNotMatch(read("src/components/home/HomeSections.tsx"), /PhoneMatchTeaser/);
 });

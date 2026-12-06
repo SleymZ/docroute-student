@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Bookmark, RotateCcw } from "lucide-react";
+import { ArrowLeft, Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
 
 import { AccountBackdrop } from "../account/AccountBackdrop";
 import { Header } from "@/components/Header";
@@ -154,7 +154,38 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
           </p>
           <p className={styles.heroNote}>No account needed. Your answers are not stored unless you choose to save them.</p>
         </header>
-        <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
+        <div className={styles.publicLayout}>
+          <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
+          <aside className={styles.publicAside} aria-label="What you get">
+            <p className={styles.eyebrow}>WHAT YOU GET</p>
+            <ul>
+              <li>
+                <Compass size={20} aria-hidden="true" />
+                <span>
+                  <strong>Easiest to move to</strong>
+                  From your passport, your plan and the routes DocRoute checked on official websites.
+                </span>
+              </li>
+              <li>
+                <Sparkles size={20} aria-hidden="true" />
+                <span>
+                  <strong>Fits how you want to live</strong>
+                  Your answers compared with official Eurostat figures for every EU country.
+                </span>
+              </li>
+              <li>
+                <Scale size={20} aria-hidden="true" />
+                <span>
+                  <strong>Best all-round</strong>
+                  A third country that balances both.
+                </span>
+              </li>
+            </ul>
+            <p className={styles.asideNote}>
+              Each country says whether DocRoute has a checked route there or official links only.
+            </p>
+          </aside>
+        </div>
       </div>
     </main>
   );

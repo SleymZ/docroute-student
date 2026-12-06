@@ -23,6 +23,7 @@ import {
   ChevronDown,
   CircleDashed,
   Code2,
+  Compass,
   Globe2,
   GraduationCap,
   Scale,
@@ -417,8 +418,9 @@ function PurposeSelector({
 
   return (
     <div className={styles.purposeRow}>
-      <span id={labelId} className={styles.label}>
-        Moving for
+      <span id={labelId} className={styles.step}>
+        <span className={styles.stepNumber} aria-hidden="true">1</span>
+        Why are you moving?
       </span>
       <div
         className={styles.purposeOptions}
@@ -452,7 +454,7 @@ function PurposeSelector({
                 if (purpose.available) onChange(purpose.id);
               }}
             >
-              <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
               {purpose.label}
               {!purpose.available && (
                 <span className={styles.srOnly}>, coming soon</span>
@@ -491,26 +493,26 @@ export function RouteForm({
     <form className="route-form" onSubmit={onSubmit}>
       <PurposeSelector value={purpose} onChange={onPurposeChange} />
 
-      <div className={purpose === "study" ? "form-grid" : "form-grid form-grid-two"}>
-        <CountryPicker
-          label="Documents issued in"
-          value={documentCountry}
-          options={applicantCountryOptions}
-          placeholder="Select country"
-          onChange={onDocumentCountryChange}
-          variant="inline"
-        />
-
+      <div className={styles.stepBlock}>
+        <span className={styles.step}>
+          <span className={styles.stepNumber} aria-hidden="true">2</span>
+          Where to?
+        </span>
+        {/* Owner decision 2026-12-06: people who do not know the country yet
+            go to the country match (/match, open to guests); the purpose
+            chosen above opens it at step 2. */}
+        <Link href={`/match?purpose=${purpose}`} className={styles.matchTile}>
+          <span className={styles.matchIcon}>
+            <Compass size={20} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <span className={styles.matchText}>
+            <strong>Not sure yet? Find my country</strong>
+            <span>5 short steps, about 3 minutes · three EU countries with the reasons</span>
+          </span>
+          <ArrowRight size={18} aria-hidden="true" className={styles.matchArrow} />
+        </Link>
         <VisualSelect
-          label={
-            purpose === "work"
-              ? "I want to work in"
-              : purpose === "family"
-                ? "I want to join family in"
-                : purpose === "business"
-                  ? "I want to do business in"
-                  : "I want to study in"
-          }
+          label="Or choose the country"
           name="destination"
           value={destination}
           options={plannerDestinationOptions}
@@ -519,19 +521,36 @@ export function RouteForm({
             <CountryFlag country={country} />
           )}
         />
+      </div>
 
-        {purpose === "study" && (
-          <VisualSelect
-            label="Program"
-            name="program"
-            value={program}
-            options={programOptions}
-            onChange={onProgramChange}
-            renderIcon={(item) => (
-              <ProgramIcon program={item} />
-            )}
+      <div className={styles.stepBlock}>
+        <span className={styles.step}>
+          <span className={styles.stepNumber} aria-hidden="true">3</span>
+          Last details
+        </span>
+        <div className={purpose === "study" ? "form-grid form-grid-two" : "form-grid form-grid-one"}>
+          <CountryPicker
+            label={purpose === "study" ? "School certificate from" : "Your documents are from"}
+            value={documentCountry}
+            options={applicantCountryOptions}
+            placeholder="Select country"
+            onChange={onDocumentCountryChange}
+            variant="inline"
           />
-        )}
+
+          {purpose === "study" && (
+            <VisualSelect
+              label="Program"
+              name="program"
+              value={program}
+              options={programOptions}
+              onChange={onProgramChange}
+              renderIcon={(item) => (
+                <ProgramIcon program={item} />
+              )}
+            />
+          )}
+        </div>
       </div>
 
       <button
@@ -563,8 +582,8 @@ export function RouteForm({
               ? "Residence route verified · University admission not verified yet"
               : "Verified route available · Official sources included"
             : purpose !== "study"
-              ? "Verified for Slovakia, Czechia and Austria; official-link checklists for the other EU countries and Switzerland"
-              : "Personalised route coverage in progress · Public directory available"}
+              ? "Checked routes for Slovakia, Czechia, Germany, Austria and Switzerland; official links for the other EU countries"
+              : "No checked programmes here yet · the university directory is open"}
         </span>
         {(purpose === "work" || purpose === "family" || purpose === "business") && (
           <Link href={`/route/guide?purpose=${purpose}`}>
