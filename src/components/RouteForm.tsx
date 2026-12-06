@@ -23,6 +23,7 @@ import {
   ChevronDown,
   CircleDashed,
   Code2,
+  Compass,
   Globe2,
   GraduationCap,
   Scale,
@@ -30,6 +31,7 @@ import {
   Stethoscope,
   TrendingUp,
   UsersRound,
+  Search,
 } from "lucide-react";
 
 import {
@@ -417,8 +419,8 @@ function PurposeSelector({
 
   return (
     <div className={styles.purposeRow}>
-      <span id={labelId} className={styles.label}>
-        Moving for
+      <span id={labelId} className={styles.srOnly}>
+        Why are you moving?
       </span>
       <div
         className={styles.purposeOptions}
@@ -452,7 +454,7 @@ function PurposeSelector({
                 if (purpose.available) onChange(purpose.id);
               }}
             >
-              <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
               {purpose.label}
               {!purpose.available && (
                 <span className={styles.srOnly}>, coming soon</span>
@@ -488,29 +490,15 @@ export function RouteForm({
   onSubmit,
 }: RouteFormProps) {
   return (
-    <form className="route-form" onSubmit={onSubmit}>
+    // Owner decision 2026-12-06 (mockup "Variant 4 B", like Airbnb): the
+    // goal as icon tabs, then one rounded search bar: country, documents
+    // country, programme (study) and the button.
+    <form className="route-form route-bar" onSubmit={onSubmit}>
       <PurposeSelector value={purpose} onChange={onPurposeChange} />
 
-      <div className={purpose === "study" ? "form-grid" : "form-grid form-grid-two"}>
-        <CountryPicker
-          label="Documents issued in"
-          value={documentCountry}
-          options={applicantCountryOptions}
-          placeholder="Select country"
-          onChange={onDocumentCountryChange}
-          variant="inline"
-        />
-
+      <div className={`${styles.barFields} ${purpose === "study" ? styles.barFieldsStudy : ""}`}>
         <VisualSelect
-          label={
-            purpose === "work"
-              ? "I want to work in"
-              : purpose === "family"
-                ? "I want to join family in"
-                : purpose === "business"
-                  ? "I want to do business in"
-                  : "I want to study in"
-          }
+          label="Where to?"
           name="destination"
           value={destination}
           options={plannerDestinationOptions}
@@ -519,7 +507,14 @@ export function RouteForm({
             <CountryFlag country={country} />
           )}
         />
-
+        <CountryPicker
+          label={purpose === "study" ? "School certificate from" : "Your documents are from"}
+          value={documentCountry}
+          options={applicantCountryOptions}
+          placeholder="Select country"
+          onChange={onDocumentCountryChange}
+          variant="inline"
+        />
         {purpose === "study" && (
           <VisualSelect
             label="Program"
@@ -532,24 +527,31 @@ export function RouteForm({
             )}
           />
         )}
+        <button
+          type="submit"
+          className={`primary-button route-button ${styles.barButton}`}
+          disabled={purpose !== "study" && !routeAvailable}
+        >
+          <Search size={18} strokeWidth={2.4} aria-hidden="true" />
+          {purpose !== "study"
+            ? routeAvailable
+              ? `Build my ${purpose} route`
+              : `${purpose.charAt(0).toUpperCase() + purpose.slice(1)} route not verified yet`
+            : routeAvailable
+              ? residenceOnly
+                ? "Build my residence route"
+                : "Build my route"
+              : "Explore universities"}
+        </button>
       </div>
 
-      <button
-        type="submit"
-        className="primary-button route-button"
-        disabled={purpose !== "study" && !routeAvailable}
-      >
-        {purpose !== "study"
-          ? routeAvailable
-            ? `Build my ${purpose} route`
-            : `${purpose.charAt(0).toUpperCase() + purpose.slice(1)} route not verified yet`
-          : routeAvailable
-            ? residenceOnly
-              ? "Build my residence route"
-              : "Build my route"
-            : "Explore universities"}
-        <ArrowRight size={18} aria-hidden="true" />
-      </button>
+      {/* People who do not know the country yet go to the country match
+          (/match, open to guests); the goal chosen above opens it at step 2. */}
+      <Link href={`/match?purpose=${purpose}`} className={styles.matchLink}>
+        <Compass size={19} strokeWidth={2} aria-hidden="true" />
+        <span>Not sure yet? Find my country</span>
+        <ArrowRight size={17} aria-hidden="true" />
+      </Link>
 
       <div className="trust-row">
         <span>
@@ -563,8 +565,8 @@ export function RouteForm({
               ? "Residence route verified · University admission not verified yet"
               : "Verified route available · Official sources included"
             : purpose !== "study"
-              ? "Verified for Slovakia, Czechia and Austria; official-link checklists for the other EU countries and Switzerland"
-              : "Personalised route coverage in progress · Public directory available"}
+              ? "Checked routes for Slovakia, Czechia, Germany, Austria and Switzerland; official links for the other EU countries"
+              : "No checked programmes here yet · the university directory is open"}
         </span>
         {(purpose === "work" || purpose === "family" || purpose === "business") && (
           <Link href={`/route/guide?purpose=${purpose}`}>

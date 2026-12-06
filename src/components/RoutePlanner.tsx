@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import type React from "react";
 
 import { FreePlusBadge } from "@/components/FreePlusBadge";
+import { LogoMark, LogoWord } from "@/components/Logo";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
-  isFeaturedDestination,
   plannerDestinationCodes,
   plannerDestinationOptions,
   programOptions,
@@ -18,9 +18,7 @@ import { verifiedPrograms } from "@/data/verified-programs";
 import { hasCountryGuide } from "@/lib/residence/country-guides";
 import type { MovePurpose } from "@/data/move-purposes";
 
-import type { Destination } from "@/types/destination";
 import { RouteForm } from "@/components/RouteForm";
-import { EuropeMap } from "@/components/EuropeMap";
 import { isCitizenshipCode } from "@/data/region-names";
 
 const destinationCountryCodes: Record<string, string> = plannerDestinationCodes;
@@ -44,11 +42,11 @@ const studyResidenceRouteCountries = new Set(["CZ"]);
 
 export function RoutePlanner({
   initialDocumentCountry = "",
-  mapFooter = null,
+  stats = null,
 }: {
   initialDocumentCountry?: string;
-  /** Shown under the map on wide screens (the /home numbers strip). */
-  mapFooter?: React.ReactNode;
+  /** The numbers strip under the search bar (/home). */
+  stats?: React.ReactNode;
 }) {
   const router = useRouter();
   const [purpose, setPurpose] = useState<MovePurpose>("study");
@@ -56,9 +54,6 @@ export function RoutePlanner({
   // otherwise empty, so the picker asks instead of guessing.
   const [documentCountry, setDocumentCountry] = useState(initialDocumentCountry);
   const [destination, setDestination] = useState<string>("Slovakia");
-  // The map keeps its five featured destinations: another country in the
-  // form leaves the map on the last featured one.
-  const [mapDestination, setMapDestination] = useState<Destination>("Slovakia");
   const [program, setProgram] = useState("Computer Science");
 
   const destinationCountryCode =
@@ -111,7 +106,6 @@ export function RoutePlanner({
 
       if (validDestination) {
         setDestination(validDestination);
-        if (isFeaturedDestination(validDestination)) setMapDestination(validDestination);
       }
 
       if (validProgram) {
@@ -193,7 +187,6 @@ export function RoutePlanner({
     if (!matchingDestination) return;
 
     setDestination(matchingDestination);
-    if (isFeaturedDestination(matchingDestination)) setMapDestination(matchingDestination);
   }
 
   function handleProgramChange(value: string) {
@@ -201,52 +194,43 @@ export function RoutePlanner({
   }
 
   return (
-    <section className="hero" id="route-builder">
-      <div className="hero-copy">
-        <p className="eyebrow">Documents → Deadlines → Residence</p>
+    // Owner decision 2026-12-06 (mockup "Variant 4 B", like Airbnb): a
+    // light, centred first screen: the question, goal tabs, one rounded
+    // search bar; universities, countries and numbers follow below.
+    <section className="hero home-hero" id="route-builder">
+      {/* Owner request 2026-12-06: the name and the app logo on the first screen. */}
+      <p className="home-hero-brand">
+        <LogoMark size={48} />
+        <LogoWord className="home-hero-word" />
+      </p>
 
-        <h1>
-          Your move
-          <br />
-          to Europe, <span>mapped.</span>
-        </h1>
+      <h1>Where are you moving?</h1>
 
-        <p className="hero-description">
-          Applying to a university in Slovakia or Czechia from outside
-          the EU? See which documents you need and the deadline for each
-          one, from the application to the residence permit. Every rule
-          links to its official source. Free.
-        </p>
+      <p className="hero-description">
+        Documents, deadlines and the residence permit, step by step. Every rule from the official source. Free.
+      </p>
 
-        <RouteForm
-          purpose={purpose}
-          onPurposeChange={setPurpose}
-          documentCountry={documentCountry}
-          destination={destination}
-          program={program}
-          routeAvailable={routeAvailable}
-          residenceOnly={residenceOnly}
-          onDocumentCountryChange={handleDocumentCountryChange}
-          onDestinationChange={handleDestinationChange}
-          onProgramChange={handleProgramChange}
-          onSubmit={handleSubmit}
-        />
+      <RouteForm
+        purpose={purpose}
+        onPurposeChange={setPurpose}
+        documentCountry={documentCountry}
+        destination={destination}
+        program={program}
+        routeAvailable={routeAvailable}
+        residenceOnly={residenceOnly}
+        onDocumentCountryChange={handleDocumentCountryChange}
+        onDestinationChange={handleDestinationChange}
+        onProgramChange={handleProgramChange}
+        onSubmit={handleSubmit}
+      />
 
+      {stats}
+
+      <div className="home-hero-links">
         <Link href="/deadlines" className="hero-deadlines-link">
           See every verified 2027/28 application deadline, no account needed →
         </Link>
         <FreePlusBadge className="hero-free-plus" />
-      </div>
-
-      {/* On phones the map is too small to read and pushes the content
-          below the form out of reach; the form already picks the country. */}
-      <div className="hero-map">
-        <EuropeMap
-          destination={mapDestination}
-          program={program}
-          onDestinationChange={handleDestinationChange}
-        />
-        {mapFooter}
       </div>
     </section>
   );

@@ -65,6 +65,95 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Home like the Airbnb mockup (2026-12-06, night)
+
+Owner picked mockup "Variant 4 B" (light, like Airbnb) on the design canvas
+and asked to fit it to the site. `/home` now: the question "Where are you
+moving?" and one line; goal tabs with icons (Study / Work / Family /
+Business, underlined when chosen); one rounded search bar (Where to ·
+documents country · programme for study · coral "Build my route" with a
+search icon; a stacked card below 1000 px); "Not sure yet? Find my country"
+under it. Then `HomeBrowse`: the four soonest deadlines as picture cards
+(drawn city skylines, no photos; a sideways carousel on phones), "Countries
+with a checked route" as pills from the data, and a banner "One page
+instead of ten official websites" with the numbers. `HomeSections` keeps
+the four stages, FAQ and the closing call (its deadline list is replaced by
+the cards). The example-route phone (`RoutePreview`) and the map block are
+removed from /home. Both themes via `light-dark`. Checked locally at 1440,
+1366 and 390 px, dark and light. Same night, owner feedback: the cards show
+photos of the universities (`src/data/university-photos.ts`: one Wikimedia
+Commons photo per university with a verified route, CC0 / CC BY / CC BY-SA,
+960 px thumbnails served by Wikimedia, author, licence and file page
+credited under each card; drawn skyline only as a fallback; a test checks
+every verified university has one); "Not sure yet? Find my country" is a
+full-size pill button like "Build my route" (text colour fill); the logo
+mark and "DocRoute" stand above the question.
+
+## Home: new structure (2026-12-06, late evening)
+
+Owner request "change the whole structure as you see fit" (after option 3
+looked too big on laptops). `/home` is now, on every screen:
+1. Hero, centred (`.hero.home-hero` in `RoutePlanner`): headline, one
+   sentence, and a search bar (`RouteForm`, `.route-bar`): goal tabs
+   (Study / Work / Family / Business) with "Not sure yet? Find my country"
+   (to `/match?purpose=<goal>`) on the right, then Where to · documents
+   country · programme (study) · "Build my route" in one row (two columns
+   below 1000 px, one on phones). The numbers strip (`HomeProof
+   placement="hero"`) under the bar, then the deadlines link and the Plus
+   badge.
+2. "What you get" (`HomeWhatYouGet`): four points and a button beside the
+   live example route in a phone frame (`RoutePreview`).
+3. "Where routes exist" with the map (`HomeCoverage`).
+4. `HomeSections`: soonest deadlines, four stages, FAQ, closing call. Its
+   old static "Your route" mock and its own numbers strip are removed.
+The separate phone hero (`PhoneHero`) is no longer rendered; the file keeps
+`MapArt` for the map. On 1366×768 and 1536×864 the whole bar with its
+button and the numbers fit on the first screen. Checked locally at 1920,
+1536, 1366, 900 and 390 px, dark and light.
+
+## Home: an example route instead of the map (2026-12-06, "option 3")
+
+Owner decision 2026-12-06 (mockup "Вариант 3: пример маршрута" on the design
+canvas): on `/home` the right hero column shows a real example route in a
+phone frame (`src/components/home/RoutePreview.tsx`): the University of
+Žilina Computer Science faculty while its deadline is open, else the
+soonest open one, from `upcomingFacultyDeadlines` (deadline, days left,
+official page, fee, language, the four stages) with badges "Source: the
+faculty's own page", "Checked <date>", "Free, no ads" (badges from 1280 px).
+On phones the same example follows the form (`.phone-route-preview`). The
+map moved down to "Where routes exist" (`HomeCoverage`): the static
+phone map (`MapArt`, same highlighted countries) beside the countries with
+a checked route, computed from the data (study: SK, CZ; work, family and
+business: SK, CZ, AT, CH, DE) and a link to all countries. The phone hero
+no longer starts with the map; `EuropeMap` is no longer used on /home.
+Entry page `/` and its map are unchanged. Owner feedback the same evening
+("a bit empty"): the example is a framed panel with the heading "Example
+route · This is what you get after the form", a larger phone, the residence
+decision time and student work hours from the residence data (Slovakia),
+two more open deadlines ("Also open now", wide screens) and the numbers
+strip at the bottom; the hero no longer keeps a fixed height, so there is
+no empty band above the headline. Then "too big on the PC": from 1200 px
+the hero is compact (form column 1.25fr, headline up to 50 px, goal
+buttons in one row with the icon beside the label, step 3 fields side by
+side, a smaller phone that scales with the width, numbers two by two;
+"Also open now" removed), so on 1536×864 the whole form with its button
+and the example fit on the first screen. Checked locally at 1440, 1024 and 390 px,
+dark and light, and in Russian.
+
+## Home form in three steps with "Find my country" (2026-12-06)
+
+Owner request 2026-12-06 ("the old form stays, the quiz joins it"): the home
+route form (`src/components/RouteForm.tsx`) is now three numbered steps:
+1 "Why are you moving?" (larger goal cards with icons), 2 "Where to?" with
+the tile "Not sure yet? Find my country" (links to `/match?purpose=<goal>`,
+which opens the quiz at step 2) above "Or choose the country", and 3 "Last
+details" ("School certificate from" for study, "Your documents are from"
+otherwise, plus the programme). The trust line now names the five countries
+with checked work, family and business routes (SK, CZ, DE, AT, CH). The
+separate phone teaser is removed (the tile is in the form on every screen).
+Labels are larger (11 px). `/match` shows a "What you get" column beside the
+quiz from 1280 px. Checked locally at 1440 and 390 px, dark and light.
+
 ## Country match for guests (2026-12-06)
 
 Owner decision 2026-12-06 (after the user review and the home mockups on the

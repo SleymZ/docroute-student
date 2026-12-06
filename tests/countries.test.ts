@@ -93,7 +93,8 @@ test("the route form offers every country page with a flag code; the map keeps i
   for (const name of plannerDestinationOptions) assert.match(plannerDestinationCodes[name] ?? "", /^[A-Z]{2}$/, name);
   assert.deepEqual([...destinationOptions], ["Slovakia", "Czechia", "Austria", "Romania", "Bulgaria"]);
   const planner = readFileSync(join(root, "src/components/RoutePlanner.tsx"), "utf8");
-  assert.match(planner, /destination=\{mapDestination\}/);
+  // The home hero shows an example route instead of the map (2026-12-06).
+  assert.doesNotMatch(planner, /EuropeMap/);
 });
 
 test("Chinese passports get the China-specific steps of each verified country, from official sources only", () => {

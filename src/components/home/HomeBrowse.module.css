@@ -1,0 +1,358 @@
+/* /home under the search bar (owner decision 2026-12-06, mockup "Variant 4
+   B", like Airbnb): picture cards, country pills, a banner with numbers. */
+
+.section {
+  margin-top: 48px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 18px;
+}
+
+.heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(22px, 2vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Picture cards ---- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.card:hover .photo {
+  transform: scale(1.04);
+}
+
+.credit {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.credit:hover {
+  text-decoration: underline;
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+  border-radius: 18px;
+}
+
+.picture > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 300ms ease;
+}
+
+.card:hover .picture > svg {
+  transform: scale(1.04);
+}
+
+.picture path {
+  fill: currentColor;
+  opacity: 0.8;
+}
+
+.sun {
+  fill: light-dark(#fff6ef, rgba(255, 255, 255, 0.16));
+}
+
+.art0 {
+  background: linear-gradient(160deg, light-dark(#ffdccd, #3a2019), light-dark(#f59a7c, #6b2d1d));
+  color: light-dark(#9e3218, #ff8f72);
+}
+
+.art1 {
+  background: linear-gradient(160deg, light-dark(#dbe9ff, #14243d), light-dark(#8fb2ea, #1f3d6b));
+  color: light-dark(#1f4f9c, #8fb6f5);
+}
+
+.art2 {
+  background: linear-gradient(160deg, light-dark(#ffe9c9, #33270f), light-dark(#f2c47e, #5c4314));
+  color: light-dark(#8a5a00, #f2c47e);
+}
+
+.art3 {
+  background: linear-gradient(160deg, light-dark(#e2f2ea, #10291d), light-dark(#96cdb0, #1d4c34));
+  color: light-dark(#1b6a40, #8fd6b0);
+}
+
+.tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: light-dark(#ffffff, #0b1b27);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tag svg {
+  color: light-dark(#13804d, #77e4ac);
+}
+
+.card strong {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.meta img {
+  width: 18px;
+  height: 13px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.when {
+  font-size: 14px;
+}
+
+.when em {
+  color: var(--coral);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ---- Country pills ---- */
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 1px solid light-dark(#dde3e6, rgba(132, 184, 206, 0.24));
+  border-radius: 14px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pill:hover {
+  border-color: light-dark(#17232b, #f5f3ee);
+}
+
+.pill img {
+  width: 28px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.pill small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pillMore {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+/* ---- Banner with the numbers ---- */
+
+.banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 48px;
+  padding: 36px;
+  border-radius: 24px;
+  background: light-dark(#fff1eb, rgba(255, 121, 95, 0.08));
+}
+
+.bannerText {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.bannerText h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.bannerText p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.bannerButton {
+  margin-top: 4px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  background: light-dark(#17232b, #f5f3ee);
+  color: light-dark(#ffffff, #07121b);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.numbers li {
+  display: grid;
+  gap: 2px;
+  padding: 18px;
+  border-radius: 16px;
+  background: light-dark(#ffffff, #0f2431);
+}
+
+.numbers strong {
+  color: var(--coral);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.numbers span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+@media (max-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: the cards scroll sideways, like a carousel. */
+@media (max-width: 640px) {
+  .section {
+    margin-top: 36px;
+  }
+
+  .cards {
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--page-gutter, 16px));
+    padding-inline: var(--page-gutter, 16px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .cards > .item {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
+  }
+
+  .banner {
+    padding: 22px;
+  }
+
+  .numbers li {
+    padding: 14px 12px;
+  }
+
+  .numbers strong {
+    font-size: 24px;
+  }
+}
