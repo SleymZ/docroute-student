@@ -1280,6 +1280,7 @@
 "Reload the page in a moment.": "请稍后刷新页面。",
 "Remembers light or dark mode if you choose one.": "记住您选择的浅色或深色模式。",
 "Remembers that this browser has opened DocRoute before, so the start page is skipped next time. Holds no identifier.": "记住此浏览器曾打开过 DocRoute，下次将跳过起始页。不包含任何标识符。",
+"Remembers that someone has signed in or created an account in this browser, so the account page opens on Log in instead of Create account. Holds no identifier.": "记住此浏览器中曾有人登录或创建过账户，这样账户页面会打开“登录”而不是“创建账户”。不包含任何标识符。",
 "Remembers universities you saved and route tasks you ticked off, on this device, when you are not signed in.": "未登录时，在本设备上记住您收藏的大学和已勾选的路线任务。",
 "Remembers your cookie choice (accept all or necessary only) so we do not ask again.": "记住您的 Cookie 选择（全部接受或仅必要），以免再次询问。",
 "Remove from My route": "从“我的路线”中移除",

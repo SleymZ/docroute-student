@@ -76,6 +76,13 @@ export const browserStorageItems = [
     duration: "One year",
   },
   {
+    name: "docroute-has-account",
+    kind: "Cookie (first-party)",
+    purpose:
+      "Remembers that someone has signed in or created an account in this browser, so the account page opens on Log in instead of Create account. Holds no identifier.",
+    duration: "One year",
+  },
+  {
     name: "docroute-theme",
     kind: "Local storage",
     purpose: "Remembers light or dark mode if you choose one.",

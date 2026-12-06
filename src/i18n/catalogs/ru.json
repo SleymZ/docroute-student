@@ -1280,6 +1280,7 @@
 "Reload the page in a moment.": "Обновите страницу чуть позже.",
 "Remembers light or dark mode if you choose one.": "Запоминает светлую или тёмную тему, если вы её выбрали.",
 "Remembers that this browser has opened DocRoute before, so the start page is skipped next time. Holds no identifier.": "Запоминает, что в этом браузере уже открывали DocRoute, чтобы в следующий раз пропустить стартовую страницу. Не содержит идентификатора.",
+"Remembers that someone has signed in or created an account in this browser, so the account page opens on Log in instead of Create account. Holds no identifier.": "Запоминает, что в этом браузере уже входили или создавали аккаунт, чтобы страница аккаунта открывалась на «Войти», а не на «Создать аккаунт». Не содержит идентификаторов.",
 "Remembers universities you saved and route tasks you ticked off, on this device, when you are not signed in.": "Запоминает сохранённые университеты и отмеченные шаги маршрута на этом устройстве, когда вы не вошли в аккаунт.",
 "Remembers your cookie choice (accept all or necessary only) so we do not ask again.": "Запоминает ваш выбор по cookie (принять все или только необходимые), чтобы не спрашивать снова.",
 "Remove from My route": "Убрать из «Мой маршрут»",

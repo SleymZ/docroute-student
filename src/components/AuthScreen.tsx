@@ -25,8 +25,7 @@ import { LogoMark, LogoWord } from "./Logo";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authErrorMessage } from "@/lib/auth-errors";
-
-type AuthMode = "login" | "signup";
+import { type AuthMode, rememberAccountInBrowser } from "@/lib/auth-mode";
 
 type AuthScreenProps = {
   initialMode: AuthMode;
@@ -128,6 +127,8 @@ export function AuthScreen({
           throw error;
         }
 
+        rememberAccountInBrowser();
+
         router.replace(destination);
         router.refresh();
         return;
@@ -150,6 +151,10 @@ export function AuthScreen({
       if (error) {
         throw error;
       }
+
+      // Even before the email is confirmed: next time this browser opens
+      // the account page on "Log in".
+      rememberAccountInBrowser();
 
       if (data.session) {
         // New account signed in at once: the server sends the welcome email.

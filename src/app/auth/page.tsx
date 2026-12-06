@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
 import { AuthScreen } from "@/components/AuthScreen";
 import { linkErrorMessage } from "@/lib/auth-errors";
+import { chooseAuthMode } from "@/lib/auth-mode";
+import { hasAuthCookie, HAS_ACCOUNT_COOKIE } from "@/lib/visited";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -35,7 +38,12 @@ export default async function AuthPage({
     ? query.error[0]
     : query.error;
 
-  const initialMode = rawMode === "signup" ? "signup" : "login";
+  const cookieNames = (await cookies()).getAll().map((cookie) => cookie.name);
+  const initialMode = chooseAuthMode({
+    requested: rawMode,
+    hasAccount: cookieNames.includes(HAS_ACCOUNT_COOKIE) || hasAuthCookie(cookieNames),
+    linkError: Boolean(rawError),
+  });
 
   return (
     <AuthScreen

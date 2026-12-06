@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { updateSupabaseSession } from "@/lib/supabase/proxy";
 import { needsAccount, signUpHref } from "@/lib/access";
-import { hasAuthCookie, VISITED_COOKIE, VISITED_MAX_AGE } from "@/lib/visited";
+import { HAS_ACCOUNT_COOKIE, hasAuthCookie, VISITED_COOKIE, VISITED_MAX_AGE } from "@/lib/visited";
 
 export async function proxy(request: NextRequest) {
   // Supabase sends the sign-in code to its "Site URL" (the bare domain)
@@ -58,6 +58,17 @@ export async function proxy(request: NextRequest) {
       maxAge: VISITED_MAX_AGE,
       sameSite: "lax",
       httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
+    });
+  }
+  // Signed in at least once in this browser: the account page will open on
+  // "Log in" next time (src/lib/auth-mode.ts).
+  if (signedIn === true && !request.cookies.has(HAS_ACCOUNT_COOKIE)) {
+    response.cookies.set(HAS_ACCOUNT_COOKIE, "1", {
+      path: "/",
+      maxAge: VISITED_MAX_AGE,
+      sameSite: "lax",
+      httpOnly: false,
       secure: request.nextUrl.protocol === "https:",
     });
   }
