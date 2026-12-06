@@ -205,3 +205,38 @@ export function educationFromStudyProfile(degreeLevel: DegreeLevel, status: Educ
   if (degreeLevel === "master") return status === "completed" ? "bachelor" : "secondary";
   return status === "earlier-year" ? undefined : "secondary";
 }
+
+/** Longest encoded answers accepted from an address (the saved row is
+ *  capped at 8000 bytes; real answers are well under 2000 characters). */
+const MAX_ENCODED = 6000;
+
+function toBase64Url(text: string) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(value: string) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4));
+  return new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+}
+
+/** Answers in the address (/match?a=…), so a guest's quiz needs no
+ *  account and nothing is stored until they choose to save (owner decision
+ *  2026-12-06). The same pattern as the work route, whose answers also live
+ *  in the address. */
+export function encodeMatchAnswers(answers: MatchAnswers): string {
+  return toBase64Url(JSON.stringify(answers));
+}
+
+/** Answers from the address, or null when missing, too long or invalid. */
+export function decodeMatchAnswers(value: string | null | undefined): MatchAnswers | null {
+  if (!value || value.length > MAX_ENCODED || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  try {
+    return parseMatchAnswers(JSON.parse(fromBase64Url(value)));
+  } catch {
+    return null;
+  }
+}

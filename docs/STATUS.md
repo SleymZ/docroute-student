@@ -65,6 +65,26 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Country match for guests (2026-12-06)
+
+Owner decision 2026-12-06 (after the user review and the home mockups on the
+Design canvas "DocRoute: макет главной и маршрута гостя"): the country match
+is open to everyone at `/match`. A guest answers the same quiz
+(`CountryMatchQuiz` with `userId={null}`; `?purpose=` from the home page
+opens it at step 2), and the answers go to the address as base64url JSON
+(`encodeMatchAnswers` / `decodeMatchAnswers` in
+`src/lib/country-match-answers.ts`, checked by `parseMatchAnswers`, at most
+6000 characters), like the work route. `/match?a=…` computes the three
+countries on the server and shows them with a "Save my countries" panel;
+nothing is stored. Saving goes through sign-up (`next=/match?a=…&save=1`);
+back on the page, "Save to my profile" posts the server action
+`saveMatchAnswers` (`src/app/match/actions.ts`), which writes
+`move_profiles` and opens `/account/match`. Opening a link never writes
+(Codex review). Signed-in visitors without answers are sent to
+`/account/match`, with `?purpose=` kept so the quiz opens on the goal they
+picked. The phone teaser on `/home` links to `/match`. Access row
+and CLAUDE.md updated. Tests: `tests/match-public.test.ts`.
+
 ## Account page opens on "Create account" for new visitors (2026-12-06)
 
 Owner request 2026-12-06 after the user review (Claude Doc "DocRoute: ревью

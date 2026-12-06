@@ -27,6 +27,7 @@ import {
 import { CountryPicker, type CountryOption } from "@/components/CountryPicker";
 import { applicantCountryOptions, citizenshipCountryOptions } from "@/data/applicant-countries";
 import {
+  encodeMatchAnswers,
   lifestyleKeys,
   MAX_LANGUAGES,
   matchLanguages,
@@ -214,16 +215,25 @@ export function CountryMatchQuiz({
   userId,
   initial,
   prefill,
+  initialPurpose,
   unavailable = false,
 }: {
-  userId: string;
+  /** null for a guest: the answers go to /match in the address and nothing
+   *  is saved until they create an account (owner decision 2026-12-06). */
+  userId: string | null;
   initial: MatchAnswers | null;
   prefill: MatchPrefill | null;
+  /** The purpose already chosen on the home page: it replaces a saved one
+   *  and the quiz opens at step 2. */
+  initialPurpose?: MatchPurpose | null;
   unavailable?: boolean;
 }) {
   const router = useRouter();
-  const [draft, setDraft] = useState<Draft>(() => initialDraft(initial, prefill));
-  const [stepIndex, setStepIndex] = useState(0);
+  const [draft, setDraft] = useState<Draft>(() => {
+    const start = initialDraft(initial, prefill);
+    return initialPurpose ? { ...start, purpose: initialPurpose } : start;
+  });
+  const [stepIndex, setStepIndex] = useState(() => (initialPurpose ? 1 : 0));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -287,6 +297,11 @@ export function CountryMatchQuiz({
     const answers = toAnswers(draft);
     if (!answers) {
       setError("Some answers are missing. Go back and check each step.");
+      return;
+    }
+    if (!userId) {
+      setSaving(true);
+      router.push(`/match?a=${encodeMatchAnswers(answers)}`);
       return;
     }
     setSaving(true);
@@ -634,6 +649,11 @@ export function CountryMatchQuiz({
               <ArrowLeft size={17} aria-hidden="true" />
               Back
             </button>
+          ) : !userId ? (
+            <Link href="/home" className={styles.secondary}>
+              <ArrowLeft size={17} aria-hidden="true" />
+              Back to homepage
+            </Link>
           ) : initial ? (
             <Link href="/account/match" className={styles.secondary}>
               <ArrowLeft size={17} aria-hidden="true" />
@@ -646,7 +666,7 @@ export function CountryMatchQuiz({
             </Link>
           )}
           <button type="submit" className={styles.primary} disabled={saving}>
-            {last ? (saving ? "Saving…" : "Show my 3 countries") : "Next"}
+            {last ? (saving ? (userId ? "Saving…" : "Loading…") : "Show my 3 countries") : "Next"}
             <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>

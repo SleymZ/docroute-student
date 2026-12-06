@@ -7,7 +7,7 @@ import styles from "./PhoneHero.module.css";
  *  the country yet, or move for work, family or business. */
 export function PhoneMatchTeaser() {
   return (
-    <Link href="/account/match" className={styles.teaser}>
+    <Link href="/match" className={styles.teaser}>
       <span className={styles.teaserIcon}>
         <Compass size={22} aria-hidden="true" />
       </span>
