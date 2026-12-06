@@ -1280,6 +1280,7 @@
 "Reload the page in a moment.": "थोड़ी देर में पेज रीलोड करें।",
 "Remembers light or dark mode if you choose one.": "अगर आप लाइट या डार्क मोड चुनते हैं तो उसे याद रखता है।",
 "Remembers that this browser has opened DocRoute before, so the start page is skipped next time. Holds no identifier.": "याद रखता है कि इस ब्राउज़र में DocRoute पहले खुल चुका है, ताकि अगली बार शुरुआती पेज छोड़ दिया जाए। इसमें कोई पहचानकर्ता नहीं होता।",
+"Remembers that someone has signed in or created an account in this browser, so the account page opens on Log in instead of Create account. Holds no identifier.": "याद रखता है कि इस ब्राउज़र में पहले कोई लॉग इन कर चुका है या खाता बना चुका है, ताकि खाता पेज “खाता बनाएँ” के बजाय “लॉग इन” पर खुले। इसमें कोई पहचानकर्ता नहीं होता।",
 "Remembers universities you saved and route tasks you ticked off, on this device, when you are not signed in.": "जब आप साइन इन नहीं होते, तब इस डिवाइस पर आपके सहेजे विश्वविद्यालय और पूरे किए रूट कार्य याद रखता है।",
 "Remembers your cookie choice (accept all or necessary only) so we do not ask again.": "आपकी कुकी पसंद (सभी स्वीकार या केवल आवश्यक) याद रखता है ताकि हम दोबारा न पूछें।",
 "Remove from My route": "मेरा रूट से हटाएँ",

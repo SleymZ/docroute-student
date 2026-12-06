@@ -65,6 +65,22 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Account page opens on "Create account" for new visitors (2026-12-06)
+
+Owner request 2026-12-06 after the user review (Claude Doc "DocRoute: ревью
+глазами пользователя"): a new visitor should be offered "Create account",
+not a log-in form. `/auth` now picks its tab with `chooseAuthMode()` in
+`src/lib/auth-mode.ts`: "Create account" for a browser that has never signed
+in, even when the link asked for `mode=login` (header "Log in", "Log in to
+like", My route…); "Log in" when the browser has the new cookie
+`docroute-has-account` or a Supabase session, or when the address carries a
+sign-in link error; `mode=signup` always opens "Create account". The cookie
+(one year, no identifier, not httpOnly) is set by `src/proxy.ts` for
+signed-in visitors and by the form right after a successful log-in or
+sign-up, even before the email is confirmed. Listed in the Cookie Policy and
+translated (ru/es/zh/hi). Tests: `tests/auth-mode.test.ts`. Email
+confirmation stays on (owner decision 2026-12-06).
+
 ## Phone home page: the map (2026-11-21)
 
 Owner decision 2026-11-21 (variant A of three): on phones (≤700px) `/home`

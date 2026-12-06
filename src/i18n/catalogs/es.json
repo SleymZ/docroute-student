@@ -1280,6 +1280,7 @@
 "Reload the page in a moment.": "Recarga la página en un momento.",
 "Remembers light or dark mode if you choose one.": "Recuerda el modo claro u oscuro si eliges uno.",
 "Remembers that this browser has opened DocRoute before, so the start page is skipped next time. Holds no identifier.": "Recuerda que este navegador ya abrió DocRoute, para saltar la página de inicio la próxima vez. No contiene ningún identificador.",
+"Remembers that someone has signed in or created an account in this browser, so the account page opens on Log in instead of Create account. Holds no identifier.": "Recuerda que en este navegador ya se inició sesión o se creó una cuenta, para que la página de cuenta se abra en «Iniciar sesión» en lugar de «Crear cuenta». No contiene ningún identificador.",
 "Remembers universities you saved and route tasks you ticked off, on this device, when you are not signed in.": "Recuerda en este dispositivo las universidades que guardaste y las tareas de la ruta que marcaste, cuando no has iniciado sesión.",
 "Remembers your cookie choice (accept all or necessary only) so we do not ask again.": "Recuerda tu elección de cookies (aceptar todas o solo las necesarias) para no volver a preguntar.",
 "Remove from My route": "Quitar de Mi ruta",
