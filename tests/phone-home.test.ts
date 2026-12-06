@@ -22,5 +22,5 @@ test("/home shows the phone hero and the country match teaser", () => {
   assert.match(page, /<PhoneHero /);
   assert.match(page, /phone-hero-on/);
   assert.match(read("src/components/home/HomeSections.tsx"), /<PhoneMatchTeaser \/>/);
-  assert.match(read("src/components/home/PhoneMatchTeaser.tsx"), /href="\/account\/match"/);
+  assert.match(read("src/components/home/PhoneMatchTeaser.tsx"), /href="\/match"/);
 });

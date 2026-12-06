@@ -291,10 +291,13 @@ export function CountryMatchResults({
   result,
   answers,
   updatedAt,
+  editHref = "/account/match?edit=1",
 }: {
   result: MatchResult;
   answers: MatchAnswers;
-  updatedAt: string;
+  /** When the answers were saved; null for a guest's unsaved answers. */
+  updatedAt: string | null;
+  editHref?: string;
 }) {
   const sources = uniqueSources(result);
   return (
@@ -353,13 +356,13 @@ export function CountryMatchResults({
             <p className={styles.eyebrow}>YOUR MOVE PROFILE</p>
             <h2>What we based this on</h2>
           </div>
-          <Link href="/account/match?edit=1" className={styles.secondary}>
+          <Link href={editHref} className={styles.secondary}>
             <Pencil size={16} aria-hidden="true" />
             Edit answers
           </Link>
         </div>
         <MoveProfileSummary answers={answers} />
-        <p className={styles.mutedNote}>Saved {formatDay(updatedAt)}</p>
+        {updatedAt && <p className={styles.mutedNote}>Saved {formatDay(updatedAt)}</p>}
       </section>
 
       <section className={styles.method}>
