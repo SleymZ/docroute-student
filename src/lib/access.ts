@@ -79,7 +79,7 @@ export type PlanRow = {
  */
 export const FREE_PLUS_UNTIL = "2026-12-19T00:00:00+01:00";
 /** The last free day, in English; sentences containing it are translated with it. */
-export const FREE_PLUS_LAST_DAY = "18 December";
+export const FREE_PLUS_LAST_DAY = "18 December 2026";
 
 export function freePlusActive(now: Date = new Date()): boolean {
   return now.getTime() < Date.parse(FREE_PLUS_UNTIL);
