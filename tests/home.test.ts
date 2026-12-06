@@ -22,9 +22,9 @@ test("the site address opens the entry page, the full site lives at /home", () =
   assert.doesNotMatch(entry, /force-static/);
   const home = read("src/app/home/page.tsx");
   assert.match(home, /<RoutePlanner\s+initialDocumentCountry=\{initialDocumentCountry\}/);
-  // Owner decision 2026-12-06 ("option 3"): an example route stands beside
-  // the form instead of the map; the map moved down to "Where routes exist".
-  assert.match(home, /preview=\{<RoutePreview today=\{today\} locale=\{locale\} footer=\{<HomeProof placement="hero" today=\{today\} \/>\} \/>\}/);
+  // Owner decision 2026-12-06 (new structure): the numbers under the search
+  // bar, then the example route, then the map with the checked countries.
+  assert.match(home, /stats=\{<HomeProof placement="hero" today=\{today\} \/>\}/);
   assert.match(home, /<HomeCoverage \/>/);
   assert.match(read("src/app/home/loading.tsx"), /<RouteLoader/);
 });

@@ -1,6 +1,3 @@
-import { verifiedPrograms } from "@/data/verified-programs";
-import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
-
 import styles from "./PhoneHero.module.css";
 
 // The map is three static masks (public/map, scripts/phone-map-masks.mjs)
@@ -22,41 +19,5 @@ export function MapArt() {
         <text className={styles.label} x="478" y="284">Prague</text>
       </svg>
     </span>
-  );
-}
-
-function Stats({ today }: { today: string }) {
-  const deadlines = upcomingFacultyDeadlines(verifiedPrograms, today).length;
-  const universities = new Set(verifiedPrograms.map((program) => program.universityId)).size;
-  return (
-    <ul className={styles.stats} aria-label="DocRoute in numbers">
-      <li>
-        <strong>{verifiedPrograms.length}</strong>
-        <span>programmes</span>
-      </li>
-      <li>
-        <strong>{universities}</strong>
-        <span>universities</span>
-      </li>
-      <li>
-        <strong>{deadlines}</strong>
-        <span>open deadlines</span>
-      </li>
-    </ul>
-  );
-}
-
-/** Phone first screen of /home. Hidden above 700px, where the desktop hero
- *  shows. Owner decision 2026-12-06 ("option 3"): the map moved down to
- *  "Where routes exist" (HomeCoverage), so the headline opens the screen. */
-export function PhoneHero({ today }: { today: string }) {
-  return (
-    <section className={styles.hero}>
-      <h1 className={styles.title}>
-        Your move to Europe, <span>mapped.</span>
-      </h1>
-      <p className={styles.lead}>Documents, deadlines and the residence permit, step by step. Every rule from the official source. Free.</p>
-      <Stats today={today} />
-    </section>
   );
 }

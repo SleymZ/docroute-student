@@ -2,16 +2,12 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
   BriefcaseBusiness,
   CalendarClock,
-  Check,
   FileStack,
   GraduationCap,
-  LockKeyhole,
   ShieldCheck,
   Stamp,
-  TriangleAlert,
 } from "lucide-react";
 
 import { czechiaResidenceRules } from "@/data/czechia-residence";
@@ -101,7 +97,6 @@ export function HomeSections({ today, locale }: { today: string; locale: Locale 
 
   return (
     <div className={styles.sections}>
-      <HomeProof placement="below" today={today} />
 
       {soonest.length > 0 ? (
         <section className={styles.block} aria-labelledby="home-deadlines">
@@ -166,79 +161,6 @@ export function HomeSections({ today, locale }: { today: string; locale: Locale 
             <p className={styles.fact}>Students may work up to {slovakiaResidenceRules.universityStudentWorkHoursPerMonth} hours a month.</p>
           </li>
         </ol>
-      </section>
-
-      <section className={`${styles.block} ${styles.preview}`} aria-labelledby="home-preview">
-        <div className={styles.previewCopy}>
-          <p className={styles.eyebrow}>YOUR ROUTE</p>
-          <h2 id="home-preview">One page instead of ten official websites</h2>
-          <p className={styles.intro}>
-            Pick the programme and the country that issued your documents. DocRoute builds the route: what to do,
-            in which order, with the official page for every step.
-          </p>
-          <ul className={styles.tiers}>
-            <li>
-              <Check size={16} aria-hidden="true" />
-              <span>Free account: the key steps of every stage and your progress saved</span>
-            </li>
-            <li>
-              <Check size={16} aria-hidden="true" />
-              <span>Plus: every step, your own dates, PDF and PNG</span>
-            </li>
-          </ul>
-          <a href="#route-builder" className={styles.primary}>
-            Build my route <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-
-        <div className={styles.mock} aria-hidden="true">
-          <div className={styles.mockHead}>
-            <span className={styles.mockFlag}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={flagSrc("SK")} alt="" width={20} height={14} />
-            </span>
-            <div>
-              <strong>Computer Science · Slovakia</strong>
-              <span>Example route</span>
-            </div>
-          </div>
-          <div className={styles.mockStage}>
-            <span className={styles.mockLabel}>1 · Application</span>
-            <div className={`${styles.mockStep} ${styles.mockDone}`}>
-              <Check size={14} />
-              <span>Check the entry requirements</span>
-            </div>
-            <div className={styles.mockStep}>
-              <span className={styles.mockBox} />
-              <span>Submit the application before the deadline</span>
-            </div>
-          </div>
-          <div className={styles.mockStage}>
-            <span className={styles.mockLabel}>2 · Documents</span>
-            <div className={`${styles.mockStep} ${styles.mockAttention}`}>
-              <TriangleAlert size={14} />
-              <span>Recognition of secondary education</span>
-            </div>
-            <div className={`${styles.mockStep} ${styles.mockLocked}`}>
-              <LockKeyhole size={13} />
-              <span className={styles.mockBars}>
-                <i />
-                <i />
-              </span>
-            </div>
-          </div>
-          <div className={styles.mockStage}>
-            <span className={styles.mockLabel}>3 · Residence</span>
-            <div className={styles.mockStep}>
-              <span className={styles.mockBox} />
-              <span>Apply for temporary residence for study</span>
-            </div>
-          </div>
-          <p className={styles.mockSource}>
-            <BadgeCheck size={13} />
-            Official source and check date on every step
-          </p>
-        </div>
       </section>
 
       <section className={styles.block} aria-labelledby="home-faq">

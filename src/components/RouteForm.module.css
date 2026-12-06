@@ -402,35 +402,123 @@
   }
 }
 
-/* Computer, /home with the example route (owner feedback 2026-12-06 "too
-   big on the PC"): a compact form so the whole first screen fits. */
-@media (min-width: 1200px) {
-  :global(.hero-has-preview) .purpose {
-    flex-direction: row;
-    gap: 8px;
-    min-height: 44px;
-    padding: 6px 8px;
-    border-radius: 10px;
+/* ===== Search bar (/home, owner decision 2026-12-06) ===== */
+
+.barTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+/* The goal tabs: one compact row. */
+.barTop .purposeRow {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.barTop .purposeOptions {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid light-dark(rgba(68, 107, 123, 0.2), rgba(132, 184, 206, 0.2));
+  border-radius: 12px;
+  background: light-dark(rgba(232, 242, 247, 0.7), rgba(7, 22, 31, 0.6));
+}
+
+.barTop .purpose {
+  flex-direction: row;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-color: transparent;
+  border-radius: 9px;
+  background: transparent;
+}
+
+.barTop .purposeSelected {
+  border-color: light-dark(rgba(213, 90, 67, 0.6), rgba(255, 128, 103, 0.6));
+  box-shadow: none;
+  background: light-dark(#ffffff, rgba(255, 128, 103, 0.14));
+}
+
+.matchLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px dashed light-dark(rgba(212, 80, 47, 0.6), rgba(255, 121, 95, 0.6));
+  border-radius: 10px;
+  color: light-dark(#b8442a, #ff9a85);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+
+.matchLink:hover {
+  background: light-dark(rgba(212, 80, 47, 0.07), rgba(255, 121, 95, 0.1));
+}
+
+.barFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.barFieldsStudy {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.barFields .trigger {
+  min-height: 46px;
+}
+
+.barButton:global(.route-button) {
+  width: auto;
+  min-height: 46px;
+  margin: 0;
+  padding: 12px 22px;
+  white-space: nowrap;
+}
+
+@media (max-width: 999px) {
+  .barFields,
+  .barFieldsStudy {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  :global(.hero-has-preview) .purpose svg {
-    width: 18px;
-    height: 18px;
+  .barButton:global(.route-button) {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .barTop {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  :global(.hero-has-preview) .purposeRow,
-  :global(.hero-has-preview) .stepBlock {
-    gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
+  .barTop .purposeOptions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  :global(.hero-has-preview) .matchTile {
-    padding: 8px 12px;
+  .barTop .purpose {
+    justify-content: center;
   }
 
-  :global(.hero-has-preview) .matchIcon {
-    width: 32px;
-    height: 32px;
+  .matchLink {
+    justify-content: center;
+  }
+
+  .barFields,
+  .barFieldsStudy {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

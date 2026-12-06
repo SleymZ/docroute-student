@@ -2,25 +2,105 @@
    screens; after the form on phones) and "Where routes exist" with the map.
    Owner decision 2026-12-06 ("option 3"). */
 
-/* A framed panel (owner feedback 2026-12-06 "a bit empty"): a soft coral
-   light and a dot grid behind the phone, so the column reads as one card
-   level with the form. */
+/* "What you get" (owner decision 2026-12-06, new structure): text on the
+   left, the example phone on a dotted panel on the right. */
+.what {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 56px;
+  padding: 28px;
+  border: 1px solid light-dark(#cfdfe6, rgba(132, 184, 206, 0.2));
+  border-radius: 24px;
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(11, 27, 39, 0.85));
+}
+
+.whatText {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding-left: 12px;
+}
+
+.whatText h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.whatLead {
+  max-width: 460px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.features {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.features svg {
+  flex-shrink: 0;
+  color: var(--coral);
+}
+
+.whatButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 11px 18px;
+  border-radius: 11px;
+  background: var(--coral);
+  color: light-dark(#ffffff, #07121b);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .preview {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-content: space-between;
   justify-items: center;
-  gap: 16px;
   margin: 0;
-  padding: 22px 22px 20px;
+  padding: 30px 16px;
   overflow: hidden;
-  border: 1px solid light-dark(#cfdfe6, rgba(132, 184, 206, 0.2));
-  border-radius: 28px;
+  border-radius: 20px;
   background:
-    radial-gradient(circle at 50% 38%, light-dark(rgba(212, 80, 47, 0.12), rgba(255, 121, 95, 0.12)), transparent 55%),
+    radial-gradient(circle at 50% 45%, light-dark(rgba(212, 80, 47, 0.12), rgba(255, 121, 95, 0.12)), transparent 60%),
     radial-gradient(circle, light-dark(rgba(16, 43, 56, 0.12), rgba(132, 184, 206, 0.12)) 1px, transparent 1.5px) 0 0 / 22px 22px,
-    light-dark(rgba(255, 255, 255, 0.7), rgba(9, 26, 37, 0.7));
+    light-dark(#f2f7fa, #081a25);
+}
+
+@media (max-width: 900px) {
+  .what {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 36px;
+    padding: 18px;
+  }
+
+  .whatText {
+    padding-left: 0;
+  }
 }
 
 /* The phone and the badges around it; the badges sit on the empty right
@@ -81,7 +161,7 @@
   display: grid;
   align-content: start;
   gap: 8px;
-  width: min(clamp(300px, 24vw, 380px), 100%);
+  width: min(340px, 100%);
   padding: 14px 14px 18px;
   border: 8px solid light-dark(#dbe7ec, #1a2d3a);
   border-radius: 42px;
@@ -241,15 +321,8 @@
   font-weight: 600;
 }
 
-/* The wide-screen panel carries the numbers strip (footer) at the bottom,
-   two by two so the labels stay on one or two lines. */
-.preview > ul:last-child {
-  justify-self: stretch;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 /* Floating badges only where there is room beside the phone. */
-@media (max-width: 1365px) {
+@media (max-width: 1099px) {
   .badge {
     display: none;
   }

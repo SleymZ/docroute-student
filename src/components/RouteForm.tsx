@@ -418,8 +418,7 @@ function PurposeSelector({
 
   return (
     <div className={styles.purposeRow}>
-      <span id={labelId} className={styles.step}>
-        <span className={styles.stepNumber} aria-hidden="true">1</span>
+      <span id={labelId} className={styles.srOnly}>
         Why are you moving?
       </span>
       <div
@@ -454,7 +453,7 @@ function PurposeSelector({
                 if (purpose.available) onChange(purpose.id);
               }}
             >
-              <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+              <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
               {purpose.label}
               {!purpose.available && (
                 <span className={styles.srOnly}>, coming soon</span>
@@ -490,29 +489,24 @@ export function RouteForm({
   onSubmit,
 }: RouteFormProps) {
   return (
-    <form className="route-form" onSubmit={onSubmit}>
-      <PurposeSelector value={purpose} onChange={onPurposeChange} />
-
-      <div className={styles.stepBlock}>
-        <span className={styles.step}>
-          <span className={styles.stepNumber} aria-hidden="true">2</span>
-          Where to?
-        </span>
-        {/* Owner decision 2026-12-06: people who do not know the country yet
-            go to the country match (/match, open to guests); the purpose
-            chosen above opens it at step 2. */}
-        <Link href={`/match?purpose=${purpose}`} className={styles.matchTile}>
-          <span className={styles.matchIcon}>
-            <Compass size={20} strokeWidth={1.8} aria-hidden="true" />
-          </span>
-          <span className={styles.matchText}>
-            <strong>Not sure yet? Find my country</strong>
-            <span>5 short steps, about 3 minutes · three EU countries with the reasons</span>
-          </span>
-          <ArrowRight size={18} aria-hidden="true" className={styles.matchArrow} />
+    // Owner decision 2026-12-06 ("change the whole structure"): one search
+    // bar under the headline: the goal as tabs, then the country, the
+    // documents country, the programme (study) and the button in one row.
+    <form className="route-form route-bar" onSubmit={onSubmit}>
+      <div className={styles.barTop}>
+        <PurposeSelector value={purpose} onChange={onPurposeChange} />
+        {/* People who do not know the country yet go to the country match
+            (/match, open to guests); the goal chosen here opens it at step 2. */}
+        <Link href={`/match?purpose=${purpose}`} className={styles.matchLink}>
+          <Compass size={17} strokeWidth={1.9} aria-hidden="true" />
+          <span>Not sure yet? Find my country</span>
+          <ArrowRight size={15} aria-hidden="true" />
         </Link>
+      </div>
+
+      <div className={`${styles.barFields} ${purpose === "study" ? styles.barFieldsStudy : ""}`}>
         <VisualSelect
-          label="Or choose the country"
+          label="Where to?"
           name="destination"
           value={destination}
           options={plannerDestinationOptions}
@@ -521,54 +515,43 @@ export function RouteForm({
             <CountryFlag country={country} />
           )}
         />
-      </div>
-
-      <div className={styles.stepBlock}>
-        <span className={styles.step}>
-          <span className={styles.stepNumber} aria-hidden="true">3</span>
-          Last details
-        </span>
-        <div className={purpose === "study" ? "form-grid form-grid-two" : "form-grid form-grid-one"}>
-          <CountryPicker
-            label={purpose === "study" ? "School certificate from" : "Your documents are from"}
-            value={documentCountry}
-            options={applicantCountryOptions}
-            placeholder="Select country"
-            onChange={onDocumentCountryChange}
-            variant="inline"
+        <CountryPicker
+          label={purpose === "study" ? "School certificate from" : "Your documents are from"}
+          value={documentCountry}
+          options={applicantCountryOptions}
+          placeholder="Select country"
+          onChange={onDocumentCountryChange}
+          variant="inline"
+        />
+        {purpose === "study" && (
+          <VisualSelect
+            label="Program"
+            name="program"
+            value={program}
+            options={programOptions}
+            onChange={onProgramChange}
+            renderIcon={(item) => (
+              <ProgramIcon program={item} />
+            )}
           />
-
-          {purpose === "study" && (
-            <VisualSelect
-              label="Program"
-              name="program"
-              value={program}
-              options={programOptions}
-              onChange={onProgramChange}
-              renderIcon={(item) => (
-                <ProgramIcon program={item} />
-              )}
-            />
-          )}
-        </div>
+        )}
+        <button
+          type="submit"
+          className={`primary-button route-button ${styles.barButton}`}
+          disabled={purpose !== "study" && !routeAvailable}
+        >
+          {purpose !== "study"
+            ? routeAvailable
+              ? `Build my ${purpose} route`
+              : `${purpose.charAt(0).toUpperCase() + purpose.slice(1)} route not verified yet`
+            : routeAvailable
+              ? residenceOnly
+                ? "Build my residence route"
+                : "Build my route"
+              : "Explore universities"}
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
       </div>
-
-      <button
-        type="submit"
-        className="primary-button route-button"
-        disabled={purpose !== "study" && !routeAvailable}
-      >
-        {purpose !== "study"
-          ? routeAvailable
-            ? `Build my ${purpose} route`
-            : `${purpose.charAt(0).toUpperCase() + purpose.slice(1)} route not verified yet`
-          : routeAvailable
-            ? residenceOnly
-              ? "Build my residence route"
-              : "Build my route"
-            : "Explore universities"}
-        <ArrowRight size={18} aria-hidden="true" />
-      </button>
 
       <div className="trust-row">
         <span>

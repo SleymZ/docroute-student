@@ -1,7 +1,6 @@
-import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, Check, Link2, ShieldCheck } from "lucide-react";
 
 import { verifiedPrograms } from "@/data/verified-programs";
 import { LOCALE_TAGS, type Locale } from "@/i18n/config";
@@ -27,7 +26,7 @@ function dateFormat(locale: Locale) {
     new Intl.DateTimeFormat(tag, { timeZone: "UTC", ...options }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-export function RoutePreview({ today, locale, footer = null }: { today: string; locale: Locale; footer?: React.ReactNode }) {
+function RoutePreview({ today, locale }: { today: string; locale: Locale }) {
   const rows = upcomingFacultyDeadlines(verifiedPrograms, today);
   const row =
     rows.find((item) => item.universityId === EXAMPLE_UNIVERSITY && item.category === "Computer Science") ?? rows[0];
@@ -44,11 +43,7 @@ export function RoutePreview({ today, locale, footer = null }: { today: string; 
   const workHours = row.countryCode === "SK" ? slovakiaResidenceRules.universityStudentWorkHoursPerMonth : null;
 
   return (
-    <figure className={styles.preview}>
-      <figcaption className={styles.head}>
-        <span className={styles.eyebrow}>Example route</span>
-        <span className={styles.headTitle}>This is what you get after the form</span>
-      </figcaption>
+    <figure className={styles.preview} aria-label="Example route">
       <div className={styles.stageArea}>
         <span className={styles.glow} aria-hidden="true" />
         <div className={styles.device}>
@@ -112,8 +107,46 @@ export function RoutePreview({ today, locale, footer = null }: { today: string; 
         </span>
         <span className={`${styles.badge} ${styles.badgeFree}`}>Free, no ads</span>
       </div>
-      {footer}
     </figure>
+  );
+}
+
+/** "What you get": what the form leads to, beside a real example route. */
+export function HomeWhatYouGet({ today, locale }: { today: string; locale: Locale }) {
+  return (
+    <section className={styles.what} aria-labelledby="home-what">
+      <div className={styles.whatText}>
+        <p className={styles.eyebrow}>Example route</p>
+        <h2 id="home-what">This is what you get after the form</h2>
+        <p className={styles.whatLead}>
+          One plan from the application to the residence permit, built from the official pages of the university,
+          the embassy and the immigration office.
+        </p>
+        <ul className={styles.features}>
+          <li>
+            <CalendarClock size={18} aria-hidden="true" />
+            <span>Each step with its deadline and the days left</span>
+          </li>
+          <li>
+            <Link2 size={18} aria-hidden="true" />
+            <span>A link to the official page for every rule</span>
+          </li>
+          <li>
+            <ShieldCheck size={18} aria-hidden="true" />
+            <span>The date each source was last checked</span>
+          </li>
+          <li>
+            <Check size={18} aria-hidden="true" />
+            <span>Free, no ads</span>
+          </li>
+        </ul>
+        <a href="#route-builder" className={styles.whatButton}>
+          Build my route
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+      <RoutePreview today={today} locale={locale} />
+    </section>
   );
 }
 

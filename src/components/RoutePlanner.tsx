@@ -41,12 +41,11 @@ const studyResidenceRouteCountries = new Set(["CZ"]);
 
 export function RoutePlanner({
   initialDocumentCountry = "",
-  preview = null,
+  stats = null,
 }: {
   initialDocumentCountry?: string;
-  /** The right column on wide screens: an example route (owner decision
-   *  2026-12-06, "option 3"; the map moved down to "Where routes exist"). */
-  preview?: React.ReactNode;
+  /** The numbers strip under the search bar (/home). */
+  stats?: React.ReactNode;
 }) {
   const router = useRouter();
   const [purpose, setPurpose] = useState<MovePurpose>("study");
@@ -194,45 +193,45 @@ export function RoutePlanner({
   }
 
   return (
-    <section className={preview ? "hero hero-has-preview" : "hero"} id="route-builder">
-      <div className="hero-copy">
-        <p className="eyebrow">Documents → Deadlines → Residence</p>
+    // Owner decision 2026-12-06 ("change the whole structure"): one
+    // centred first screen, headline, one-line search bar and the numbers;
+    // the example route and the map follow as their own sections.
+    <section className="hero home-hero" id="route-builder">
+      <p className="eyebrow">Documents → Deadlines → Residence</p>
 
-        <h1>
-          Your move
-          <br />
-          to Europe, <span>mapped.</span>
-        </h1>
+      <h1>
+        Your move to Europe, <span>mapped.</span>
+      </h1>
 
-        <p className="hero-description">
-          Applying to a university in Slovakia or Czechia from outside
-          the EU? See which documents you need and the deadline for each
-          one, from the application to the residence permit. Every rule
-          links to its official source. Free.
-        </p>
+      <p className="hero-description">
+        Applying to a university in Slovakia or Czechia from outside
+        the EU? See which documents you need and the deadline for each
+        one, from the application to the residence permit. Every rule
+        links to its official source. Free.
+      </p>
 
-        <RouteForm
-          purpose={purpose}
-          onPurposeChange={setPurpose}
-          documentCountry={documentCountry}
-          destination={destination}
-          program={program}
-          routeAvailable={routeAvailable}
-          residenceOnly={residenceOnly}
-          onDocumentCountryChange={handleDocumentCountryChange}
-          onDestinationChange={handleDestinationChange}
-          onProgramChange={handleProgramChange}
-          onSubmit={handleSubmit}
-        />
+      <RouteForm
+        purpose={purpose}
+        onPurposeChange={setPurpose}
+        documentCountry={documentCountry}
+        destination={destination}
+        program={program}
+        routeAvailable={routeAvailable}
+        residenceOnly={residenceOnly}
+        onDocumentCountryChange={handleDocumentCountryChange}
+        onDestinationChange={handleDestinationChange}
+        onProgramChange={handleProgramChange}
+        onSubmit={handleSubmit}
+      />
 
+      {stats}
+
+      <div className="home-hero-links">
         <Link href="/deadlines" className="hero-deadlines-link">
           See every verified 2027/28 application deadline, no account needed →
         </Link>
         <FreePlusBadge className="hero-free-plus" />
       </div>
-
-      {/* On phones the preview follows the form instead (home page). */}
-      {preview ? <div className="hero-map hero-preview">{preview}</div> : null}
     </section>
   );
 }

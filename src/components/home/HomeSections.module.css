@@ -42,21 +42,12 @@
   color: var(--cyan);
 }
 
-/* Under the map in the hero (wide screens): pinned to the bottom so the
-   right column ends level with the form. */
+/* Under the search bar in the hero, on every screen (owner decision
+   2026-12-06, new home structure). */
 .proofHero {
-  display: none;
-  margin-top: auto;
-}
-
-@media (min-width: 1200px) {
-  .proofHero {
-    display: grid;
-  }
-
-  .proofBelow {
-    display: none;
-  }
+  width: 100%;
+  margin-top: 16px;
+  text-align: left;
 }
 
 .proofHero li {
@@ -66,6 +57,12 @@
 
 .proofHero strong {
   font-size: 26px;
+}
+
+@media (max-width: 760px) {
+  .proofHero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .block {

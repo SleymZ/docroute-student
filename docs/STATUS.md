@@ -65,6 +65,28 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Home: new structure (2026-12-06, late evening)
+
+Owner request "change the whole structure as you see fit" (after option 3
+looked too big on laptops). `/home` is now, on every screen:
+1. Hero, centred (`.hero.home-hero` in `RoutePlanner`): headline, one
+   sentence, and a search bar (`RouteForm`, `.route-bar`): goal tabs
+   (Study / Work / Family / Business) with "Not sure yet? Find my country"
+   (to `/match?purpose=<goal>`) on the right, then Where to · documents
+   country · programme (study) · "Build my route" in one row (two columns
+   below 1000 px, one on phones). The numbers strip (`HomeProof
+   placement="hero"`) under the bar, then the deadlines link and the Plus
+   badge.
+2. "What you get" (`HomeWhatYouGet`): four points and a button beside the
+   live example route in a phone frame (`RoutePreview`).
+3. "Where routes exist" with the map (`HomeCoverage`).
+4. `HomeSections`: soonest deadlines, four stages, FAQ, closing call. Its
+   old static "Your route" mock and its own numbers strip are removed.
+The separate phone hero (`PhoneHero`) is no longer rendered; the file keeps
+`MapArt` for the map. On 1366×768 and 1536×864 the whole bar with its
+button and the numbers fit on the first screen. Checked locally at 1920,
+1536, 1366, 900 and 390 px, dark and light.
+
 ## Home: an example route instead of the map (2026-12-06, "option 3")
 
 Owner decision 2026-12-06 (mockup "Вариант 3: пример маршрута" on the design
