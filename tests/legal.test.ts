@@ -106,7 +106,7 @@ test("people reach the operator by the private mailbox, not public GitHub issues
 
 test("on phones the cookie banner is one short line with the same facts and equal buttons", () => {
   const notice = readFileSync(join(root, "src/components/CookieNotice.tsx"), "utf8");
-  assert.match(notice, /className=\{styles\.short\}[\s\S]*Necessary cookies only; &ldquo;Accept all&rdquo; adds anonymous\s+statistics without cookies\. No ads\./);
+  assert.match(notice, /className=\{styles\.short\}[\s\S]*Necessary cookies only, plus anonymous statistics without cookies\.\s+No ads\./);
   assert.match(notice, /Necessary only[\s\S]*Accept all/);
   const css = readFileSync(join(root, "src/components/CookieNotice.module.css"), "utf8");
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*\.text \.long \{\s*display: none;/);
@@ -130,7 +130,7 @@ test("the 'building a route needs an account' hint is readable on the light sign
 });
 
 test("the short phone cookie text is translated in every site language", async () => {
-  const key = "Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads. <0/>";
+  const key = "Necessary cookies only, plus anonymous statistics without cookies. No ads. <0/>";
   for (const lang of ["ru", "es", "zh", "hi"]) {
     const catalog = JSON.parse(readFileSync(join(root, `src/i18n/catalogs/${lang}.json`), "utf8"));
     assert.ok(catalog[key], lang);

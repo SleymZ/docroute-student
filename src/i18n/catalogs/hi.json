@@ -1797,8 +1797,6 @@
 "We have not yet verified a {0} {1} programme here for the {2} intake. The institution remains visible in the country directory.": "हमने अभी यहाँ {2} दाखिले के लिए {0} {1} प्रोग्राम सत्यापित नहीं किया है। संस्थान देश की डायरेक्टरी में दिखता रहता है।",
 "We have not yet verified whether this institution offers {0}. It is shown as part of the complete country directory.": "हमने अभी सत्यापित नहीं किया है कि यह संस्थान {0} पढ़ाता है या नहीं। इसे देश की पूरी डायरेक्टरी के हिस्से के रूप में दिखाया गया है।",
 "We show conditions and missing information — never a made-up match percentage.": "हम शर्तें और कमी वाली जानकारी दिखाते हैं — कभी कोई बनाया हुआ मिलान प्रतिशत नहीं।",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites.": "हम आपको साइन इन रखने और आपकी प्रगति याद रखने के लिए ज़रूरी कुकीज़ इस्तेमाल करते हैं। “सभी स्वीकार करें” चुनने पर हम साइट बेहतर बनाने के लिए बिना कुकी वाले गुमनाम आँकड़ों (Vercel Web Analytics) से विज़िट भी गिनते हैं। कोई विज्ञापन नहीं, साइटों के बीच कोई ट्रैकिंग नहीं।",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites. <0/>": "हम आपको साइन इन रखने और आपकी प्रगति याद रखने के लिए ज़रूरी कुकीज़ इस्तेमाल करते हैं। “सभी स्वीकार करें” चुनने पर हम साइट बेहतर बनाने के लिए बिना कुकी वाले गुमनाम आँकड़ों (Vercel Web Analytics) से विज़िट भी गिनते हैं। कोई विज्ञापन नहीं, साइटों के बीच कोई ट्रैकिंग नहीं। <0/>",
 "We use your education, every language you know, and available evidence to explain which admission route fits — without hiding missing requirements behind a percentage.": "हम आपकी शिक्षा, आपकी हर ज्ञात भाषा और उपलब्ध प्रमाण से समझाते हैं कि कौन-सा प्रवेश रूट उपयुक्त है — कमी वाली शर्तों को प्रतिशत के पीछे छिपाए बिना।",
 "We will add universities and document requirements only after reviewing official sources.": "हम आधिकारिक स्रोतों की समीक्षा के बाद ही विश्वविद्यालय और दस्तावेज़ शर्तें जोड़ेंगे।",
 "We will not convert a foreign grade scale automatically. It is stored as context and marked for official review.": "हम विदेशी ग्रेड पैमाने को अपने-आप रूपांतरित नहीं करेंगे। इसे संदर्भ के रूप में सहेजा जाता है और आधिकारिक समीक्षा के लिए चिह्नित किया जाता है।",
@@ -2044,9 +2042,7 @@
 "“Verified” means a full route built from the university's official rules for the intake. “Rules checked” means we read the official rules and list them, but the route is not built yet. <0/>": "“सत्यापित” का मतलब है उस दाखिले के लिए विश्वविद्यालय के आधिकारिक नियमों से बना पूरा रूट। “नियम जाँचे गए” का मतलब है कि हमने आधिकारिक नियम पढ़कर सूचीबद्ध किए हैं, लेकिन रूट अभी नहीं बना। <0/>",
 "← Earlier comments": "← पहले के कमेंट",
 "← Newer": "← नए",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads. <0/>": "सिर्फ़ ज़रूरी कुकीज़; “सभी स्वीकार करें” चुनने पर बिना कुकीज़ के गुमनाम आँकड़े जुड़ते हैं। कोई विज्ञापन नहीं। <0/>",
 "Details": "विवरण",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads.": "सिर्फ़ ज़रूरी कुकीज़; “सभी स्वीकार करें” चुनने पर बिना कुकीज़ के गुमनाम आँकड़े जुड़ते हैं। कोई विज्ञापन नहीं।",
 "Applying to a university in Slovakia or Czechia from outside the EU? See which documents you need and the deadline for each one, from the application to the residence permit. Every rule links to its official source. Free.": "क्या आप EU के बाहर से स्लोवाकिया या चेकिया के किसी विश्वविद्यालय में आवेदन कर रहे हैं? देखें कि आपको कौन-से दस्तावेज़ चाहिए और हर एक की अंतिम तिथि क्या है, आवेदन से लेकर निवास परमिट तक। हर नियम उसके आधिकारिक स्रोत से जुड़ा है। मुफ़्त।",
 "See every verified 2027/28 application deadline, no account needed →": "2027/28 की सभी सत्यापित आवेदन तिथियाँ देखें, खाते के बिना →",
 "DocRoute in numbers": "आँकड़ों में DocRoute",
@@ -2456,5 +2452,9 @@
 "Every step with its deadline, a link to the official page and the date it was checked. Free, no ads.": "हर कदम अपनी समय-सीमा, आधिकारिक पेज के लिंक और जाँच की तारीख के साथ। मुफ़्त, बिना विज्ञापन।",
 "Žilina": "ज़िलिना",
 "Hradec Králové": "ह्राडेट्स क्रालोवे",
-"Photo:": "फ़ोटो:"
+"Photo:": "फ़ोटो:",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites.": "हम केवल ज़रूरी कुकीज़ का उपयोग करते हैं, ताकि आप साइन इन रहें और आपकी प्रगति याद रहे। साइट को बेहतर बनाने के लिए हम बिना कुकीज़ वाले गुमनाम आँकड़ों (Vercel Web Analytics) से विज़िट गिनते हैं; इन्हें बंद करने के लिए “केवल ज़रूरी” चुनें। कोई विज्ञापन नहीं, साइटों के पार कोई ट्रैकिंग नहीं।",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites. <0/>": "हम केवल ज़रूरी कुकीज़ का उपयोग करते हैं, ताकि आप साइन इन रहें और आपकी प्रगति याद रहे। साइट को बेहतर बनाने के लिए हम बिना कुकीज़ वाले गुमनाम आँकड़ों (Vercel Web Analytics) से विज़िट गिनते हैं; इन्हें बंद करने के लिए “केवल ज़रूरी” चुनें। कोई विज्ञापन नहीं, साइटों के पार कोई ट्रैकिंग नहीं। <0/>",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads.": "केवल ज़रूरी कुकीज़, साथ में बिना कुकीज़ वाले गुमनाम आँकड़े। कोई विज्ञापन नहीं।",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads. <0/>": "केवल ज़रूरी कुकीज़, साथ में बिना कुकीज़ वाले गुमनाम आँकड़े। कोई विज्ञापन नहीं। <0/>"
 }

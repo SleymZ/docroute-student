@@ -1797,8 +1797,6 @@
 "We have not yet verified a {0} {1} programme here for the {2} intake. The institution remains visible in the country directory.": "我们尚未在此核实 {2} 批次的 {0} {1}项目。该院校仍显示在国家目录中。",
 "We have not yet verified whether this institution offers {0}. It is shown as part of the complete country directory.": "我们尚未核实该院校是否开设{0}。它作为完整国家目录的一部分显示。",
 "We show conditions and missing information — never a made-up match percentage.": "我们展示条件和缺失的信息——绝不编造匹配百分比。",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites.": "我们使用必要的 Cookie 来保持你的登录状态并记住你的进度。选择“全部接受”后，我们还会用无 Cookie 的匿名统计（Vercel Web Analytics）统计访问量，以改进网站。没有广告，也不会跨网站跟踪。",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites. <0/>": "我们使用必要的 Cookie 来保持你的登录状态并记住你的进度。选择“全部接受”后，我们还会用无 Cookie 的匿名统计（Vercel Web Analytics）统计访问量，以改进网站。没有广告，也不会跨网站跟踪。<0/>",
 "We use your education, every language you know, and available evidence to explain which admission route fits — without hiding missing requirements behind a percentage.": "我们根据你的教育背景、掌握的所有语言和现有证明，说明哪种录取途径适合你——不会把缺失的要求藏在一个百分比后面。",
 "We will add universities and document requirements only after reviewing official sources.": "我们只会在审核官方来源后添加大学和材料要求。",
 "We will not convert a foreign grade scale automatically. It is stored as context and marked for official review.": "我们不会自动换算外国评分制。它会作为背景信息保存，并标记为需官方审核。",
@@ -2044,9 +2042,7 @@
 "“Verified” means a full route built from the university's official rules for the intake. “Rules checked” means we read the official rules and list them, but the route is not built yet. <0/>": "“已核实”表示依据大学该批次官方规则构建的完整路线。“规则已核实”表示我们阅读并列出了官方规则，但路线尚未构建。<0/>",
 "← Earlier comments": "← 更早的评论",
 "← Newer": "← 更新",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads. <0/>": "仅使用必要的 Cookie；选择“全部接受”会额外启用不使用 Cookie 的匿名统计。没有广告。<0/>",
 "Details": "详情",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads.": "仅使用必要的 Cookie；选择“全部接受”会额外启用不使用 Cookie 的匿名统计。没有广告。",
 "Applying to a university in Slovakia or Czechia from outside the EU? See which documents you need and the deadline for each one, from the application to the residence permit. Every rule links to its official source. Free.": "从欧盟以外申请斯洛伐克或捷克的大学？查看你需要哪些文件以及每份文件的截止日期，从申请到居留许可。每条规则都链接到官方来源。免费。",
 "See every verified 2027/28 application deadline, no account needed →": "查看所有已核实的 2027/28 申请截止日期，无需注册 →",
 "DocRoute in numbers": "DocRoute 数据一览",
@@ -2456,5 +2452,9 @@
 "Every step with its deadline, a link to the official page and the date it was checked. Free, no ads.": "每一步都有截止日期、官方页面链接和核实日期。免费，无广告。",
 "Žilina": "日利纳",
 "Hradec Králové": "赫拉德茨-克拉洛韦",
-"Photo:": "照片："
+"Photo:": "照片：",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites.": "我们只使用必要的 Cookie，用于保持你的登录状态并记住你的进度。为了改进网站，我们使用不含 Cookie 的匿名统计（Vercel Web Analytics）来统计访问量；选择“仅必要”即可关闭。没有广告，也不会跨网站跟踪。",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites. <0/>": "我们只使用必要的 Cookie，用于保持你的登录状态并记住你的进度。为了改进网站，我们使用不含 Cookie 的匿名统计（Vercel Web Analytics）来统计访问量；选择“仅必要”即可关闭。没有广告，也不会跨网站跟踪。 <0/>",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads.": "仅使用必要的 Cookie，外加不含 Cookie 的匿名统计。没有广告。",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads. <0/>": "仅使用必要的 Cookie，外加不含 Cookie 的匿名统计。没有广告。 <0/>"
 }

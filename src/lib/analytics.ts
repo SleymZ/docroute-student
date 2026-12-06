@@ -1,5 +1,5 @@
 /**
- * Visit statistics (Vercel Web Analytics), loaded only after "Accept all".
+ * Visit statistics (Vercel Web Analytics), on unless "Necessary only".
  * Cookieless; page addresses are sent without the query string, because
  * route answers (citizenship, residence status, dates) live there. The only
  * exception is campaign tags (utm_*) on links we publish ourselves, so the
@@ -45,12 +45,12 @@ export function keepCampaignTags(url: string) {
 
 /**
  * Applied to every event before it leaves the browser. Returns null (drop)
- * when consent is no longer given.
+ * when the visitor turned statistics off.
  */
 export function prepareAnalyticsEvent(
   event: AnalyticsEvent,
-  consented: boolean,
+  allowed: boolean,
 ): AnalyticsEvent | null {
-  if (!consented) return null;
+  if (!allowed) return null;
   return { ...event, url: keepCampaignTags(event.url) };
 }

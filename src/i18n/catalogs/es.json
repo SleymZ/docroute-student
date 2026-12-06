@@ -1797,8 +1797,6 @@
 "We have not yet verified a {0} {1} programme here for the {2} intake. The institution remains visible in the country directory.": "Aún no hemos verificado aquí un programa {0} {1} para el inicio {2}. La institución sigue visible en el directorio del país.",
 "We have not yet verified whether this institution offers {0}. It is shown as part of the complete country directory.": "Aún no hemos verificado si esta institución ofrece {0}. Se muestra como parte del directorio completo del país.",
 "We show conditions and missing information — never a made-up match percentage.": "Mostramos condiciones e información que falta, nunca un porcentaje de coincidencia inventado.",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites.": "Usamos cookies necesarias para mantener tu sesión y recordar tu progreso. Con «Aceptar todo» también contamos visitas con estadísticas anónimas sin cookies (Vercel Web Analytics) para mejorar el sitio. Sin anuncios ni seguimiento entre sitios.",
-"We use necessary cookies to keep you signed in and remember your progress. With “Accept all” we also count visits with cookieless, anonymous statistics (Vercel Web Analytics) to improve the site. No ads, no tracking across sites. <0/>": "Usamos cookies necesarias para mantener tu sesión y recordar tu progreso. Con «Aceptar todo» también contamos visitas con estadísticas anónimas sin cookies (Vercel Web Analytics) para mejorar el sitio. Sin anuncios ni seguimiento entre sitios. <0/>",
 "We use your education, every language you know, and available evidence to explain which admission route fits — without hiding missing requirements behind a percentage.": "Usamos tu formación, todos los idiomas que conoces y los méritos disponibles para explicar qué vía de admisión encaja, sin ocultar requisitos pendientes tras un porcentaje.",
 "We will add universities and document requirements only after reviewing official sources.": "Añadiremos universidades y requisitos de documentos solo tras revisar fuentes oficiales.",
 "We will not convert a foreign grade scale automatically. It is stored as context and marked for official review.": "No convertimos automáticamente una escala de notas extranjera. Se guarda como contexto y se marca para revisión oficial.",
@@ -2044,9 +2042,7 @@
 "“Verified” means a full route built from the university's official rules for the intake. “Rules checked” means we read the official rules and list them, but the route is not built yet. <0/>": "«Verificado» significa una ruta completa construida con las reglas oficiales de la universidad para ese inicio. «Reglas comprobadas» significa que leímos las reglas oficiales y las mostramos, pero la ruta aún no está creada. <0/>",
 "← Earlier comments": "← Comentarios anteriores",
 "← Newer": "← Más recientes",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads. <0/>": "Solo cookies necesarias; «Aceptar todo» añade estadísticas anónimas sin cookies. Sin anuncios. <0/>",
 "Details": "Detalles",
-"Necessary cookies only; “Accept all” adds anonymous statistics without cookies. No ads.": "Solo cookies necesarias; «Aceptar todo» añade estadísticas anónimas sin cookies. Sin anuncios.",
 "Applying to a university in Slovakia or Czechia from outside the EU? See which documents you need and the deadline for each one, from the application to the residence permit. Every rule links to its official source. Free.": "¿Solicitas plaza en una universidad de Eslovaquia o Chequia desde fuera de la UE? Mira qué documentos necesitas y la fecha límite de cada uno, desde la solicitud hasta el permiso de residencia. Cada regla enlaza a su fuente oficial. Gratis.",
 "See every verified 2027/28 application deadline, no account needed →": "Todas las fechas límite verificadas de 2027/28, sin cuenta →",
 "DocRoute in numbers": "DocRoute en cifras",
@@ -2456,5 +2452,9 @@
 "Every step with its deadline, a link to the official page and the date it was checked. Free, no ads.": "Cada paso con su plazo, un enlace a la página oficial y la fecha de comprobación. Gratis y sin anuncios.",
 "Žilina": "Žilina",
 "Hradec Králové": "Hradec Králové",
-"Photo:": "Foto:"
+"Photo:": "Foto:",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites.": "Solo usamos cookies necesarias, para mantener tu sesión iniciada y recordar tu progreso. Para mejorar el sitio contamos las visitas con estadísticas anónimas que no usan cookies (Vercel Web Analytics); elige «Solo necesarias» para desactivarlas. Sin anuncios ni seguimiento entre sitios.",
+"We use only necessary cookies, to keep you signed in and remember your progress. To improve the site we count visits with anonymous statistics that use no cookies (Vercel Web Analytics); choose “Necessary only” to turn them off. No ads, no tracking across sites. <0/>": "Solo usamos cookies necesarias, para mantener tu sesión iniciada y recordar tu progreso. Para mejorar el sitio contamos las visitas con estadísticas anónimas que no usan cookies (Vercel Web Analytics); elige «Solo necesarias» para desactivarlas. Sin anuncios ni seguimiento entre sitios. <0/>",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads.": "Solo cookies necesarias, más estadísticas anónimas sin cookies. Sin anuncios.",
+"Necessary cookies only, plus anonymous statistics without cookies. No ads. <0/>": "Solo cookies necesarias, más estadísticas anónimas sin cookies. Sin anuncios. <0/>"
 }

@@ -1,8 +1,10 @@
 /**
- * The visitor's cookie choice. Today DocRoute stores only strictly
- * necessary items, so both choices behave the same. Any optional tool
- * added later (analytics, embeds) must check `hasOptionalConsent()` first
- * and load only when it returns true.
+ * The visitor's cookie choice. DocRoute stores only strictly necessary
+ * items. The one extra is cookieless visit statistics (owner decision
+ * 2026-12-07): they run for everyone unless the visitor chose "Necessary
+ * only" or the browser sends Global Privacy Control (`statisticsAllowed()`).
+ * Any tool added later that sets cookies or stores data on the device must
+ * check `hasOptionalConsent()` first and load only when it returns true.
  */
 
 export type CookieConsent = "all" | "necessary";
@@ -39,6 +41,22 @@ export function saveCookieConsent(consent: CookieConsent) {
 
 export function hasOptionalConsent() {
   return readCookieConsent() === "all";
+}
+
+/**
+ * Cookieless visit statistics: on unless the visitor turned them off with
+ * "Necessary only" or the browser asks sites not to share data (Global
+ * Privacy Control).
+ */
+export function statisticsAllowed() {
+  if (readCookieConsent() === "necessary") return false;
+  try {
+    const nav = window.navigator as Navigator & { globalPrivacyControl?: boolean };
+    if (nav.globalPrivacyControl === true) return false;
+  } catch {
+    // No navigator: count as usual.
+  }
+  return true;
 }
 
 export function subscribeCookieConsent(onChange: () => void) {
