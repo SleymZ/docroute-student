@@ -65,6 +65,14 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Home: year on the free Plus date, Switzerland wording (2026-12-07)
+
+Owner request 2026-12-07: `FREE_PLUS_LAST_DAY` is now "18 December 2026"
+(badge, /plus, account page; the date is localised in ru/es/zh/hi). The
+home countries block said "The other EU countries" next to Switzerland;
+now "Other countries in Europe: official links for every step." and the
+last pill "Other countries" (translated). Tests in `tests/access.test.ts`.
+
 ## Home like the Airbnb mockup (2026-12-06, night)
 
 Owner picked mockup "Variant 4 B" (light, like Airbnb) on the design canvas
