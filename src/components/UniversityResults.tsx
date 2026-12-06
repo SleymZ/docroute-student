@@ -588,6 +588,29 @@ export function UniversityResults({
       </section>
       )}
 
+      {mode === "route" && profile && searchParams.get("quick") === "1" && (
+        <section
+          className={`${linkStyles.profileSnapshot} ${linkStyles.directoryPrompt}`}
+        >
+          <div>
+            <span className={linkStyles.snapshotIcon}>
+              <FileText size={18} aria-hidden="true" />
+            </span>
+            <p>
+              <small>QUICK CHECK</small>
+              <strong>
+                Based on your quick answers. Add grades, certificates and every
+                language you know for an exact check.
+              </strong>
+            </p>
+          </div>
+          <Link href={`/route/profile?${resultsParams.toString()}&full=1`}>
+            Complete my profile
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </section>
+      )}
+
       {mode === "explore" && (
         <section
           className={`${linkStyles.profileSnapshot} ${linkStyles.directoryPrompt}`}

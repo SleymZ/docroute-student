@@ -65,6 +65,26 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Study route: quick check first (2026-12-07)
+
+Owner request 2026-12-07: "Build my route" for study should not start with
+the long applicant form. `/route/profile` now opens a quick check on one
+card (`ApplicantProfileForm`, `mode="quick"`): citizenship, country of the
+school (prefilled from the home form), bachelor's or master's, school year,
+and the language(s) the student could study in (English plus the
+destination's official languages, `quickStudyLanguageCodes()` in
+`src/lib/quick-profile.ts`) with one level each. Residence status is taken
+from citizenship (`quickResidenceStatus()`: EU/EEA/Swiss passport or non-EU
+without residence; a fitting saved status is kept). Proof defaults to
+"none", so certificates still show as missing on the results. Saved
+languages are never deleted: an unchosen one stays with its level and proof
+(`mergeQuickStudyLanguages()`), and quick answers carry into the full form. The results get `quick=1` and a
+"Quick check" panel with "Complete my profile" (`full=1`). The full form
+opens with `?full=1`, from the "full profile" link on the quick card, and
+whenever an existing profile is edited (a complete profile in the address).
+EU language names added to the form's language list. Translated
+ru/es/zh/hi. Tests: `tests/quick-profile.test.ts`.
+
 ## Home like the Airbnb mockup (2026-12-06, night)
 
 Owner picked mockup "Variant 4 B" (light, like Airbnb) on the design canvas

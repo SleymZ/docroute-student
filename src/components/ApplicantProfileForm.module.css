@@ -521,7 +521,7 @@
   font-size: 10px;
 }
 
-.submitDock button {
+.submitDock > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -536,7 +536,7 @@
   font-weight: 700;
 }
 
-.submitDock button:disabled {
+.submitDock > button:disabled {
   cursor: wait;
   opacity: 0.64;
 }
@@ -637,7 +637,7 @@
     color: light-dark(#161616, #ffffff);
   }
 
-  .submitDock button:hover {
+  .submitDock > button:hover {
     background: light-dark(#e17f68, #ff9a82);
   }
 
@@ -718,7 +718,7 @@
     grid-row: 1;
   }
 
-  .submitDock button {
+  .submitDock > button {
     width: 100%;
   }
 
@@ -736,5 +736,107 @@
 @media (prefers-reduced-motion: reduce) {
   .syncSpinner {
     animation: none;
+  }
+}
+
+/* Quick check (owner request 2026-12-07): a few questions on one card. */
+.quickSection {
+  display: grid;
+  gap: 22px;
+}
+
+.quickChoice {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid light-dark(#c9d7dd, #22404d);
+}
+
+.quickChoice legend,
+.quickLevel legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: light-dark(#23211f, #f4f2ee);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.quickLevel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.quickLevel legend {
+  font-size: 13px;
+  font-weight: 500;
+  color: light-dark(#4d6873, #91aeba);
+}
+
+.quickHint {
+  clear: both;
+  margin: 0;
+  color: light-dark(#4d6873, #91aeba);
+  font-size: 13px;
+}
+
+.quickPills {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickPills label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 15px;
+  border: 1px solid light-dark(#839fac, #335463);
+  border-radius: 999px;
+  color: light-dark(#2c3a40, #d6e2e7);
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.quickPills label[data-checked] {
+  border-color: light-dark(rgba(212, 80, 47, 0.55), rgba(255, 121, 95, 0.55));
+  background: light-dark(rgba(212, 80, 47, 0.09), rgba(255, 121, 95, 0.12));
+  color: light-dark(#a4452e, #ffb3a1);
+}
+
+.quickPills input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.quickPills label:has(input:focus-visible) {
+  outline: 2px solid light-dark(#1f7f91, #79ddef);
+  outline-offset: 2px;
+}
+
+.quickSwitch {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: light-dark(#a4452e, #ff9277);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .quickSection .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
