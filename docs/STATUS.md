@@ -76,8 +76,9 @@ destination's official languages, `quickStudyLanguageCodes()` in
 `src/lib/quick-profile.ts`) with one level each. Residence status is taken
 from citizenship (`quickResidenceStatus()`: EU/EEA/Swiss passport or non-EU
 without residence; a fitting saved status is kept). Proof defaults to
-"none", so certificates still show as missing on the results. Languages and
-evidence from a saved full profile are kept. The results get `quick=1` and a
+"none", so certificates still show as missing on the results. Saved
+languages are never deleted: an unchosen one stays with its level and proof
+(`mergeQuickStudyLanguages()`), and quick answers carry into the full form. The results get `quick=1` and a
 "Quick check" panel with "Complete my profile" (`full=1`). The full form
 opens with `?full=1`, from the "full profile" link on the quick card, and
 whenever an existing profile is edited (a complete profile in the address).

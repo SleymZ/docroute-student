@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { quickResidenceStatus, quickStudyLanguageCodes } from "../src/lib/quick-profile";
+import { mergeQuickStudyLanguages, quickResidenceStatus, quickStudyLanguageCodes } from "../src/lib/quick-profile";
 
 const root = process.env.REPO_ROOT ?? process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -43,4 +43,30 @@ test("every language the quick check can offer for a highlighted country has a n
       assert.match(form, new RegExp(`\\{ code: "${code}", name: "`), `${country}:${code}`);
     }
   }
+});
+
+test("quick answers keep saved languages and certificates instead of deleting them", () => {
+  const saved = [
+    { id: "saved-language-0", code: "en", level: "C1" as const, willingToStudyIn: true, proof: "certificate" as const, certificateName: "IELTS 7" },
+    { id: "saved-language-1", code: "sk", level: "A2" as const, willingToStudyIn: false, proof: "none" as const },
+    { id: "saved-language-2", code: "uk", level: "native" as const, willingToStudyIn: false, proof: "none" as const },
+  ];
+  // Unchanged answers: nothing is lost.
+  const same = mergeQuickStudyLanguages(saved, ["en", "sk"], { en: "C1" });
+  assert.deepEqual(same.map((l) => [l.code, l.level, l.willingToStudyIn, l.proof]), [
+    ["en", "C1", true, "certificate"], ["sk", "A2", false, "none"], ["uk", "native", false, "none"],
+  ]);
+  assert.equal(same[0].certificateName, "IELTS 7");
+  // Slovak chosen, English unchosen: English stays as a known language.
+  const changed = mergeQuickStudyLanguages(saved, ["en", "sk"], { sk: "B2" });
+  assert.deepEqual(changed.map((l) => [l.code, l.level, l.willingToStudyIn]), [
+    ["en", "C1", false], ["sk", "B2", true], ["uk", "native", false],
+  ]);
+  // No saved profile: the default English row goes when English is unchosen.
+  const fresh = mergeQuickStudyLanguages(
+    [{ id: "language-1", code: "en", level: "B2" as const, willingToStudyIn: true, proof: "none" as const }],
+    ["en", "sk"],
+    { sk: "C1" },
+  );
+  assert.deepEqual(fresh.map((l) => [l.code, l.level, l.willingToStudyIn]), [["sk", "C1", true]]);
 });

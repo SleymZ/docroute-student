@@ -32,7 +32,7 @@ import {
   waiverEvidenceLabels,
 } from "@/lib/profile-options";
 import { createProfileSearchParams, parseApplicantProfile } from "@/lib/profile-query";
-import { quickResidenceStatus, quickStudyLanguageCodes } from "@/lib/quick-profile";
+import { mergeQuickStudyLanguages, quickResidenceStatus, quickStudyLanguageCodes } from "@/lib/quick-profile";
 import { saveApplicantProfile } from "@/lib/supabase/applicant-profile";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -302,10 +302,14 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
     const saved = (initialProfile?.languages ?? []).filter(
       (language) => language.willingToStudyIn && quickCandidates.includes(language.code),
     );
-    return saved.length
+    return saved.length || initialProfile
       ? Object.fromEntries(saved.map((language) => [language.code, language.level]))
       : { en: "B2" };
   });
+
+  function mergeQuickLanguages(): LanguageRow[] {
+    return mergeQuickStudyLanguages(languages, quickCandidates, quickLanguages);
+  }
 
   if (!destination || !validProgram) {
     return (
@@ -387,24 +391,8 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
       setError("Choose at least one language you could study in.");
       return;
     }
-    // Languages from a saved full profile that the quick check does not ask
-    // about are kept as they are.
-    const kept = languages.filter(
-      (language) => language.code && !quickCandidates.includes(language.code),
-    );
-    const quick: LanguageRow[] = chosen.map((code) => {
-      const saved = languages.find((language) => language.code === code);
-      return {
-        id: `quick-${code}`,
-        code,
-        level: quickLanguages[code],
-        willingToStudyIn: true,
-        proof: saved?.proof ?? "none",
-        ...(saved?.certificateName ? { certificateName: saved.certificateName } : {}),
-      };
-    });
     await submitProfile(
-      [...quick, ...kept],
+      mergeQuickLanguages(),
       quickResidenceStatus(citizenship, currentResidenceStatus),
       true,
     );
@@ -651,7 +639,14 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
                 <strong>Want an exact check?</strong>
                 <span>
                   Add grades, certificates and every language you know in the{" "}
-                  <button type="button" className={styles.quickSwitch} onClick={() => { setError(""); setMode("full"); }}>
+                  <button type="button" className={styles.quickSwitch} onClick={() => {
+                      setError("");
+                      setLanguages(mergeQuickLanguages());
+                      setCurrentResidenceStatus((current) =>
+                        citizenship ? quickResidenceStatus(citizenship, current) : current,
+                      );
+                      setMode("full");
+                    }}>
                     full profile
                   </button>
                   .
