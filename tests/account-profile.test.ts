@@ -24,6 +24,9 @@ test("profile card edits name, photo and description in place; a new account sta
   assert.match(hero, /usePublicProfile\(userId, initialProfile\)/);
   assert.match(hero, /maxLength=\{storyLimits\.bio\.max\}/);
   assert.match(hero, /if \(await saveProfile\(event\)\) setEditing\(false\)/);
+  // The person's own name and words are never run through translation.
+  assert.match(hero, /<h1 id="profile-name" translate="no">\{shownName\}<\/h1>/);
+  assert.match(hero, /className=\{styles\.bio\} translate="no"/);
   // The story editor shares the same logic.
   assert.match(read("src/components/PublicProfileEditor.tsx"), /usePublicProfile\(userId, initialProfile\)/);
 });

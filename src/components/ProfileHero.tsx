@@ -172,9 +172,11 @@ export function ProfileHero({
         ) : (
           <div className={styles.identity}>
             <p className={styles.eyebrow}>YOUR PROFILE</p>
-            <h1 id="profile-name">{shownName}</h1>
+            <h1 id="profile-name" translate="no">{shownName}</h1>
             {shownBio ? (
-              <p className={styles.bio}>{shownBio}</p>
+              // translate="no": the person's own words are never machine-swapped
+              // (a name such as "Georgia" must not become a country; Codex review).
+              <p className={styles.bio} translate="no">{shownBio}</p>
             ) : (
               <p className={styles.bioEmpty}>
                 No description yet. Add a few words: where you are from, where
