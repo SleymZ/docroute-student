@@ -65,6 +65,23 @@ page `/route/guide`, 2026-10-30).
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
 
+## Profile page: the person first (2026-12-07)
+
+Owner request 2026-12-07: /account ("My profile") should feel like a
+profile, not a university application, because not everyone who makes a
+profile is applying to a university. Now: `ProfileHero` (photo, name and
+"About you" edited in place, view/edit modes; a new account starts in edit
+mode; email, plan and log out in its footer), then "Your plans": the
+country match card (`MoveProfileCard`, unchanged), a compact optional study
+card (`StudyCard` in `src/app/account/AccountView.tsx`: field, country,
+study languages, verified programmes, "See my universities" / "Edit study
+profile"; empty: "Applying to a university?" → home route form) and saved
+universities when there are any. The big applicant details, stage list and
+status strip were removed with their CSS. Profile editing logic moved to
+`usePublicProfile` (shared with the story editor). "About you" keeps the
+280-character limit of the database. Translated ru/es/zh/hi. Tests:
+`tests/account-profile.test.ts`.
+
 ## Home like the Airbnb mockup (2026-12-06, night)
 
 Owner picked mockup "Variant 4 B" (light, like Airbnb) on the design canvas
