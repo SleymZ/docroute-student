@@ -766,7 +766,7 @@ export default async function UniversityPage({
                         <span>
                           <strong>{source.title}</strong>
                           <small>
-                            {source.publisher} · checked {formatDate(source.checkedAt)}
+                            <span>{source.publisher}</span> · checked {formatDate(source.checkedAt)}
                           </small>
                         </span>
                         <ExternalLink size={16} aria-hidden="true" />
@@ -898,8 +898,7 @@ export default async function UniversityPage({
                         <span>
                           <strong>{source.title}</strong>
                           <small>
-                            {source.publisher} · checked{" "}
-                            {formatDate(source.checkedAt)}
+                            <span>{source.publisher}</span> · checked {formatDate(source.checkedAt)}
                           </small>
                         </span>
                         <ExternalLink size={16} aria-hidden="true" />

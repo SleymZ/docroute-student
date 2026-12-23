@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { displayCountryName } from "@/lib/country-name";
+
 import styles from "./UniversityImage.module.css";
 
 type UniversityImageProps = {
@@ -280,7 +282,7 @@ export function UniversityImage({
           className={styles.placeholderCopy}
         >
           <span>University directory</span>
-          <strong>{country}</strong>
+          <strong>{displayCountryName(country)}</strong>
         </div>
       </div>
 

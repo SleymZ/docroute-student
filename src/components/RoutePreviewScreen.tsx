@@ -42,7 +42,7 @@ import { useRouteProgress } from "@/hooks/useRouteProgress";
 import { buildRoutePreview, czechStudyRoute } from "@/lib/build-route-preview";
 import { matchProgram, matchStatusLabels } from "@/lib/match-programs";
 import { createProfileSearchParams, getProfileProgressId } from "@/lib/profile-query";
-import { addDays, isIsoDate, planStudyResidenceDeadlines } from "@/lib/residence/deadlines";
+import { addDays, formatPlanDate, isIsoDate, planStudyResidenceDeadlines } from "@/lib/residence/deadlines";
 import {
   isChangeOfPurpose,
   residenceFilingPlace,
@@ -480,7 +480,7 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
                     </small>
                     <strong>{source.title}</strong>
                     <p>
-                      {source.publisher} · checked {source.checkedAt}
+                      <span>{source.publisher}</span> · checked {formatPlanDate(source.checkedAt)}
                     </p>
                   </span>
                   <ExternalLink size={16} aria-hidden="true" />

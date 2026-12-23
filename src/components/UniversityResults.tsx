@@ -938,13 +938,13 @@ export function UniversityResults({
                         : university.pending === "rules-published"
                         ? `This faculty has published its ${programLabel} admission rules for the next intake. Open the university for a summary; a personalised route is not built yet.`
                         : university.pending
-                        ? `${selectedProgram ? `${selectedProgram} admission` : 'Admission'} rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.`
+                        ? "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation."
                         : mode === "route" && profile
                         ? `We have not yet verified a ${formatDegreeLevel(
                             profile.degreeLevel,
                           ).toLowerCase()} ${selectedProgram} programme here for the ${profile.intake} intake. The institution remains visible in the country directory.`
                         : university.verified
-                        ? `Published ${selectedProgram ? `${selectedProgram} ` : ''}program information is available. Build a route to see requirements for your profile.`
+                        ? "DocRoute has checked programmes here. Build a route to see the requirements for your profile."
                         : anyProgram
                         ? "Open the university to see the programmes we have checked there."
                         : anyCountry

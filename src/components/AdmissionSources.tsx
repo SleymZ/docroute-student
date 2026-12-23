@@ -1,3 +1,4 @@
+import { formatPlanDate } from "@/lib/residence/deadlines";
 import type { OfficialSource } from "@/types/admission";
 import styles from "./AdmissionSources.module.css";
 
@@ -19,7 +20,7 @@ export function AdmissionSources({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {source.title} · checked {source.checkedAt}
+            <span>{source.title}</span> · checked {formatPlanDate(source.checkedAt)}
           </a>
         ))}
     </span>

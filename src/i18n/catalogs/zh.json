@@ -3219,5 +3219,13 @@
 "Choose a programme that is still open": "选择仍在招生的课程",
 "A route needs a checked programme for your country, field, degree and intake. After its last day to apply, or for another intake, it cannot be used.": "路线需要一个与你的国家、专业方向、学位和入学时间相符的已核实课程。申请截止后，或对于其他入学时间，该课程不能使用。",
 "Choose a university": "选择大学",
-"countries": "个国家"
+"countries": "个国家",
+"<0/> · checked {0}": "<0/> · 核对于 {0}",
+"Source describes:": "来源所述：",
+"Not checked yet:": "尚未核实：",
+"See the university's own pages.": "请查看大学自己的页面。",
+"Verified for 2027/28: build the route from the home page.": "2027/28 已核实：可在首页生成路线。",
+"The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.": "下一次入学的录取规则尚未公布。可打开该大学查看去年的规则作为参考。",
+"DocRoute has checked programmes here. Build a route to see the requirements for your profile.": "DocRoute 已核实这里的部分课程。生成路线即可查看适合你情况的要求。",
+"Rules not published yet": "规则尚未公布"
 }

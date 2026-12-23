@@ -125,7 +125,7 @@ try {
   includes(await html(`/route/universities?${master}`), ["No verified route matches this profile yet"], "master");
   includes(
     await html(`/route/preview?${master}&programId=uniza-fri-informatics-bsc-2027`),
-    ["Your route needs a compatible, current program"],
+    ["Choose a programme that is still open"],
     "master preview",
   );
   // A non-null match with canBuildRoute: false must not expose any Preview link

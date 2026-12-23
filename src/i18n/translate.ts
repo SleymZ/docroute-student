@@ -180,7 +180,22 @@ function translateNormalised(catalog: Catalog, text: string, depth: number): str
   const date = translateDate(catalog, text);
   if (date) return date;
   if (depth > 2 || !/[A-Za-z]/.test(text)) return null;
-  return matchTemplate(catalog, text, depth) ?? (depth === 0 ? translateSentences(catalog, text) : null);
+  const template = matchTemplate(catalog, text, depth);
+  if (template !== null || depth > 0) return template;
+  return translateList(catalog, text) ?? translateSentences(catalog, text);
+}
+
+const LIST_MARK = " · ";
+
+/** "Slovakia · Bratislava": each part on its own. A phrase without a
+ *  translation keeps the whole line in English. */
+function translateList(catalog: Catalog, text: string): string | null {
+  const parts = text.split(LIST_MARK);
+  if (parts.length < 2) return null;
+  const translated = parts.map((part) => translateNormalised(catalog, part, 1));
+  if (translated.every((part) => part === null)) return null;
+  if (parts.some((part, index) => translated[index] === null && looksLikeProse(part))) return null;
+  return parts.map((part, index) => translated[index] ?? part).join(LIST_MARK);
 }
 
 const FULL_STOP: Partial<Record<Locale, string>> = { zh: "。", hi: "।" };

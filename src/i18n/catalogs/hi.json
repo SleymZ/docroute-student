@@ -3219,5 +3219,13 @@
 "Choose a programme that is still open": "ऐसा कोर्स चुनें जिसमें आवेदन अभी खुला है",
 "A route needs a checked programme for your country, field, degree and intake. After its last day to apply, or for another intake, it cannot be used.": "रूट के लिए आपके देश, विषय, डिग्री और सत्र का जाँचा हुआ कोर्स चाहिए। आवेदन की आख़िरी तारीख़ के बाद, या किसी दूसरे सत्र के लिए, उसे इस्तेमाल नहीं किया जा सकता।",
 "Choose a university": "यूनिवर्सिटी चुनें",
-"countries": "देश"
+"countries": "देश",
+"<0/> · checked {0}": "<0/> · {0} को जाँचा गया",
+"Source describes:": "स्रोत बताता है:",
+"Not checked yet:": "अभी जाँचा नहीं गया:",
+"See the university's own pages.": "यूनिवर्सिटी के अपने पेज देखें।",
+"Verified for 2027/28: build the route from the home page.": "2027/28 के लिए जाँचा हुआ: होम पेज से रूट बनाएँ।",
+"The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.": "अगले सत्र के प्रवेश नियम अभी नहीं आए हैं। अंदाज़े के लिए पिछले साल के नियम देखने को यूनिवर्सिटी खोलें।",
+"DocRoute has checked programmes here. Build a route to see the requirements for your profile.": "यहाँ के कुछ कोर्स DocRoute ने जाँचे हैं। अपनी प्रोफ़ाइल की शर्तें देखने के लिए रूट बनाएँ।",
+"Rules not published yet": "नियम अभी प्रकाशित नहीं"
 }

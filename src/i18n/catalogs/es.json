@@ -3219,5 +3219,13 @@
 "Choose a programme that is still open": "Elige un programa que siga abierto",
 "A route needs a checked programme for your country, field, degree and intake. After its last day to apply, or for another intake, it cannot be used.": "La ruta necesita un programa comprobado para tu país, campo, título y curso. Después de su último día de solicitud, o para otro curso, no se puede usar.",
 "Choose a university": "Elegir universidad",
-"countries": "países"
+"countries": "países",
+"<0/> · checked {0}": "<0/> · comprobado el {0}",
+"Source describes:": "La fuente describe:",
+"Not checked yet:": "Aún sin comprobar:",
+"See the university's own pages.": "Consulta las páginas de la universidad.",
+"Verified for 2027/28: build the route from the home page.": "Comprobado para 2027/28: crea la ruta en la página de inicio.",
+"The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.": "Las reglas de admisión para el próximo curso aún no se han publicado. Abre la universidad para ver las del año pasado como orientación.",
+"DocRoute has checked programmes here. Build a route to see the requirements for your profile.": "DocRoute ha comprobado programas aquí. Crea una ruta para ver los requisitos según tu perfil.",
+"Rules not published yet": "Reglas aún no publicadas"
 }
