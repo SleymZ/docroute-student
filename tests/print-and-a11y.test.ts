@@ -21,7 +21,7 @@ test("printing hides site chrome and uses the light theme", () => {
   assert.match(print, /\[data-print-hide\]/);
   assert.match(read("src/components/Header.tsx"), /data-print-hide/);
   assert.match(read("src/components/WaitlistCta.tsx"), /data-print-hide/);
-  assert.match(read("src/components/SiteFooter.module.css"), /@media print/);
+  assert.match(read("src/components/SiteFooter.tsx"), /<footer [^>]*data-print-hide/);
   assert.match(read("src/components/CookieNotice.module.css"), /@media print/);
 });
 

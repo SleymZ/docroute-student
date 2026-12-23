@@ -92,7 +92,6 @@ export default async function ReviewStoriesPage({
       <div className={styles.page}>
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>MODERATION</p>
             <h1>
               Review <span>stories.</span>
             </h1>

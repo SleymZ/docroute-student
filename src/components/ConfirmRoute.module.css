@@ -4,9 +4,8 @@
   gap: 14px;
   margin: 0 0 18px;
   padding: 14px 16px;
-  border: 1px solid light-dark(rgba(213, 90, 67, 0.32), rgba(255, 128, 103, 0.32));
-  border-radius: 16px;
-  background: light-dark(rgba(241, 115, 91, 0.07), rgba(255, 128, 103, 0.08));
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
 .box[data-loading="true"] {
@@ -17,24 +16,21 @@
 }
 
 .box[data-confirmed="true"] {
-  border-color: light-dark(rgba(26, 128, 92, 0.35), rgba(120, 220, 170, 0.35));
-  background: light-dark(rgba(26, 128, 92, 0.07), rgba(120, 220, 170, 0.07));
+  border-color: var(--border);
+  background: var(--tint-ok);
 }
 
 .icon {
   display: grid;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  border-radius: 10px;
-  background: light-dark(rgba(241, 115, 91, 0.14), rgba(255, 128, 103, 0.16));
-  color: light-dark(#b8563f, #ff9a82);
+  color: var(--text);
 }
 
 .box[data-confirmed="true"] .icon {
-  background: light-dark(rgba(26, 128, 92, 0.14), rgba(120, 220, 170, 0.16));
-  color: light-dark(#17724f, #8ee3b8);
+  color: var(--green);
 }
 
 .copy {
@@ -44,25 +40,25 @@
 
 .copy strong {
   display: block;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: 14px;
+  color: var(--text);
+  font-size: 15.5px;
   font-weight: 600;
 }
 
 .copy p {
   margin: 3px 0 0;
-  color: light-dark(#4f6871, #a2bac4);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14.5px;
   line-height: 1.55;
 }
 
 .copy b {
-  color: light-dark(#22211d, #f5f3ee);
+  color: var(--text);
   font-weight: 600;
 }
 
 .copy .error {
-  color: light-dark(#b23c27, #ff9a82);
+  color: var(--alert);
 }
 
 .actions {
@@ -79,20 +75,20 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 46px;
   padding: 0 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 15.5px;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
 
 .primary {
-  border: 0;
-  background: light-dark(#f1735b, #ff8067);
-  color: #071821;
+  border: 1px solid var(--field-border);
+  background: var(--panel);
+  color: var(--text);
 }
 
 .primary:disabled {
@@ -101,14 +97,14 @@
 }
 
 .secondary {
-  border: 1px solid light-dark(#809daa, #365867);
-  background: light-dark(rgba(245, 251, 255, 0.72), rgba(13, 42, 55, 0.72));
-  color: light-dark(#243337, #d5e7ed);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
 }
 
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
-    background: light-dark(#e17f68, #ff9a82);
+    border-color: var(--rule);
   }
 }
 

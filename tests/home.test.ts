@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -14,67 +14,89 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-test("the site address opens the entry page, the full site lives at /home", () => {
-  const entry = read("src/app/page.tsx");
-  assert.match(entry, /<EntryScreen \/>/);
-  // Rendered per request since the site has languages (2026-11-05): the
-  // cookie or the browser decides the language of the first visit too.
-  assert.doesNotMatch(entry, /force-static/);
-  const home = read("src/app/home/page.tsx");
-  assert.match(home, /<RoutePlanner\s+initialDocumentCountry=\{initialDocumentCountry\}/);
-  // Owner decision 2026-12-06 (mockup "Variant 4 B"): cards, countries and
-  // the numbers banner follow the search bar.
-  assert.match(home, /<HomePlanBanner today=\{today\} \/>/);
-  assert.match(read("src/app/home/loading.tsx"), /<RouteLoader/);
-});
-
-test("the entry page: next deadline, start button, deadlines, purpose links and log in", () => {
-  const screen = read("src/components/EntryScreen.tsx");
-  // Owner decision 2026-11-17: free redesign of the content; still no site
-  // navigation, logo and map unchanged.
-  assert.doesNotMatch(screen, /<Header|AuthNavigation|\/explore|\/stories/);
-  assert.match(screen, /upcomingFacultyDeadlines\(verifiedPrograms, getAdmissionDate\(\)\)/);
-  assert.match(screen, /<EnterButton \/>/);
-  assert.match(screen, /href="\/deadlines"/);
-  assert.match(screen, /href=\{`\/home\?purpose=\$\{purpose\}#route-builder`\}/);
-  assert.match(screen, /className=\{styles\.map\}/);
-  assert.match(screen, /<LogoMark size=\{56\}/);
-  assert.match(read("src/components/EntryActions.tsx"), /Start your journey/);
-  const actions = read("src/components/EntryActions.tsx");
-  assert.match(actions, /const SITE_PATH = "\/home";/);
-  assert.match(actions, /href=\{SITE_PATH\}/);
-  assert.match(actions, /\/auth\?mode=login&next=\$\{SITE_PATH\}/);
-  // reduced motion opens the site at once
-  assert.match(actions, /prefers-reduced-motion: reduce/);
-});
-
-test("links to the route builder point to the full site", () => {
+test("the site address is the timetable: one home page, no entry page, no /home", () => {
+  const page = read("src/app/page.tsx");
+  assert.match(page, /<TimetablePlanner/);
+  assert.match(page, /<TimetableSheet timetable=\{timetable\} locale=\{locale\} \/>/);
+  assert.equal(existsSync(join(root, "src/app/home")), false);
+  // Old links keep working, with their answers in the new names.
+  const proxy = read("src/proxy.ts");
+  assert.match(proxy, /if \(address === "\/home"\) return homeRedirect\(request\);/);
+  assert.match(proxy, /if \(purpose\) params\.set\("for", purpose\);/);
   for (const file of sourceFiles("src")) {
-    const code = read(file);
-    assert.doesNotMatch(code, /href=["{`]+\/#route-builder/, file);
-    assert.doesNotMatch(code, /href=\{?[`"]\/\?purpose=/, file);
+    if (file === "src/proxy.ts") continue;
+    assert.doesNotMatch(read(file), /href=\{?["'`]\/home(["'`?#])/, file);
   }
-  assert.match(read("src/components/Header.tsx"), /href="\/home"\s+className=\{styles\.brand\}/);
 });
 
-test("the main navigation has no Build route or Residence routes", () => {
-  const header = read("src/components/Header.tsx");
-  assert.doesNotMatch(header, /label: "Build route"/);
-  assert.doesNotMatch(header, /label: "Residence routes"/);
-  assert.match(header, /label: "Stories"/);
+test("the old home address redirects with its answers", async () => {
+  const { proxy } = await import("../src/proxy");
+  const { NextRequest } = await import("next/server");
+  const answer = await proxy(
+    new NextRequest("https://docroute.app/home?purpose=work&destination=Czechia&program=Medicine&utm_source=tiktok"),
+  );
+  assert.equal(answer.status, 308);
+  const target = new URL(answer.headers.get("location")!);
+  assert.equal(target.pathname, "/");
+  assert.equal(target.searchParams.get("for"), "work");
+  assert.equal(target.searchParams.get("to"), "CZ");
+  assert.equal(target.searchParams.get("field"), "Medicine");
+  assert.equal(target.searchParams.get("utm_source"), "tiktok");
+  assert.equal(target.searchParams.get("purpose"), null);
 });
 
-test("the entry map uses the coarse atlas and handles countries across 180°", () => {
-  const map = read("src/lib/landing-map.ts");
-  assert.match(map, /world-atlas\/countries-110m\.json/);
-  assert.match(map, /wraps: west > east/);
-  assert.match(map, /lon >= item\.west - 0\.1 \|\| lon <= item\.east \+ 0\.1/);
+test("a language address serves the same page in that language and remembers it", async () => {
+  const { proxy } = await import("../src/proxy");
+  const { NextRequest } = await import("next/server");
+  const answer = await proxy(new NextRequest("https://docroute.app/ru/deadlines?country=sk"));
+  assert.equal(new URL(answer.headers.get("x-middleware-rewrite")!).pathname, "/deadlines");
+  assert.equal(answer.headers.get("x-middleware-request-x-docroute-locale"), "ru");
+  assert.match(answer.headers.get("set-cookie") ?? "", /docroute-lang=ru/);
+  const root = await proxy(new NextRequest("https://docroute.app/es"));
+  assert.equal(new URL(root.headers.get("x-middleware-rewrite")!).pathname, "/");
+  // English has no prefix.
+  const english = await proxy(new NextRequest("https://docroute.app/en/countries/sk"));
+  assert.equal(english.status, 308);
+  assert.equal(new URL(english.headers.get("location")!).pathname, "/countries/sk");
+  // A page that only starts like a language is left alone.
+  const other = await proxy(new NextRequest("https://docroute.app/rules"));
+  assert.equal(other.headers.get("x-middleware-rewrite"), null);
 });
 
-test("the logo replaces the old route icon everywhere the brand is shown", () => {
+test("a sign-in code that lands on the bare domain finishes the sign-in", async () => {
+  const { proxy } = await import("../src/proxy");
+  const { NextRequest } = await import("next/server");
+  for (const path of ["/", "/home"]) {
+    const answer = await proxy(new NextRequest(`https://docroute.app${path}?code=abc`));
+    const target = new URL(answer.headers.get("location")!);
+    assert.equal(target.pathname, "/auth/callback");
+    assert.equal(target.searchParams.get("code"), "abc");
+  }
+});
+
+test("the first-visit cookie is gone and the language cookie is in the policy", async () => {
+  const { browserStorageItems } = await import("../src/data/legal");
+  const names = browserStorageItems.map((item) => item.name as string);
+  assert.ok(!names.includes("docroute-visited"));
+  assert.ok(names.includes("docroute-lang"));
+  assert.doesNotMatch(read("src/proxy.ts"), /docroute-visited|VISITED_COOKIE/);
+  const { hasAuthCookie } = await import("../src/lib/visited");
+  assert.equal(hasAuthCookie(["sb-abc-auth-token"]), true);
+  assert.equal(hasAuthCookie(["sb-abc-auth-token.0", "sb-abc-auth-token.1"]), true);
+  assert.equal(hasAuthCookie(["sb-abc-auth-token-code-verifier"]), false);
+});
+
+test("the header has four links and one menu button, no wall in front of the site", () => {
+  const menu = read("src/components/AuthNavigation.tsx");
+  for (const href of ["/deadlines", "/explore", "/countries", "/match"]) assert.ok(menu.includes(`href: "${href}"`), href);
+  assert.match(menu, /aria-expanded=\{open\}/);
+  assert.match(menu, /aria-label="Main navigation"/);
+  assert.match(read("src/components/SiteFooter.tsx"), /href: "\/deadlines"/);
+});
+
+test("the logo stays as it is, everywhere the brand is shown", () => {
   for (const file of [
     "src/components/Header.tsx",
-    "src/components/EntryScreen.tsx",
     "src/components/AuthScreen.tsx",
     "src/components/UpdatePasswordScreen.tsx",
   ]) {
@@ -82,89 +104,58 @@ test("the logo replaces the old route icon everywhere the brand is shown", () =>
   }
   const logo = read("src/components/Logo.tsx");
   assert.match(logo, /export const BRAND_COLOR = "var\(--coral\)";/);
-  // globe, Europe, plane and route from the style board, in site colours
   for (const part of ["logoRingPath", "logoEuropePath", "logoPlanePath", "logoSwooshPath"]) {
     assert.match(logo, new RegExp(`export const ${part}`), part);
   }
   assert.match(logo, /Doc<span style=\{\{ color: BRAND_COLOR \}\} translate="no">Route<\/span>/);
   const icon = read("src/app/icon.svg");
   assert.ok(icon.includes("#D4502F") && icon.includes("#FF795F"), "favicon in both corals");
-  assert.ok(!/#FF7A00|#FF9F4D/i.test(icon), "no style-board orange in the favicon");
-  const loader = read("src/components/RouteLoader.tsx");
-  assert.match(loader, /logoEuropePath/);
-  assert.match(loader, /logoPlanePath/);
 });
 
-test("the entry page opens only on the first visit and never for signed-in people", async () => {
-  const proxy = read("src/proxy.ts");
-  assert.match(proxy, /request\.nextUrl\.pathname === "\/"/);
-  assert.match(proxy, /url\.pathname = "\/home"/);
-  assert.match(proxy, /cookies\.includes\(VISITED_COOKIE\) \|\| hasAuthCookie\(cookies\)/);
-  assert.match(proxy, /response\.cookies\.set\(VISITED_COOKIE/);
-  const { hasAuthCookie, VISITED_COOKIE } = await import("../src/lib/visited");
-  assert.equal(hasAuthCookie(["sb-abc-auth-token"]), true);
-  assert.equal(hasAuthCookie(["sb-abc-auth-token.0", "sb-abc-auth-token.1"]), true);
-  assert.equal(hasAuthCookie(["sb-abc-auth-token-code-verifier"]), false);
-  assert.equal(hasAuthCookie([VISITED_COOKIE]), false);
-  const { browserStorageItems } = await import("../src/data/legal");
-  assert.ok(browserStorageItems.some((item) => item.name === VISITED_COOKIE));
+test("the passport starts from the visitor's country outside the EU, never stored", () => {
+  const visitor = read("src/lib/visitor.ts");
+  assert.match(visitor, /x-vercel-ip-country/);
+  assert.match(visitor, /!isEuEeaSwiss\(code\)/);
+  assert.doesNotMatch(visitor, /cookies\(|localStorage|supabase/);
 });
 
-test("the entry map highlights the same countries as the home map", () => {
-  assert.match(read("src/lib/landing-map.ts"), /highlightedCountryIds\.has\(id\)/);
-  assert.match(read("src/lib/europe-map.ts"), /from "@\/data\/highlighted-countries"/);
-});
-
-test("a sign-in code that lands on the bare domain finishes the sign-in", () => {
-  const proxy = read("src/proxy.ts");
-  assert.match(proxy, /\(pathname === "\/" \|\| pathname === "\/home"\) && searchParams\.has\("code"\)/);
-  assert.match(proxy, /url\.pathname = "\/auth\/callback"/);
-  // Before the first-visit redirect, so the code is not lost on the way to /home.
-  assert.ok(proxy.indexOf('url.pathname = "/auth/callback"') < proxy.indexOf('url.pathname = "/home"'));
-});
-
-test("home says who it is for and offers the deadlines without an account", () => {
-  const planner = read("src/components/RoutePlanner.tsx");
-  // Owner decision 2026-12-06 (mockup "Variant 4 B"): the question and one
-  // line under it; the long description is gone.
-  assert.match(planner, /Where are you moving\?/);
-  assert.match(planner, /Every rule from the official source\. Free\./);
-  assert.match(planner, /<Link href="\/deadlines" className="hero-deadlines-link">/);
-});
-
-test("Documents issued in starts from the visitor's country, never a fixed one", () => {
-  const planner = read("src/components/RoutePlanner.tsx");
-  assert.doesNotMatch(planner, /useState\("IL"\)/);
-  assert.match(planner, /useState\(initialDocumentCountry\)/);
-  const home = read("src/app/home/page.tsx");
-  assert.match(home, /x-vercel-ip-country/);
-  // Only a code from the picker's own list is used.
-  assert.match(home, /applicantCountryOptions\.some\(\(option\) => option\.code === code\)/);
-});
-
-test("the new home text is translated in every site language", () => {
-  const keys = [
-    "Applying to a university in Slovakia or Czechia from outside the EU? See which documents you need and the deadline for each one, from the application to the residence permit. Every rule links to its official source. Free.",
-    "See every verified 2027/28 application deadline, no account needed →",
-  ];
-  for (const lang of ["ru", "es", "zh", "hi"]) {
-    const catalog = JSON.parse(read(`src/i18n/catalogs/${lang}.json`));
-    for (const key of keys) assert.ok(catalog[key], `${lang}: ${key.slice(0, 30)}`);
-  }
-});
-
-test("home shows the soonest verified deadlines and facts from the residence data", () => {
-  const page = read("src/app/home/page.tsx");
-  assert.match(page, /<HomeSections today=\{today\} locale=\{locale\} \/>/);
+test("home shows the soonest verified deadlines, one card per university, with photo credits", () => {
   const sections = read("src/components/home/HomeSections.tsx");
   assert.match(sections, /upcomingFacultyDeadlines\(verifiedPrograms, today\)/);
-  assert.match(sections, /slovakiaResidenceRules\.processingTimeDays/);
-  assert.match(sections, /czechiaResidenceRules\.study\.processingDays/);
-  assert.match(sections, /href="#route-builder"/);
-  for (const locale of ["ru", "es", "zh", "hi"]) {
-    const catalog = JSON.parse(read(`src/i18n/catalogs/${locale}.json`));
-    for (const key of ["Applications that close soonest", "Four stages, in the order they happen", "Start with the deadline you cannot miss"]) {
-      assert.ok(catalog[key], `${locale}: ${key}`);
-    }
+  assert.match(sections, /!seen\.has\(row\.universityId\)/);
+  assert.match(sections, /href=\{photo\.page\}/);
+  // Countries and their depth come from the data, never a hand-written list.
+  assert.match(sections, /timetableDestinations\(\)/);
+  assert.match(sections, /purposeRoute\(item\.code, purpose\)\.coverage === "verified"/);
+});
+
+test("every university with a verified route has a free-licence photo with its credit", async () => {
+  const { universityPhotos } = await import("../src/data/university-photos");
+  const { verifiedPrograms } = await import("../src/data/verified-programs");
+  for (const program of verifiedPrograms) {
+    const photo = universityPhotos[program.universityId];
+    assert.ok(photo, `photo for ${program.universityName}`);
+    assert.match(photo.src, /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//);
+    assert.match(photo.license, /^(CC0|CC BY(-SA)? [34]\.0|CC BY(-SA)? 2\.0)$/);
+    assert.match(photo.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    assert.ok(photo.author);
   }
+});
+
+test("the decision times on the home page are the checked rules", async () => {
+  const { decisionTimes, longestDecision } = await import("../src/lib/decision-times");
+  const days = Object.fromEntries(decisionTimes.flatMap((country) => country.times.map((time) => [time.id, time.days])));
+  assert.deepEqual(days, {
+    "sk-blue-card": 30,
+    "sk-work": 60,
+    "sk-study": 90,
+    "sk-family": 90,
+    "sk-business": 90,
+    "cz-study": 60,
+    "cz-work": 90,
+    "cz-business": 120,
+    "cz-family": 270,
+  });
+  assert.equal(longestDecision, 270);
+  for (const country of decisionTimes) assert.match(country.source.url, /^https:\/\//);
 });

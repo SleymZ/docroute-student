@@ -70,10 +70,10 @@ export const browserStorageItems = [
     duration: "Removed once sign-in finishes",
   },
   {
-    name: "docroute-visited",
+    name: "docroute-lang",
     kind: "Cookie (first-party)",
     purpose:
-      "Remembers that this browser has opened DocRoute before, so the start page is skipped next time. Holds no identifier.",
+      "Remembers the site language you chose, or the language of the address you opened (for example /ru). Holds no identifier.",
     duration: "One year",
   },
   {

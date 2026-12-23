@@ -88,7 +88,6 @@ export function WaitlistCta({ route }: { route: WaitlistRoute }) {
 
   return (
     <section className={styles.card} aria-labelledby={`${id}-title`} data-print-hide="">
-      <p className={styles.eyebrow}>FULL ROUTE · NOT AVAILABLE YET</p>
       <h2 id={`${id}-title`} className={styles.title}>
         Want the full route?
       </h2>

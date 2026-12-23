@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Cloud, RotateCcw } from "lucide-react";
 
-import { AccountBackdrop } from "../AccountBackdrop";
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz, type MatchPrefill } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
@@ -67,7 +66,6 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
       <main>
         <Header />
         <div className={`${accountStyles.page} ${styles.page}`}>
-          <AccountBackdrop />
           <nav className={styles.breadcrumb}>
             <Link href="/account">
               <ArrowLeft size={16} aria-hidden="true" />
@@ -75,7 +73,6 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
             </Link>
           </nav>
           <header className={styles.hero}>
-            <p className={styles.eyebrow}>COUNTRY MATCH</p>
             <h1>
               Your three EU <span>countries.</span>
             </h1>
@@ -113,7 +110,6 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
     <main>
       <Header />
       <div className={`${accountStyles.page} ${styles.page}`}>
-        <AccountBackdrop />
         <nav className={styles.breadcrumb}>
           <Link href={saved ? "/account/match" : "/account"}>
             <ArrowLeft size={16} aria-hidden="true" />
@@ -121,7 +117,6 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
           </Link>
         </nav>
         <header className={styles.hero}>
-          <p className={styles.eyebrow}>COUNTRY MATCH · 5 SHORT STEPS</p>
           <h1>
             Where in the EU should you <span>move?</span>
           </h1>

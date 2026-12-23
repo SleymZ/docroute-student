@@ -1,0 +1,735 @@
+/* ----------------------------------------------------------- the planner */
+
+.planner {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.side {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 26px;
+  /* The country list opens over the sheet. */
+  z-index: 5;
+}
+
+.result {
+  min-width: 0;
+  transition: opacity 140ms ease;
+}
+
+.result[data-pending] {
+  opacity: 0.55;
+}
+
+/* -------------------------------------------------------------- the form */
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.field,
+.passport {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field > label,
+.purposes legend {
+  padding: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select img {
+  position: absolute;
+  left: 13px;
+  border: 1px solid light-dark(rgba(20, 24, 27, 0.18), rgba(255, 255, 255, 0.2));
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.select select,
+.date {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--field-border, light-dark(#7f898f, #6d7980));
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.select img + select {
+  padding-left: 48px;
+}
+
+.select select {
+  appearance: none;
+}
+
+.select::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--text);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+  pointer-events: none;
+}
+
+.date {
+  padding-right: 12px;
+}
+
+.purposes {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.purposes > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 6px;
+  border: 1px solid var(--field-border, light-dark(#7f898f, #6d7980));
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.purposes label {
+  position: relative;
+  display: grid;
+  min-height: 50px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.purposes label + label {
+  border-left: 1px solid var(--border);
+}
+
+.purposes input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.purposes span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  padding: 0 4px;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.purposes input:checked + span {
+  background: var(--text);
+  color: var(--background);
+}
+
+.purposes input:focus-visible + span {
+  outline: 3px solid var(--cyan);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .select select:hover,
+  .date:hover {
+    border-color: var(--rule);
+  }
+
+  .purposes input:not(:checked):hover + span {
+    background: var(--panel-light);
+  }
+}
+
+/* ------------------------------------------------------------- the sheet */
+
+.sheet {
+  --when: 172px;
+  --track: 34px;
+  container-type: inline-size;
+  padding: 26px 30px 24px;
+  border-radius: 3px;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  color-scheme: light;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 16px;
+  border-bottom: 5px solid var(--sheet-ink);
+}
+
+.route h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1;
+}
+
+.arrow {
+  position: relative;
+  width: 34px;
+  height: 5px;
+  background: var(--sheet-line);
+}
+
+.arrow::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border: solid var(--sheet-line);
+  border-width: 5px 5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.route p {
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.next {
+  display: grid;
+  justify-items: end;
+  max-width: 15rem;
+  margin: 0;
+  text-align: right;
+}
+
+.next strong {
+  font-family: var(--font-sign);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.next span {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--when) var(--track) minmax(0, 1fr) minmax(0, 150px);
+  padding: 13px 0 14px;
+  border-bottom: 1px solid var(--sheet-rule);
+}
+
+/* The route: one line through every stop. */
+.stop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: calc(var(--when) + 5px);
+  width: 5px;
+  background: var(--sheet-line);
+}
+
+.stop:first-child::before {
+  top: 24px;
+}
+
+.stop:last-child::before {
+  bottom: auto;
+  height: 24px;
+}
+
+.stop::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: calc(var(--when) - 1px);
+  width: 17px;
+  height: 17px;
+  border: 5px solid var(--sheet-line);
+  border-radius: 50%;
+  background: var(--sheet);
+}
+
+.when {
+  padding-right: 10px;
+  font-family: var(--font-sign);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.when b {
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.unbroken {
+  white-space: nowrap;
+}
+
+.when small {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.when .words {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.what {
+  grid-column: 3;
+  min-width: 0;
+}
+
+.what h3 {
+  margin: 0;
+  font-family: var(--font-sign);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.what h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.what p {
+  margin: 3px 0 0;
+  font-size: 15px;
+  line-height: 1.42;
+}
+
+.where {
+  grid-column: 4;
+  padding-left: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.75;
+  text-align: right;
+}
+
+.what .soon,
+.what .missed {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.what .soon {
+  color: var(--sheet-alert);
+}
+
+.stop[data-state="missed"] .when b {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.what .missed {
+  color: var(--sheet-alert);
+}
+
+/* The day itself: the sheet turned over, so the eye lands on it. */
+.stop[data-kind="arrival"] {
+  margin: -1px -30px 0;
+  padding: 15px 30px 16px;
+  border-bottom: 0;
+  background: var(--sheet-ink);
+  color: var(--sheet);
+}
+
+.stop[data-kind="arrival"]::before {
+  left: calc(var(--when) + 35px);
+}
+
+.stop[data-kind="arrival"]::after {
+  top: 18px;
+  left: calc(var(--when) + 29px);
+  background: var(--sheet-ink);
+  border-color: var(--sheet);
+}
+
+.stop[data-kind="arrival"] .when b,
+.stop[data-kind="arrival"] .what h3 {
+  font-size: 25px;
+}
+
+.stop[data-kind="arrival"] .where {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------- notices and warnings */
+
+.alert {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 3px;
+  background: #fff6d6;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.alert > svg {
+  color: var(--sheet-alert);
+}
+
+.alert strong,
+.alert summary {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.alert summary {
+  cursor: pointer;
+}
+
+.alert p {
+  margin: 6px 0 0;
+}
+
+.warnings {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.warnings .alert + .alert {
+  margin-top: 0;
+}
+
+.inlineLink {
+  display: inline-block;
+  margin: 8px 14px 0 0;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.notice {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.elsewhere p {
+  margin: 20px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------- actions */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--sheet-ink);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.primary {
+  background: var(--sheet-ink);
+  color: #ffffff;
+}
+
+.secondary {
+  background: transparent;
+  color: var(--sheet-ink);
+}
+
+.sheet :focus-visible {
+  outline-color: var(--sheet-ink);
+}
+
+@media (hover: hover) {
+  .primary:hover {
+    background: #000000;
+  }
+
+  .secondary:hover {
+    background: var(--sheet-deep);
+  }
+}
+
+.smallPrint {
+  margin-top: 18px;
+  color: var(--sheet-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.smallPrint p {
+  margin: 0;
+}
+
+.smallPrint a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* -------------------------------------------------- narrow sheet: phones */
+
+@container (max-width: 620px) {
+  .stop {
+    grid-template-columns: var(--when) var(--track) minmax(0, 1fr);
+  }
+
+  .where {
+    grid-column: 3;
+    padding: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .stop[data-kind="arrival"] .where {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .planner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .side {
+    position: relative;
+    top: 0;
+  }
+
+  .form {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .purposes {
+    grid-column: span 2;
+  }
+
+  .field,
+  .passport {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .purposes {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .side {
+    gap: 18px;
+  }
+
+  .form {
+    gap: 12px 10px;
+  }
+
+  .field > label,
+  .purposes legend {
+    font-size: 14px;
+  }
+
+  .select select,
+  .date {
+    min-height: 48px;
+    padding-right: 28px;
+    padding-left: 11px;
+  }
+
+  .select img {
+    left: 10px;
+  }
+
+  .select img + select {
+    padding-left: 41px;
+  }
+
+  .select::after {
+    right: 12px;
+  }
+
+  .purposes label {
+    min-height: 46px;
+  }
+
+  /* The sheet runs to both edges of the phone, like a poster. */
+  .sheet {
+    --when: 92px;
+    --track: 30px;
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding: 20px var(--page-gutter) 22px;
+    border-radius: 0;
+  }
+
+  .head {
+    gap: 14px;
+    padding-bottom: 12px;
+  }
+
+  .route p {
+    font-size: 15.5px;
+  }
+
+  .next {
+    max-width: 8.5rem;
+  }
+
+  .next span {
+    margin-top: 5px;
+    font-size: 13.5px;
+  }
+
+  .when b {
+    font-size: 19px;
+  }
+
+  .when {
+    padding-right: 6px;
+  }
+
+  .when small,
+  .when .words {
+    font-size: 15px;
+  }
+
+  .what h3 {
+    font-size: 20.5px;
+  }
+
+  .stop[data-kind="arrival"] {
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
+  }
+
+  .stop[data-kind="arrival"]::before {
+    left: calc(var(--when) + var(--page-gutter) + 5px);
+  }
+
+  .stop[data-kind="arrival"]::after {
+    left: calc(var(--when) + var(--page-gutter) - 1px);
+  }
+
+  .stop[data-kind="arrival"] .when b,
+  .stop[data-kind="arrival"] .what h3 {
+    font-size: 22px;
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+  }
+
+  .actions .primary {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result {
+    transition: none;
+  }
+}
+
+@media print {
+  .side {
+    display: none;
+  }
+
+  .planner {
+    display: block;
+  }
+
+  .sheet {
+    margin-inline: 0;
+    border: 2px solid var(--sheet-ink);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ------------------------------------------------- controls on a plan page */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 34rem;
+}
+
+@media print {
+  .controls {
+    display: none;
+  }
+}

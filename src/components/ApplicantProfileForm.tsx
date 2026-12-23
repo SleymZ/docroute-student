@@ -501,7 +501,6 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
       <div className={styles.page}>
         <header className={`${styles.hero} ${styles.quickHero}`}>
           <div>
-            <p className={styles.eyebrow}>QUICK CHECK · ABOUT A MINUTE</p>
             <h1>
               A few questions, then your <span>universities.</span>
             </h1>
@@ -515,7 +514,7 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
           <aside className={styles.routeSummary}>
             <Image src={flagSrc(countryCode)} alt="" width={42} height={30} unoptimized />
             <div>
-              <small>YOUR SEARCH</small>
+              <small>Your search</small>
               <strong>{destination.name}</strong>
               <span>{selectedProgram}</span>
             </div>
@@ -683,7 +682,6 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
 
       <header className={styles.hero}>
         <div>
-          <p className={styles.eyebrow}>MATCHING PROFILE · STEP 2 OF 3</p>
           <h1>
             Tell us what you already <span>bring.</span>
           </h1>
@@ -703,7 +701,7 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
             unoptimized
           />
           <div>
-            <small>YOUR SEARCH</small>
+            <small>Your search</small>
             <strong>{destination.name}</strong>
             <span>
               {selectedProgram} · {formatDegreeLevel(degreeLevel)} · {intake}

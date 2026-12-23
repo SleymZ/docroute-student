@@ -32,9 +32,6 @@ type CountryPickerProps = {
   options: readonly CountryOption[];
   placeholder: string;
   onChange: (countryCode: string) => void;
-  /** "inline": small uppercase label and a compact field, to sit in a row
-   *  with the home page selects; the list opens wider than the field. */
-  variant?: "default" | "inline";
 };
 
 export function CountryPicker({
@@ -43,9 +40,7 @@ export function CountryPicker({
   options,
   placeholder,
   onChange,
-  variant = "default",
 }: CountryPickerProps) {
-  const inline = variant === "inline";
   const labelId = useId();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -125,7 +120,7 @@ export function CountryPicker({
 
   return (
     <div
-      className={inline ? `${styles.root} ${styles.inline}` : styles.root}
+      className={styles.root}
       ref={rootRef}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {

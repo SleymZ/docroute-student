@@ -19,7 +19,6 @@ export default function PlusThanksPage() {
       <div className={storyStyles.page}>
         <header className={storyStyles.hero}>
           <div>
-            <p className={storyStyles.eyebrow}>PLUS</p>
             <h1>
               Thank you for choosing <span>Plus.</span>
             </h1>

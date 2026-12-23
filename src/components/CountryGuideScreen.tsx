@@ -41,7 +41,7 @@ export function CountryGuideScreen({ asOfDate }: { asOfDate: string }) {
 
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-      <Link href={`/home?purpose=${guide?.purpose ?? "work"}#route-builder`}>
+      <Link href={`/?for=${guide?.purpose ?? "work"}`}>
         <ArrowLeft size={15} aria-hidden="true" />
         Home
       </Link>

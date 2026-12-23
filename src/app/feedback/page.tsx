@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { LegalPage } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Feedback",
-  description:
-    "Tell DocRoute what is missing, wrong or confusing. Anonymous; no account needed.",
-  alternates: { canonical: "/feedback" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/feedback",
+    title: "Feedback",
+    description:
+      "Tell DocRoute what is missing, wrong or confusing. Anonymous; no account needed.",
+  });
+}
 
 export default function FeedbackPage() {
   return (
     <LegalPage
-      eyebrow="FEEDBACK"
       title="Help improve DocRoute"
       summary={
         <p>

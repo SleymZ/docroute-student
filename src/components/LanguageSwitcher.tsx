@@ -1,28 +1,18 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, Globe2 } from "lucide-react";
 
-import { LOCALES, LOCALE_NAMES, isLocale, type Locale } from "@/i18n/config";
+import { LOCALES, LOCALE_NAMES, isLocale, stripLocalePrefix } from "@/i18n/config";
 import { setLocaleCookie, useLocale } from "@/i18n/client";
-import { flagSrc } from "@/lib/flags";
 
 import styles from "./LanguageSwitcher.module.css";
 
-/** Flag shown next to each language (a country where it is spoken). */
-export const LOCALE_FLAGS: Record<Locale, string> = {
-  en: "GB",
-  ru: "RU",
-  es: "ES",
-  zh: "CN",
-  hi: "IN",
-};
-
-// Site language (owner decision 2026-11-05). The choice is kept in a
-// cookie and the page reloads in the new language; addresses stay the same.
-// A button with the flag and the language name opens a short list; the
-// footer copy opens upwards so it never runs off the page.
+// Site language (owner decision 2026-11-05). The choice is kept in a cookie
+// and the page reloads in the new language. No flags: Russian is spoken in
+// Kazakhstan and Ukraine, Spanish in Mexico, so a flag names the wrong
+// country for half of the readers. The footer copy opens upwards so it
+// never runs off the page.
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const locale = useLocale();
   const listId = useId();
@@ -60,7 +50,12 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
       return;
     }
     setLocaleCookie(next);
-    window.location.reload();
+    // /ru/deadlines is the Russian address of /deadlines: leave the prefix,
+    // the cookie carries the language from here on.
+    const { pathname, search, hash } = window.location;
+    const path = stripLocalePrefix(pathname);
+    if (path === pathname) window.location.reload();
+    else window.location.assign(`${path}${search}${hash}`);
   }
 
   function onListKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -101,23 +96,10 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
           }
         }}
       >
-        <Image
-          src={flagSrc(LOCALE_FLAGS[locale])}
-          alt=""
-          width={22}
-          height={16}
-          unoptimized
-          className={styles.flag}
-        />
+        <Globe2 size={17} strokeWidth={1.8} aria-hidden="true" />
         <span className={styles.name} lang={locale} translate="no">
           {compact ? locale.toUpperCase() : LOCALE_NAMES[locale]}
         </span>
-        <ChevronDown
-          size={14}
-          strokeWidth={2}
-          aria-hidden="true"
-          className={open ? `${styles.chevron} ${styles.chevronOpen}` : styles.chevron}
-        />
       </button>
 
       {open && (
@@ -142,14 +124,6 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
                 onClick={() => choose(code)}
                 onFocus={() => setActive(index)}
               >
-                <Image
-                  src={flagSrc(LOCALE_FLAGS[code])}
-                  alt=""
-                  width={22}
-                  height={16}
-                  unoptimized
-                  className={styles.flag}
-                />
                 <span className={styles.optionName} lang={code} translate="no">
                   {LOCALE_NAMES[code]}
                 </span>

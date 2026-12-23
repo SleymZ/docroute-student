@@ -396,11 +396,6 @@ export default async function UniversityPage({
               </span>
             </div>
 
-            <p className={styles.eyebrow}>
-              {verifiedProgram
-                ? "VERIFIED ADMISSION ROUTE"
-                : "DOCROUTE UNIVERSITY PROFILE"}
-            </p>
 
             <h1>{displayName}</h1>
 
@@ -493,7 +488,7 @@ export default async function UniversityPage({
             </span>
 
             <div>
-              <small>DESTINATION</small>
+              <small>Destination</small>
               <strong>{displayCountryName(university.country)}</strong>
               <p>{displayRegion}</p>
             </div>
@@ -505,7 +500,7 @@ export default async function UniversityPage({
             </span>
 
             <div>
-              <small>STUDY PROGRAM</small>
+              <small>Study program</small>
               <strong>
                 {verifiedProgram?.programName ?? selectedProgram ?? "Not selected"}
               </strong>
@@ -527,7 +522,7 @@ export default async function UniversityPage({
             </span>
 
             <div>
-              <small>DATA STATUS</small>
+              <small>Data status</small>
               <strong>{statusLabel}</strong>
               <p>
                 {verifiedProgram
@@ -551,7 +546,6 @@ export default async function UniversityPage({
             <div className={styles.topHeading}>
               <span className={styles.topRank}>#{topEntry.rank}</span>
               <div>
-                <p className={styles.eyebrow}>EUROPE&apos;S TOP 100</p>
                 <h2>
                   Rank {topEntry.rank} of 100 in Europe
                 </h2>
@@ -587,7 +581,6 @@ export default async function UniversityPage({
           >
             <div className={styles.sectionHeading}>
               <div>
-                <p className={styles.eyebrow}>APPLICATION ROUTE</p>
                 <h2>Admission requirements</h2>
               </div>
 
@@ -621,7 +614,7 @@ export default async function UniversityPage({
                 <div className={styles.deadlineGrid}>
                   <article>
                     <CalendarDays size={19} aria-hidden="true" />
-                    <small>APPLICATION DEADLINE</small>
+                    <small>Application deadline</small>
                     <strong>
                       {formatDate(roundProgram!.application.deadline)}
                     </strong>
@@ -629,7 +622,7 @@ export default async function UniversityPage({
 
                   <article>
                     <Clock3 size={19} aria-hidden="true" />
-                    <small>ADMISSION DAY</small>
+                    <small>Admission day</small>
                     <strong>
                       {formatDate(roundProgram!.application.admissionDate)}
                     </strong>
@@ -637,13 +630,13 @@ export default async function UniversityPage({
 
                   <article>
                     <Euro size={19} aria-hidden="true" />
-                    <small>APPLICATION FEE</small>
+                    <small>Application fee</small>
                     <strong>{verifiedProgram.application.feeLabel ?? `€${verifiedProgram.application.feeEur}`}</strong>
                   </article>
 
                   <article>
                     <Languages size={19} aria-hidden="true" />
-                    <small>TEACHING LANGUAGE</small>
+                    <small>Teaching language</small>
                     <strong>
                       {verifiedProgram.instructionLanguages
                         .map((language) => language.name)
@@ -654,7 +647,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>MINIMUM REQUIREMENTS</p>
                     <h3>Published entry conditions</h3>
                   </div>
                   <div className={styles.checkList}>
@@ -672,7 +664,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>PROFILE CHECK</p>
                     <h3>How your profile compares</h3>
                   </div>
 
@@ -708,7 +699,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>DOCUMENT CHECKLIST</p>
                     <h3>Documents that apply to you</h3>
                     <p>
                       This list changes with your education status, country, and
@@ -741,7 +731,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>WHAT TO DO NEXT</p>
                     <h3>Your next actions</h3>
                   </div>
                   <ol>
@@ -751,7 +740,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>OFFICIAL SOURCES</p>
                     <h3>Where this information comes from</h3>
                   </div>
 
@@ -794,7 +782,7 @@ export default async function UniversityPage({
                 <div className={styles.deadlineGrid}>
                   <article>
                     <CalendarDays size={19} aria-hidden="true" />
-                    <small>APPLICATION DEADLINE</small>
+                    <small>Application deadline</small>
                     <strong>
                       {formatDate(roundProgram!.application.deadline)}
                     </strong>
@@ -802,7 +790,7 @@ export default async function UniversityPage({
 
                   <article>
                     <Clock3 size={19} aria-hidden="true" />
-                    <small>ADMISSION DAY</small>
+                    <small>Admission day</small>
                     <strong>
                       {formatDate(roundProgram!.application.admissionDate)}
                     </strong>
@@ -810,13 +798,13 @@ export default async function UniversityPage({
 
                   <article>
                     <Euro size={19} aria-hidden="true" />
-                    <small>APPLICATION FEE</small>
+                    <small>Application fee</small>
                     <strong>{verifiedProgram.application.feeLabel ?? `€${verifiedProgram.application.feeEur}`}</strong>
                   </article>
 
                   <article>
                     <Languages size={19} aria-hidden="true" />
-                    <small>TEACHING LANGUAGE</small>
+                    <small>Teaching language</small>
                     <strong>
                       {verifiedProgram.instructionLanguages
                         .map((language) => language.name)
@@ -827,7 +815,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>MINIMUM REQUIREMENTS</p>
                     <h3>Published entry conditions</h3>
                     <p>
                       These are general program rules, not yet compared with your
@@ -855,7 +842,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>POSSIBLE DOCUMENTS</p>
                     <h3>Published document requirements</h3>
                     <p>
                       Some documents only apply to foreign education, an entrance
@@ -886,7 +872,6 @@ export default async function UniversityPage({
 
                 <section className={styles.detailSection}>
                   <div className={styles.detailHeading}>
-                    <p className={styles.eyebrow}>OFFICIAL SOURCES</p>
                     <h3>Where this information comes from</h3>
                   </div>
 
@@ -1029,7 +1014,6 @@ export default async function UniversityPage({
           </section>
 
           <aside className={styles.routePanel}>
-            <p className={styles.eyebrow}>YOUR NEXT STEPS</p>
             <h2>
               {match ? "From profile to application" : "From interest to arrival"}
             </h2>

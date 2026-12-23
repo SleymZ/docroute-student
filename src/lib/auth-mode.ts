@@ -1,4 +1,4 @@
-import { HAS_ACCOUNT_COOKIE, VISITED_MAX_AGE } from "./visited";
+import { HAS_ACCOUNT_COOKIE, ACCOUNT_COOKIE_MAX_AGE } from "./visited";
 
 export type AuthMode = "login" | "signup";
 
@@ -12,15 +12,15 @@ type AuthModeInput = {
 };
 
 /**
- * Which tab the account page opens on. "Create account" for anyone this
- * browser has never seen sign in, even when a link asked for "Log in"
- * (the header button, "Log in to like", My route…); "Log in" for people
- * who already have an account here or who come back from a sign-in link.
- * An explicit sign-up link always opens "Create account".
+ * Which tab the account page opens on: the one the link asked for. Without
+ * a word in the address, "Log in" for people who already have an account
+ * here or who come back from a sign-in link, "Create account" for the rest.
+ * (Until the relaunch of 2026-12-23 "Log in" opened "Create account" for
+ * new visitors, because the whole site needed an account.)
  */
 export function chooseAuthMode({ requested, hasAccount, linkError }: AuthModeInput): AuthMode {
   if (requested === "signup") return "signup";
-  if (hasAccount || linkError) return "login";
+  if (requested === "login" || hasAccount || linkError) return "login";
   return "signup";
 }
 
@@ -28,5 +28,5 @@ export function chooseAuthMode({ requested, hasAccount, linkError }: AuthModeInp
 export function rememberAccountInBrowser() {
   if (typeof document === "undefined") return;
   const secure = window.location.protocol === "https:" ? "; secure" : "";
-  document.cookie = `${HAS_ACCOUNT_COOKIE}=1; path=/; max-age=${VISITED_MAX_AGE}; samesite=lax${secure}`;
+  document.cookie = `${HAS_ACCOUNT_COOKIE}=1; path=/; max-age=${ACCOUNT_COOKIE_MAX_AGE}; samesite=lax${secure}`;
 }

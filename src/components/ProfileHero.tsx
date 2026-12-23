@@ -123,7 +123,6 @@ export function ProfileHero({
               if (await saveProfile(event)) setEditing(false);
             }}
           >
-            <p className={styles.eyebrow}>{profile ? "EDIT YOUR PROFILE" : "YOUR PROFILE"}</p>
             {!profile && (
               <h1 id="profile-name" className={styles.formTitle}>
                 Tell people who you are
@@ -171,7 +170,6 @@ export function ProfileHero({
           </form>
         ) : (
           <div className={styles.identity}>
-            <p className={styles.eyebrow}>YOUR PROFILE</p>
             <h1 id="profile-name" translate="no">{shownName}</h1>
             {shownBio ? (
               // translate="no": the person's own words are never machine-swapped

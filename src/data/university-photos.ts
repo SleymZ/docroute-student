@@ -1,9 +1,9 @@
-// Photos of the universities with a verified route, for the /home cards
+// Photos of the universities with a verified route, for the home page cards
 // (owner request 2026-12-06: "pictures of the universities"). All from
 // Wikimedia Commons under free licences (CC0, CC BY, CC BY-SA); each card
 // credits the author and licence and links to the file page, as the
 // licences require. Served by Wikimedia (960 px thumbnails), not copied.
-// Checked 2026-12-06.
+// Checked 2026-12-06; the Dutch, German and Austrian ones 2026-12-23.
 
 export type UniversityPhoto = {
   src: string;
@@ -131,5 +131,77 @@ export const universityPhotos: Record<string, UniversityPhoto> = {
     license: "CC BY 3.0",
     licenseUrl: "https://creativecommons.org/licenses/by/3.0",
     page: "https://commons.wikimedia.org/wiki/File:Univerzita_Pardubice_%E2%80%93_budova_na_na._%C4%8Ds._Legii.JPG",
+  },
+  // Delft University of Technology
+  ade54660d668745b8ff8: {
+    src: thumb("e/e6", "TU_Delft_Universiteitsbibliotheek.jpg"),
+    author: "Choinowski",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:TU_Delft_Universiteitsbibliotheek.jpg",
+  },
+  // Erasmus University Rotterdam
+  bcc48f0aa2d1570274b2: {
+    src: thumb("0/0d", "ErasmusUniv2.JPG"),
+    author: "Vysotsky",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    page: "https://commons.wikimedia.org/wiki/File:ErasmusUniv2.JPG",
+  },
+  // University of Groningen
+  "9d05dffc0fa9db8f8009": {
+    src: thumb("8/86", "20090529_Academiegebouw_Groningen_NL.jpg"),
+    author: "Wutsje",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    page: "https://commons.wikimedia.org/wiki/File:20090529_Academiegebouw_Groningen_NL.jpg",
+  },
+  // University of Twente
+  a7d79de5b8c5343469ef: {
+    src: thumb("4/44", "University_of_Twente.jpg"),
+    author: "Jessicajoins",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:University_of_Twente.jpg",
+  },
+  // Vrije Universiteit Amsterdam
+  "71e0f69f3ee17cac6196": {
+    src: thumb("d/d6", "De_Boelelaan_en_VU.jpg"),
+    author: "MrAronymous",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:De_Boelelaan_en_VU.jpg",
+  },
+  // WU Vienna
+  "7b57cee5aedcca1bb376": {
+    src: thumb("5/58", "Campus_WU_LC_D1_TC_DSC_1440w.jpg"),
+    author: "P e z i",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    page: "https://commons.wikimedia.org/wiki/File:Campus_WU_LC_D1_TC_DSC_1440w.jpg",
+  },
+  // Saarland University
+  "1950f4e7cb5488edd9a0": {
+    src: thumb("c/cf", "20200414Universit%C3%A4t_des_Saarlandes_08.jpg"),
+    author: "Flocci Nivis",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+    page: "https://commons.wikimedia.org/wiki/File:20200414Universit%C3%A4t_des_Saarlandes_08.jpg",
+  },
+  // Constructor University
+  "1d050eaf6a5faeb98936": {
+    src: thumb("f/f9", "Campus%2C_Jacobs_University_Bremen%2C_2006.jpg"),
+    author: "IUB",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
+    page: "https://commons.wikimedia.org/wiki/File:Campus,_Jacobs_University_Bremen,_2006.jpg",
+  },
+  // Frankfurt School of Finance & Management
+  dc52281b3f84c35e587a: {
+    src: thumb("5/51", "Frankfurt_School_of_Finance_%26_Management.jpg"),
+    author: "NomadElephant",
+    license: "CC0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    page: "https://commons.wikimedia.org/wiki/File:Frankfurt_School_of_Finance_%26_Management.jpg",
   },
 };

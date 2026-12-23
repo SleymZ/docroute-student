@@ -1,0 +1,140 @@
+.stages {
+  display: grid;
+  gap: 44px;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: 8px 48px;
+  border-top: 3px solid var(--rule);
+  padding-top: 16px;
+}
+
+.stage header h3 {
+  margin: 0;
+  font-family: var(--font-sign);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.stage header p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.stage header .count {
+  color: var(--text);
+  font-family: var(--font-sign);
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.stage ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 0 22px;
+}
+
+.stage li + li {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.stage input {
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+
+.note {
+  width: 8px;
+  height: 8px;
+  margin: 10px 0 0 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.stage h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.stage h4 label {
+  cursor: pointer;
+}
+
+.stage li p {
+  max-width: 70ch;
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.stage li .due {
+  font-weight: 650;
+}
+
+.stage li .sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stage li[data-done] h4 {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.stage li[data-done] > div > p {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .stage header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 16px;
+  }
+
+  .stage header .count {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+
+  .stage header h3 {
+    font-size: 25px;
+  }
+}
+
+@media print {
+  .stage li[data-done] > div > p {
+    display: block;
+  }
+}

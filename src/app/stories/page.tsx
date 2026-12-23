@@ -4,6 +4,7 @@ import { PenLine } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { StoryCard, storyCountryName } from "@/components/StoryCard";
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/Stories.module.css";
 import {
   storyPurposeLabels,
@@ -27,12 +28,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Moving stories",
-  description:
-    "Real stories from people who moved to study, work or join family in Europe with DocRoute.",
-  alternates: { canonical: "/stories" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/stories",
+    title: "Moving stories",
+    description:
+      "Real stories from people who moved to study, work or join family in Europe with DocRoute.",
+  });
+}
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
@@ -118,7 +121,6 @@ export default async function StoriesPage({
       <div className={styles.page}>
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>COMMUNITY</p>
             <h1>
               People who made <span>the move.</span>
             </h1>

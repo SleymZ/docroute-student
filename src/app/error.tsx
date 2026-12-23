@@ -13,7 +13,6 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
 
   return (
     <StatusPage
-      eyebrow="ERROR"
       title="Something went wrong"
       actions={
         <button type="button" className={styles.retry} onClick={() => retry()}>

@@ -17,7 +17,7 @@ import {
 
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { citizenshipStage, isExistingResidentStatus } from "@/data/citizenship-notes";
@@ -336,7 +336,7 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
 
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-      <Link href="/home#route-builder">
+      <Link href="/">
         <ArrowLeft size={15} aria-hidden="true" />
         Home
       </Link>
@@ -592,7 +592,6 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
                 </ol>
               )}
               {plan && <p className={styles.sideHint}>Periods are calendar days; leave a margin.</p>}
-              <RemindersNote />
               </>
             ) : (
               <PlusFeature feature="dates" />

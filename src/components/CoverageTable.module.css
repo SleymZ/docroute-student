@@ -1,0 +1,151 @@
+.wrap {
+  width: 100%;
+}
+
+.legend {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15.5px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-bottom: 3px solid var(--rule);
+  font-weight: 600;
+}
+
+.table tbody th a {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.table tbody th a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.table tbody th img {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 3px;
+  padding-left: 37px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+/* The three signs: a full stop, an open stop and a dash. */
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 15px;
+}
+
+.level::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 4px solid var(--action);
+  border-radius: 50%;
+}
+
+.level[data-level="dates"] {
+  font-weight: 650;
+}
+
+.level[data-level="dates"]::before {
+  background: var(--action);
+}
+
+.level[data-level="links"] {
+  color: var(--muted);
+}
+
+.level[data-level="links"]::before {
+  width: 13px;
+  height: 3px;
+  margin-inline: 1px;
+  border: 0;
+  border-radius: 0;
+  background: var(--field-border);
+}
+
+@media (max-width: 700px) {
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-bottom: 14px;
+    font-size: 14.5px;
+  }
+
+  .table {
+    table-layout: fixed;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px 0;
+  }
+
+  .table thead th {
+    font-size: 13px;
+  }
+
+  .table thead th:first-child {
+    width: 38%;
+  }
+
+  .table td,
+  .table thead th + th {
+    text-align: center;
+  }
+
+  .table tbody th a {
+    gap: 8px;
+    font-size: 15.5px;
+  }
+
+  .count {
+    display: block;
+    padding-left: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .count > span {
+    display: block;
+  }
+
+  .table .level > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

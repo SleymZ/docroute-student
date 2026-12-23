@@ -17,7 +17,7 @@ import {
 
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
@@ -331,7 +331,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
 
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-      <Link href={`/home?purpose=${kind}#route-builder`}>
+      <Link href={`/?for=${kind}`}>
         <ArrowLeft size={15} aria-hidden="true" />
         Home
       </Link>
@@ -551,7 +551,6 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
               {plan && (
                 <p className={styles.sideHint}>Working days skip weekends and Slovak public holidays.</p>
               )}
-              <RemindersNote />
               </>
             ) : (
               <PlusFeature feature="dates" />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Info, Trophy } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { TopUniversitiesList } from "@/components/TopUniversitiesList";
@@ -14,14 +14,17 @@ import { topComputerScience } from "@/data/top-computer-science";
 import { topFieldRequirements } from "@/data/top-field-requirements";
 import { resolveTopAdmissions } from "@/lib/top-universities";
 
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "./TopUniversities.module.css";
 
-export const metadata: Metadata = {
-  title: "Top 100 universities in Europe",
-  description:
-    "Europe's 100 universities with the most highly cited research (CWTS Leiden Ranking Open Edition 2026), with official bachelor's admission facts for non-EU applicants.",
-  alternates: { canonical: "/explore/top" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/explore/top",
+    title: "Top 100 universities in Europe",
+    description:
+      "Europe's 100 universities with the most highly cited research (CWTS Leiden Ranking Open Edition 2026), with official bachelor's admission facts for non-EU applicants.",
+  });
+}
 
 export default function TopUniversitiesPage() {
   const entries = topUniversities.map((university) => ({
@@ -46,10 +49,6 @@ export default function TopUniversitiesPage() {
 
         <header className={styles.hero}>
           <div className={styles.heroCopy}>
-            <p className={styles.kicker}>
-              <Trophy size={15} aria-hidden="true" />
-              TOP 100 / EUROPE
-            </p>
             <h1>
               Europe&apos;s top 100 universities, <span>with what it takes to get in.</span>
             </h1>

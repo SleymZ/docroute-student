@@ -112,21 +112,17 @@ test("on phones the cookie banner is one short line with the same facts and equa
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*\.text \.long \{\s*display: none;/);
 });
 
-test("on phones the sign-up form comes before the story panel", () => {
+test("on phones the sign-up form comes before what an account is for", () => {
   const css = readFileSync(join(root, "src/components/AuthScreen.module.css"), "utf8");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.authPanel \{\s*order: -1;/);
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.mobileBrand \{\s*display: inline-flex;/);
-  // The hidden story header held the theme switch and the way back: on phones
-  // they move into the bar above the form.
-  const screen = readFileSync(join(root, "src/components/AuthScreen.tsx"), "utf8");
-  assert.match(screen, /className=\{styles\.mobileBar\}[\s\S]*?Back to homepage[\s\S]*?<ThemeToggle \/>/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.panel \{\s*order: -1;/);
+  // The site header gives the logo, the way back and the theme switch.
+  assert.match(readFileSync(join(root, "src/components/AuthScreen.tsx"), "utf8"), /<Header \/>/);
 });
 
-test("the 'building a route needs an account' hint is readable on the light sign-up paper in both themes", () => {
-  const css = readFileSync(join(root, "src/components/AuthScreen.module.css"), "utf8");
-  const hint = css.match(/\.routeHint \{([\s\S]*?)\}/)![1];
-  assert.match(hint, /color: var\(--ink\);/);
-  assert.doesNotMatch(hint, /#f5f3ee/);
+test("the sign-up page says that the plan itself needs no account", () => {
+  const screen = readFileSync(join(root, "src/components/AuthScreen.tsx"), "utf8");
+  assert.match(screen, /Timetables, steps, deadlines and files work without one/);
+  assert.doesNotMatch(screen, /needs a free account/);
 });
 
 test("the short phone cookie text is translated in every site language", async () => {
@@ -145,7 +141,6 @@ test("the contact page puts the email first, then Instagram and TikTok", () => {
   const legal = read("src/data/legal.ts");
   assert.match(legal, /https:\/\/www\.instagram\.com\/docroute_en\//);
   assert.match(legal, /https:\/\/www\.tiktok\.com\/@docrouteen/);
-  assert.match(read("src/components/Header.tsx"), /href: "\/contact"/);
-  assert.match(read("src/components/SiteFooter.tsx"), /<Link href="\/contact">Contact<\/Link>/);
+  assert.match(read("src/components/SiteFooter.tsx"), /label: "Contact", href: "\/contact"/);
   assert.match(read("src/app/sitemap.ts"), /"\/contact"/);
 });

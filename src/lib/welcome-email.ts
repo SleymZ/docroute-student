@@ -121,7 +121,7 @@ const COPY: Record<Locale, Copy> = {
 };
 
 /** Where each step of the email leads. */
-const STEP_PATHS = ["/home", "/explore/top", "/explore/profile"] as const;
+const STEP_PATHS = ["/", "/explore/top", "/explore/profile"] as const;
 
 export function welcomeCopy(locale: Locale): Copy {
   return COPY[locale] ?? COPY.en;
@@ -169,7 +169,7 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
         <tr>
           <td style="padding:0 4px 20px 4px">
-            <a href="${site}/home" style="text-decoration:none">
+            <a href="${site}/" style="text-decoration:none">
               <img src="${site}/email/docroute-logo.png" width="40" height="40" alt="" style="vertical-align:middle;border:0">
               <span style="vertical-align:middle;font:800 22px ${FONT};letter-spacing:-0.02em;color:#1c1b1f;padding-left:8px">Doc<span style="color:#d4502f">Route</span></span>
             </a>
@@ -186,7 +186,7 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
             <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 28px 0">
               <tr>
                 <td style="border-radius:999px;background:#d4502f">
-                  <a href="${site}/home" style="display:inline-block;padding:14px 30px;font:700 16px ${FONT};color:#ffffff;text-decoration:none;border-radius:999px">${esc(c.cta)} &rarr;</a>
+                  <a href="${site}/" style="display:inline-block;padding:14px 30px;font:700 16px ${FONT};color:#ffffff;text-decoration:none;border-radius:999px">${esc(c.cta)} &rarr;</a>
                 </td>
               </tr>
             </table>
@@ -215,7 +215,7 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
     `${c.stepsTitle}:`,
     ...c.steps.map(([title, body], i) => `${i + 1}. ${title} — ${body}\n   ${site}${STEP_PATHS[i]}`),
     "",
-    `${c.cta}: ${site}/home`,
+    `${c.cta}: ${site}/`,
     "",
     c.beta,
     "",

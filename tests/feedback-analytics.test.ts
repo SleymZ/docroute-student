@@ -67,7 +67,7 @@ test("every route page asks for feedback", () => {
   for (const screen of ["RoutePreviewScreen", "WorkRouteScreen", "CzechiaRouteScreen"]) {
     assert.match(read(`src/components/${screen}.tsx`), /<FeedbackForm route=/, screen);
   }
-  assert.match(read("src/components/SiteFooter.tsx"), /href="\/feedback"/);
+  assert.match(read("src/components/SiteFooter.tsx"), /href: "\/feedback"/);
 });
 
 test("statistics are on by default, off after Necessary only or with Global Privacy Control", async () => {

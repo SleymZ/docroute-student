@@ -39,7 +39,7 @@ export function PlusThanks() {
           open now.
         </p>
         <div className={checkoutStyles.row}>
-          <Link href="/home" className={storyStyles.primary}>
+          <Link href="/" className={storyStyles.primary}>
             Build my route
           </Link>
           <Link href="/account" className={storyStyles.secondary}>

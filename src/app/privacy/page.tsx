@@ -2,18 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/LegalPage.module.css";
 import { WaitlistLeave } from "@/components/WaitlistLeave";
 import { contact, legalInfo } from "@/data/legal";
 import { FEEDBACK_KEEP_MONTHS } from "@/lib/feedback";
 import { WAITLIST_MAX_MONTHS } from "@/lib/waitlist";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "What personal data DocRoute processes, why, who helps us run the service, how long data is kept and how to download or delete it.",
-  alternates: { canonical: "/privacy" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/privacy",
+    title: "Privacy Policy",
+    description:
+      "What personal data DocRoute processes, why, who helps us run the service, how long data is kept and how to download or delete it.",
+  });
+}
 
 const dataRows = [
   {
@@ -133,7 +136,6 @@ export default function PrivacyPage() {
 
   return (
     <LegalPage
-      eyebrow="PRIVACY POLICY"
       title="Privacy Policy"
       updated={legalInfo.privacyUpdated}
       summary={

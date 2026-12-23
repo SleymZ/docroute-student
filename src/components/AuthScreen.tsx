@@ -4,24 +4,11 @@ import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Eye,
-  EyeOff,
-  FileCheck2,
-  GraduationCap,
-  LockKeyhole,
-  Mail,
-  MapPin,
-  ShieldCheck,
-} from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 import styles from "./AuthScreen.module.css";
-import { ThemeToggle } from "./ThemeToggle";
-import { safeNextPath } from "@/lib/safe-next-path";
-import { LogoMark, LogoWord } from "./Logo";
+import { DEFAULT_NEXT_PATH, safeNextPath } from "@/lib/safe-next-path";
+import { Header } from "./Header";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { authErrorMessage } from "@/lib/auth-errors";
@@ -32,30 +19,6 @@ type AuthScreenProps = {
   nextPath?: string;
   initialMessage?: string;
 };
-
-const routeStages = [
-  {
-    number: "01",
-    title: "Destination selected",
-    detail: "Slovakia · Medicine",
-    icon: MapPin,
-    completed: true,
-  },
-  {
-    number: "02",
-    title: "University application",
-    detail: "Documents and deadlines",
-    icon: GraduationCap,
-    completed: true,
-  },
-  {
-    number: "03",
-    title: "Student residence",
-    detail: "Starts after admission",
-    icon: FileCheck2,
-    completed: false,
-  },
-];
 
 export function AuthScreen({
   initialMode,
@@ -68,7 +31,6 @@ export function AuthScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState(initialMessage);
-  const buildingRoute = /^\/(route(\/|$|\?)|explore\/profile)/.test(nextPath ?? "");
   // A message from the address is always a sign-in link error.
   const [messageIsError, setMessageIsError] = useState(Boolean(initialMessage));
   const [busy, setBusy] = useState(false);
@@ -83,7 +45,7 @@ export function AuthScreen({
     const params = new URLSearchParams({ mode: nextMode });
     const destination = safeNextPath(nextPath);
 
-    if (destination !== "/explore") {
+    if (destination !== DEFAULT_NEXT_PATH) {
       params.set("next", destination);
     }
 
@@ -248,183 +210,32 @@ export function AuthScreen({
   }
 
   return (
-    <main className={styles.page}>
-      <section className={styles.storyPanel}>
-        <div className={styles.storyGrid} aria-hidden="true" />
-        <div className={styles.storyGlow} aria-hidden="true" />
+    <main>
+      <Header />
+      <div className={`page-container ${styles.page}`}>
+        <section className={styles.why} aria-labelledby="why-title">
+          <h2 id="why-title">What an account is for</h2>
+          <ul>
+            <li>Your route stays in My route, with its dates</li>
+            <li>Steps you tick off are the same on every device</li>
+            <li>Saved universities and quiz answers are kept</li>
+          </ul>
+          <p>
+            Timetables, steps, deadlines and files work without one. <Link href="/">Make a timetable</Link>
+          </p>
+        </section>
 
-        <header className={styles.storyHeader}>
-          <Link href="/" className={styles.brand}>
-            <LogoMark size={48} className={styles.brandMark} />
+        <section className={styles.panel} aria-labelledby="auth-title">
+          <h1 id="auth-title">{isLogin ? "Log in" : "Create a free account"}</h1>
 
-            <span>
-              <strong>
-                <LogoWord />
-              </strong>
-              <small>EUROPE</small>
-            </span>
-          </Link>
-
-          <div className={styles.storyActions}>
-            <Link href="/home" className={styles.homeLink}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              Back to homepage
-            </Link>
-
-            <ThemeToggle />
-          </div>
-        </header>
-
-        <div className={styles.storyContent}>
-          <div className={styles.storyCopy}>
-            <p className={styles.eyebrow}>YOUR STUDY DOSSIER</p>
-
-            <h1>
-              One route.
-              <br />
-              Every <span>document.</span>
-            </h1>
-
-            <p className={styles.storyDescription}>
-              Keep university applications, document requirements and
-              residence steps connected in one clear workspace.
-            </p>
-          </div>
-
-          <div className={styles.routeBoard}>
-            <div className={styles.boardHeader}>
-              <div>
-                <small>ACTIVE ROUTE</small>
-                <strong>Application to arrival</strong>
-              </div>
-
-              <span>EU / 001</span>
-            </div>
-
-            <div className={styles.routeStages}>
-              {routeStages.map((stage) => {
-                const Icon = stage.icon;
-
-                return (
-                  <article key={stage.number} className={styles.routeStage}>
-                    <div
-                      className={`${styles.stageIcon} ${
-                        stage.completed ? styles.stageComplete : ""
-                      }`}
-                    >
-                      <Icon size={18} aria-hidden="true" />
-
-                      {stage.completed && (
-                        <span className={styles.checkMark}>
-                          <Check size={10} aria-hidden="true" />
-                        </span>
-                      )}
-                    </div>
-
-                    <div className={styles.stageText}>
-                      <small>{stage.number}</small>
-                      <strong>{stage.title}</strong>
-                      <span>{stage.detail}</span>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className={styles.boardFooter}>
-              <ShieldCheck size={17} aria-hidden="true" />
-              <span>Requirements linked to official sources</span>
-            </div>
-          </div>
-        </div>
-
-        <footer className={styles.storyFooter}>
-          <span>
-            <Check size={14} aria-hidden="true" />
-            Save your progress
-          </span>
-
-          <span>
-            <Check size={14} aria-hidden="true" />
-            Track every requirement
-          </span>
-
-          <span>
-            <Check size={14} aria-hidden="true" />
-            Start free
-          </span>
-        </footer>
-      </section>
-
-      <section className={styles.authPanel}>
-        <div className={styles.paperPattern} aria-hidden="true" />
-
-        <div className={styles.authContainer}>
-          {/* Phones and tablets: the story panel (with its header) moves below
-              the form, so the logo, the way back and the theme switch sit here. */}
-          <div className={styles.mobileBar}>
-            <Link href="/" className={styles.mobileBrand}>
-              <LogoMark size={38} className={styles.mobileBrandMark} />
-              <strong>
-                <LogoWord />
-              </strong>
-            </Link>
-
-            <div className={styles.storyActions}>
-              <Link href="/home" className={styles.homeLink}>
-                <ArrowLeft size={16} aria-hidden="true" />
-                Back to homepage
-              </Link>
-
-              <ThemeToggle />
-            </div>
-          </div>
-
-          <div className={styles.securityLabel}>
-            <LockKeyhole size={15} aria-hidden="true" />
-            Personal workspace
-          </div>
-
-          <div className={styles.modeSwitch} aria-label="Account action">
-            <button
-              type="button"
-              aria-pressed={mode === "signup"}
-              onClick={() => changeMode("signup")}
-            >
+          <div className={styles.modeSwitch} role="group" aria-label="Account action">
+            <button type="button" aria-pressed={mode === "signup"} onClick={() => changeMode("signup")}>
               Create account
             </button>
-
-            <button
-              type="button"
-              aria-pressed={mode === "login"}
-              onClick={() => changeMode("login")}
-            >
+            <button type="button" aria-pressed={mode === "login"} onClick={() => changeMode("login")}>
               Log in
             </button>
           </div>
-
-          <header className={styles.authHeader}>
-            <p>{isLogin ? "WELCOME BACK" : "START YOUR ROUTE"}</p>
-
-            <h2>
-              {isLogin
-                ? "Continue your journey."
-                : "Create your study workspace."}
-            </h2>
-
-            <span>
-              {isLogin
-                ? "Return to your saved universities, documents and application routes."
-                : "Save universities, track requirements and continue from any device."}
-            </span>
-          </header>
-
-          {buildingRoute && (
-            <p className={styles.routeHint} role="status">
-              Building a route needs a free account. Sign up with Google or your email and you will go straight
-              back to your route.
-            </p>
-          )}
 
           <p className={styles.consentNote}>
             By continuing, including with Google, you agree to the{" "}
@@ -433,12 +244,7 @@ export function AuthScreen({
             <Link href="/privacy">Privacy Policy</Link>.
           </p>
 
-          <button
-            type="button"
-            className={styles.googleButton}
-            disabled={busy}
-            onClick={handleGoogleSignIn}
-          >
+          <button type="button" className={styles.googleButton} disabled={busy} onClick={handleGoogleSignIn}>
             <svg className={styles.googleMark} viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
               <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
               <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -448,88 +254,55 @@ export function AuthScreen({
             Continue with Google
           </button>
 
-          <div className={styles.divider}>
+          <p className={styles.divider}>
             <span>or continue with email</span>
-          </div>
+          </p>
 
           <form className={styles.form} onSubmit={handleSubmit}>
             <label className={styles.field}>
               <span>Email address</span>
-
-              <div className={styles.inputWrap}>
-                <Mail
-                  className={styles.fieldIcon}
-                  size={18}
-                  aria-hidden="true"
-                />
-
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                />
-              </div>
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
             </label>
 
-            <label className={styles.field}>
+            <div className={styles.field}>
               <span className={styles.passwordLabel}>
-                Password
-
+                <label htmlFor="auth-password">Password</label>
                 {isLogin && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={handlePasswordReset}
-                  >
+                  <button type="button" disabled={busy} onClick={handlePasswordReset}>
                     Forgot password?
                   </button>
                 )}
               </span>
-
-              <div className={styles.inputWrap}>
-                <LockKeyhole
-                  className={styles.fieldIcon}
-                  size={18}
-                  aria-hidden="true"
-                />
-
-                {/* The label also holds the "Forgot password?" button, which
-                    would otherwise become the label's control: name the
-                    field itself. */}
+              <span className={styles.password}>
                 <input
+                  id="auth-password"
                   type={showPassword ? "text" : "password"}
                   name="password"
                   aria-label="Password"
                   placeholder={isLogin ? "Your password" : "At least 8 characters"}
-                  autoComplete={
-                    isLogin ? "current-password" : "new-password"
-                  }
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   minLength={isLogin ? undefined : 8}
                   required
                 />
-
                 <button
                   type="button"
-                  className={styles.passwordToggle}
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((current) => !current)}
                 >
-                  {showPassword ? (
-                    <EyeOff size={18} aria-hidden="true" />
-                  ) : (
-                    <Eye size={18} aria-hidden="true" />
-                  )}
+                  {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                 </button>
-              </div>
-            </label>
+              </span>
+            </div>
 
             {!isLogin && (
               <label className={styles.consent}>
@@ -548,22 +321,13 @@ export function AuthScreen({
               </label>
             )}
 
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={busy}
-            >
-              {busy
-                ? "Please wait..."
-                : isLogin
-                  ? "Log in to DocRoute"
-                  : "Create free account"}
-              <ArrowRight size={18} aria-hidden="true" />
+            <button type="submit" className={`primary-button ${styles.submit}`} disabled={busy}>
+              {busy ? "Please wait..." : isLogin ? "Log in to DocRoute" : "Create free account"}
             </button>
 
             {message && (
               <p
-                className={styles.prototypeMessage}
+                className={styles.message}
                 data-error={messageIsError || undefined}
                 role={messageIsError ? "alert" : "status"}
               >
@@ -572,29 +336,13 @@ export function AuthScreen({
             )}
           </form>
 
-          <p className={styles.modePrompt}>
-            {isLogin ? "New to DocRoute?" : "Already have an account?"}
-
-            <button
-              type="button"
-              onClick={() => changeMode(isLogin ? "signup" : "login")}
-            >
-              {isLogin ? "Create an account" : "Log in"}
-            </button>
-          </p>
-
-          <Link href="/explore" className={styles.guestLink}>
-            Explore without an account
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-
           <p className={styles.privacyNote}>
             Your profile stays private: it is never shared with universities,
             employers or authorities. DocRoute is a free beta and not legal
             advice.
           </p>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

@@ -4,13 +4,16 @@ import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { contact, legalInfo } from "@/data/legal";
 import { ordersUrl, whopConfig } from "@/lib/whop";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Terms of Use",
-  description:
-    "The terms for using DocRoute, a free beta planning tool for moving to Europe. DocRoute is not legal advice and does not provide legal services.",
-  alternates: { canonical: "/terms" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/terms",
+    title: "Terms of Use",
+    description:
+      "The terms for using DocRoute, a free beta planning tool for moving to Europe. DocRoute is not legal advice and does not provide legal services.",
+  });
+}
 
 export default function TermsPage() {
   const { operatorDescription, minimumAccountAge } = legalInfo;
@@ -20,7 +23,6 @@ export default function TermsPage() {
 
   return (
     <LegalPage
-      eyebrow="TERMS OF USE"
       title="Terms of Use"
       updated={legalInfo.termsUpdated}
       summary={

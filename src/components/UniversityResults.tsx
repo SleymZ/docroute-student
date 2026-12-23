@@ -478,9 +478,6 @@ export function UniversityResults({
 
       <header className={styles.resultsHeader}>
         <div>
-          <p className={styles.eyebrow}>
-            UNIVERSITY EXPLORER
-          </p>
 
           <h1>
             {anyCountry ? (
@@ -545,7 +542,7 @@ export function UniversityResults({
             <Languages size={18} aria-hidden="true" />
           </span>
           <p>
-            <small>LANGUAGE PROFILE</small>
+            <small>Language profile</small>
             <strong>
               {profile.languages
                 .map(
@@ -562,7 +559,7 @@ export function UniversityResults({
             <FileText size={18} aria-hidden="true" />
           </span>
           <p>
-            <small>EDUCATION</small>
+            <small>Education</small>
             <strong>
               {profile.degreeLevel === "master"
                 ? profile.educationStatus === "completed"
@@ -597,7 +594,7 @@ export function UniversityResults({
               <FileText size={18} aria-hidden="true" />
             </span>
             <p>
-              <small>QUICK CHECK</small>
+              <small>Quick check</small>
               <strong>
                 Based on your quick answers. Add grades, certificates and every
                 language you know for an exact check.
@@ -606,26 +603,6 @@ export function UniversityResults({
           </div>
           <Link href={`/route/profile?${resultsParams.toString()}&full=1`}>
             Complete my profile
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-        </section>
-      )}
-
-      {mode === "explore" && (
-        <section
-          className={`${linkStyles.profileSnapshot} ${linkStyles.directoryPrompt}`}
-        >
-          <div>
-            <span className={linkStyles.snapshotIcon}>
-              <Building2 size={18} aria-hidden="true" />
-            </span>
-            <p>
-              <small>PUBLIC DIRECTORY</small>
-              <strong>Browse institutions without an applicant profile.</strong>
-            </p>
-          </div>
-          <Link href={`/route/profile?${filterParams().toString()}`}>
-            Build a personal route
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </section>
@@ -743,7 +720,7 @@ export function UniversityResults({
       >
         {universityResults
           .slice(0, visibleCount)
-          .map((university, index) => {
+          .map((university) => {
             const isSaved = saved.has(university.id);
             const firstMatch = university.matchingPrograms[0];
             const directoryPrograms = mode === "explore" ? verifiedPrograms.filter(
@@ -804,10 +781,6 @@ export function UniversityResults({
                     country={university.country}
                     creditLinks={false}
                   />
-
-                  <span className={styles.cardNumber}>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
 
                   <Image
                     src={flagSrc(university.countryCode)}

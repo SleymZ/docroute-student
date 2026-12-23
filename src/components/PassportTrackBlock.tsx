@@ -9,6 +9,8 @@ import { purposeRoute, type CountryPurpose } from "@/lib/country-list";
 import { passportTrack, type TrackKind } from "@/lib/passport-track";
 
 import styles from "@/app/countries/Countries.module.css";
+import { CountryPicker } from "@/components/CountryPicker";
+import page from "@/components/page/Page.module.css";
 import { PassportWarning } from "@/components/PassportWarning";
 import { passportWarnings } from "@/data/russia-belarus";
 
@@ -48,33 +50,24 @@ export function PassportTrackBlock({ code, name }: { code: string; name: string 
   }
 
   return (
-    <section className={styles.passport} aria-labelledby="passport-title">
-      <div className={styles.passportHead}>
-        <div>
-          <p className={styles.sectionEyebrow}>PATH BY PASSPORT</p>
-          <h2 id="passport-title">What your passport changes in {name}</h2>
-        </div>
-        <label className={styles.passportPicker}>
-          <span>Your citizenship</span>
-          <select value={citizenship} onChange={(event) => choose(event.target.value)}>
-            <option value="">Choose…</option>
-            {citizenshipCountryOptions
-              .filter((option) => option.code !== "ZZ")
-              .map((option) => (
-                <option key={option.code} value={option.code}>
-                  {option.name}
-                </option>
-              ))}
-          </select>
-        </label>
+    <section className={`${page.section} ${styles.passport}`} aria-labelledby="passport-title">
+      <div className={page.text}>
+        <h2 id="passport-title">What your passport changes in {name}</h2>
+        <p>
+          Some passports move freely in the EU, some have an official relief, and some meet extra national restrictions.
+        </p>
+      </div>
+      <div className={styles.passportPicker}>
+        <CountryPicker
+          label="Your passport"
+          placeholder="Choose…"
+          options={citizenshipCountryOptions.filter((option) => option.code !== "ZZ")}
+          value={citizenship}
+          onChange={choose}
+        />
       </div>
 
-      {!track ? (
-        <p className={styles.muted}>
-          Choose your citizenship to see whether your move is easier (EU free movement or an official relief for your
-          nationality), standard, or harder because of extra national restrictions.
-        </p>
-      ) : (
+      {!track ? null : (
         <>
         <PassportWarning citizenship={citizenship} destination={code} />
         <div className={styles.track} data-kind={track.kind}>

@@ -78,10 +78,7 @@ test("Russian and Belarusian restrictions reach the routes, from official source
   assert.equal(russiaBelarusNotes("UA", "EE").length, 0);
 });
 
-test("the home map links to country pages and the light list stays light", () => {
-  const map = readFileSync(join(root, "src/components/EuropeMap.tsx"), "utf8");
-  assert.match(map, /from "@\/lib\/country-list"/);
-  assert.doesNotMatch(map, /from "@\/lib\/countries"/);
+test("the light country list stays light", () => {
   const list = readFileSync(join(root, "src/lib/country-list.ts"), "utf8");
   assert.doesNotMatch(list, /universities\.json|verified-programs|pending-programs/);
 });
@@ -92,9 +89,6 @@ test("the route form offers every country page with a flag code; the map keeps i
   assert.deepEqual(plannerDestinationOptions.slice(0, 3), ["Slovakia", "Czechia", "Austria"]);
   for (const name of plannerDestinationOptions) assert.match(plannerDestinationCodes[name] ?? "", /^[A-Z]{2}$/, name);
   assert.deepEqual([...destinationOptions], ["Slovakia", "Czechia", "Austria", "Romania", "Bulgaria"]);
-  const planner = readFileSync(join(root, "src/components/RoutePlanner.tsx"), "utf8");
-  // The home hero shows an example route instead of the map (2026-12-06).
-  assert.doesNotMatch(planner, /EuropeMap/);
 });
 
 test("Chinese passports get the China-specific steps of each verified country, from official sources only", () => {
@@ -190,8 +184,6 @@ test("a territory is never read as a citizenship, from the form or the address",
     parseWorkProfile(new URLSearchParams({ country: "SK", citizenship, residenceStatus: "non-eu-passport-no-residence", offer: "yes", skGraduate: "no", blueCard: "no", shortage: "no" }));
   assert.ok(work("IL"));
   assert.equal(work("GF"), null);
-  const planner = readFileSync(join(root, "src/components/RoutePlanner.tsx"), "utf8");
-  assert.doesNotMatch(planner, /const citizenship = knownCountry\(/);
 });
 
 test("red passport warnings: Czechia blocks Russian and Belarusian applications, every warning has an official source and is translated", async () => {
@@ -303,11 +295,22 @@ test("EU, EEA and Swiss citizens get a green 'easier' table, translated, with th
   }
 });
 
-test("the home map outlines are exactly the world-atlas shapes in the map's projection", async () => {
-  const { computeCountryPaths } = await import("../src/lib/europe-map-geometry");
-  const world = JSON.parse(readFileSync(join(root, "node_modules/world-atlas/countries-50m.json"), "utf8"));
-  const stored = JSON.parse(readFileSync(join(root, "src/data/europe-map-paths.json"), "utf8"));
-  assert.deepEqual(stored, computeCountryPaths(world));
-  // The browser bundle must not pull in the whole world again.
-  assert.doesNotMatch(readFileSync(join(root, "src/lib/europe-map.ts"), "utf8"), /world-atlas/);
+test("the countries page never rounds up what is checked", async () => {
+  const { coverageRows } = await import("../src/lib/coverage");
+  const { default: map } = await import("../src/data/coverage-map.json", { with: { type: "json" } });
+  const rows = coverageRows();
+  assert.equal(rows.length, 28);
+  const levels = (code: string) => rows.find((row) => row.code === code)!.levels;
+  assert.deepEqual(levels("SK"), { study: "dates", work: "dates", family: "dates", business: "dates" });
+  assert.deepEqual(levels("CZ"), { study: "dates", work: "dates", family: "dates", business: "dates" });
+  assert.deepEqual(levels("AT"), { study: "steps", work: "steps", family: "steps", business: "steps" });
+  assert.deepEqual(levels("PL"), { study: "steps", work: "links", family: "links", business: "links" });
+  assert.deepEqual(levels("NL"), { study: "links", work: "links", family: "links", business: "links" });
+  assert.deepEqual(levels("FR"), { study: "links", work: "links", family: "links", business: "links" });
+  // Best known first, and the map has dots and a name for each of them.
+  assert.deepEqual(rows.slice(0, 2).map((row) => row.code).sort(), ["CZ", "SK"]);
+  for (const row of rows.filter((item) => item.best !== "links")) {
+    assert.ok((map.dots as Record<string, string>)[row.code], row.code);
+    assert.ok((map.labels as Record<string, number[]>)[row.code], row.code);
+  }
 });

@@ -45,7 +45,6 @@ export function PendingPrograms({
           <Clock3 size={18} aria-hidden="true" />
         </span>
         <div>
-          <p className={styles.eyebrow}>{heading.toUpperCase()}</p>
           <p className={styles.lead}>
             Listed so you can plan ahead. Your profile is not matched against
             them until the approved rules for this intake are published and

@@ -4,7 +4,7 @@ import es from "./catalogs/es.json";
 import hi from "./catalogs/hi.json";
 import ru from "./catalogs/ru.json";
 import zh from "./catalogs/zh.json";
-import { LOCALE_COOKIE, resolveLocale, type Locale } from "./config";
+import { isLocale, LOCALE_COOKIE, LOCALE_HEADER, resolveLocale, type Locale } from "./config";
 import { serverCatalogStore } from "./server-store";
 import { buildCatalog, translateText, type Catalog, type Dictionary } from "./translate";
 
@@ -25,9 +25,18 @@ export function catalogFor(locale: Locale): Catalog | null {
   return catalog;
 }
 
-/** The visitor's language: cookie, then the browser's languages. */
+/** The language of the address (/ru/…), or null for an address without one. */
+export async function getPathLocale(): Promise<Locale | null> {
+  const value = (await headers()).get(LOCALE_HEADER);
+  return isLocale(value) ? value : null;
+}
+
+/** The visitor's language: the address, the cookie, then the browser's
+ *  languages. */
 export async function getLocale(): Promise<Locale> {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const fromPath = headerStore.get(LOCALE_HEADER);
+  if (isLocale(fromPath)) return fromPath;
   return resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value, headerStore.get("accept-language"));
 }
 

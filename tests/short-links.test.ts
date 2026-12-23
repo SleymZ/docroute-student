@@ -24,10 +24,10 @@ test("short link codes: channel, language and an optional video number", () => {
   for (const channel of Object.keys(SHORT_LINK_CHANNELS)) assert.ok(parseShortLink(`${channel}-en`), channel);
 });
 
-test("a short link forwards with campaign tags only", () => {
+test("a short link opens the site in its own language with campaign tags only", () => {
   assert.equal(
     shortLinkDestination(parseShortLink("tt-ru-07")!),
-    "/?utm_source=tiktok&utm_medium=social&utm_campaign=ru&utm_content=v07",
+    "/ru?utm_source=tiktok&utm_medium=social&utm_campaign=ru&utm_content=v07",
   );
   assert.equal(shortLinkDestination(parseShortLink("qr-en")!), "/?utm_source=qr&utm_medium=print&utm_campaign=en");
 });

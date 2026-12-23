@@ -1,8 +1,7 @@
 import { apostilleEntryIntoForce, apostilleObjections, apostilleParties } from "@/data/citizenship-lists";
-import { citizenshipName } from "@/data/citizenship-notes";
 import { czechiaResidenceRules, czechiaSources } from "@/data/czechia-residence";
 import { movePurposes, type MovePurpose } from "@/data/move-purposes";
-import { isCitizenshipCode } from "@/data/region-names";
+import { isCitizenshipCode, regionName } from "@/data/region-names";
 import { passportWarnings, type RestrictionNote } from "@/data/russia-belarus";
 import { slovakiaFamilyBusinessRules } from "@/data/slovakia-family-business";
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
@@ -219,6 +218,9 @@ export const CZ_BUSINESS_VISA_DAYS = 120;
 
 // ------------------------------------------------------------ study deadlines
 
+/** The verified deadlines are for the 2027/28 intake. */
+const INTAKE_START = "2027-08-01";
+
 export type StudyWindow = {
   faculties: number;
   first: string;
@@ -296,7 +298,7 @@ type Params = { get(name: string): string | null };
 export function parseTimetableQuery(
   params: Params,
   today: string,
-  defaults: { from: string; to?: string; purpose?: MovePurpose },
+  defaults: { from: string; to?: string; purpose?: MovePurpose; /** Accept "ZZ", any non-EU passport. */ anyPassport?: boolean },
 ): TimetableQuery {
   const from = (params.get("from") ?? "").toUpperCase();
   const to = (params.get("to") ?? "").toUpperCase();
@@ -307,7 +309,7 @@ export function parseTimetableQuery(
   const valid = isIsoDate(on) && on > today && Number(on.slice(0, 4)) <= Number(today.slice(0, 4)) + MAX_YEARS_AHEAD;
   const field = params.get("field");
   return {
-    from: isCitizenshipCode(from) && from !== "ZZ" ? from : defaults.from,
+    from: isCitizenshipCode(from) && (from !== "ZZ" || defaults.anyPassport) ? from : defaults.from,
     to: destination,
     purpose,
     on: valid ? on : defaultDate(destination, purpose, today),
@@ -364,11 +366,12 @@ export function nextEvent(timetable: Pick<Timetable, "stops" | "today">): NextEv
   return events.sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
 }
 
-type Legalisation = "apostille" | "legalisation";
+type Legalisation = "apostille" | "legalisation" | "either";
 
 /** Whether this passport's official papers get an apostille for this
  *  country or need the longer legalisation (Hague Conference status table). */
 export function legalisationFor(from: string, to: string, asOf: string): Legalisation {
+  if (from === "ZZ") return "either";
   const inForceFrom = apostilleEntryIntoForce[from];
   if (inForceFrom && asOf < inForceFrom) return "legalisation";
   if (!apostilleParties.includes(from)) return "legalisation";
@@ -418,6 +421,7 @@ function datedStops(query: TimetableQuery, rules: DatedRules, toName: string, to
   const { to, purpose, on, from } = query;
   const fileBy = addDays(on, -rules.decisionDays);
   const papersFrom = addDays(fileBy, -rules.documentMaxAgeDays);
+  const legalisation = legalisationFor(from, to, today);
   const stops: Stop[] = [];
 
   if (purpose === "family") {
@@ -483,10 +487,10 @@ function datedStops(query: TimetableQuery, rules: DatedRules, toName: string, to
       kind: "step",
       source: rules.documentsSource,
     },
-    legalisationFor(from, to, today) === "apostille"
+    legalisation !== "legalisation"
       ? {
           id: "legalise",
-          title: "Apostille and translation",
+          title: legalisation === "either" ? "Apostille or legalisation, and translation" : "Apostille and translation",
           detail: to === "SK" ? "Into Slovak or Czech, by an official translator." : "Into Czech, by a certified translator.",
           where: "Home country",
           to: fileBy,
@@ -595,9 +599,24 @@ function datedStops(query: TimetableQuery, rules: DatedRules, toName: string, to
 }
 
 const MAX_GUIDE_STOPS = 8;
+const MAX_AFTER_STOPS = 4;
 
 /** Steps of a checked guide without official decision periods: in order,
  *  with a date only where the period counts from the arrival day. */
+/** The checked guides group their steps by topic, not by day. These steps
+ *  need another place in the timetable than their group suggests. */
+const GUIDE_ORDER: { ids: RegExp; skip?: true; before?: string; after?: string; withinDays?: number }[] = [
+  // Austria: the visa D comes after the approval and before the journey.
+  { ids: /^at-.+-visa-d$/, before: "After approval" },
+  { ids: /^at-.+-meldezettel$/, withinDays: 3 },
+  // Poland: the residence permit is applied for in Poland.
+  { ids: /^pl-study-mos$/, after: "Before your legal stay ends" },
+  { ids: /^pl-study-(?:fees|proofs|fingerprints)$/, after: "With the online application" },
+  { ids: /^ch-(?:wk|se)-insurance$/, after: "Within 3 months of arrival" },
+  // Only for some passports or years later: the full list of steps has them.
+  { ids: /^(?:pl-study-(?:visa-free|notify)|de-.+-visa-free|at-study-extend)$/, skip: true },
+];
+
 function guideStops(stages: readonly RouteStage[], sources: readonly RouteSource[], query: TimetableQuery, toName: string): Stop[] {
   const before: Stop[] = [];
   const after: Stop[] = [];
@@ -605,22 +624,24 @@ function guideStops(stages: readonly RouteStage[], sources: readonly RouteSource
     const arrival = /arriv/i.test(stage.timing) || /arriv/i.test(stage.title);
     for (const task of stage.tasks) {
       if (task.status === "information" || task.status === "not-applicable") continue;
-      const label = task.dueLabel ?? stage.timing;
-      const days = /^Within (\d+) days of (?:moving in|arrival)$/.exec(label);
+      const order = GUIDE_ORDER.find((rule) => rule.ids.test(task.id));
+      if (order?.skip) continue;
+      const label = order?.before ?? order?.after ?? task.dueLabel ?? stage.timing;
+      const days = order?.withinDays ?? Number(/^Within (\d+) days of (?:moving in|arrival)$/.exec(label)?.[1] ?? 0);
       const stop: Stop = {
         id: task.id,
         title: task.title,
         detail: "",
-        where: toName,
-        kind: arrival ? "after" : "step",
-        ...(days ? { to: addDays(query.on, Number(days[1])) } : { when: label }),
+        where: "",
+        kind: !order?.before && (arrival || order?.after || days) ? "after" : "step",
+        ...(days ? { to: addDays(query.on, days) } : { when: label }),
         source: sources.find((source) => task.sourceIds.includes(source.id)),
       };
-      (arrival ? after : before).push(stop);
+      (stop.kind === "after" ? after : before).push(stop);
     }
   }
   return [
-    ...before.slice(0, MAX_GUIDE_STOPS - Math.min(after.length, 2)),
+    ...before.slice(0, MAX_GUIDE_STOPS - Math.min(after.length, MAX_AFTER_STOPS)),
     {
       id: "arrive",
       title: `You move to ${toName}`,
@@ -629,7 +650,7 @@ function guideStops(stages: readonly RouteStage[], sources: readonly RouteSource
       on: query.on,
       kind: "arrival",
     },
-    ...after.slice(0, 2),
+    ...after.slice(0, MAX_AFTER_STOPS),
   ];
 }
 
@@ -723,11 +744,19 @@ const sorted = (stops: Stop[]) => [
   ...stops.filter((stop) => stop.kind !== "step"),
 ];
 
+/** The passport's country as a label ("United States", "Palestinian
+ *  territories"); "ZZ" stands for any passport from outside the EU. */
+export function passportName(code: string) {
+  if (code === "ZZ") return "Non-EU passport";
+  return code === "PS" ? "Palestinian territories" : regionName(code);
+}
+
 export function buildTimetable(query: TimetableQuery, today: string): Timetable {
   const toName = findCountryPage(query.to)?.name ?? query.to;
-  const fromName = citizenshipName(query.from);
+  const place = query.to === "NL" ? "the Netherlands" : toName;
+  const fromName = passportName(query.from);
   const window = query.purpose === "study" ? studyWindow(query.to, query.field, today) : null;
-  const intake = window ? studyStops(query, window, toName) : [];
+  const intake = window ? studyStops(query, window, place) : [];
   const base: Timetable = {
     query,
     today,
@@ -754,7 +783,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
         ...intake,
         {
           id: "arrive",
-          title: `You move to ${toName}`,
+          title: `You move to ${place}`,
           detail: "You are a citizen: no visa and no residence permit.",
           where: toName,
           on: query.on,
@@ -765,7 +794,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
   }
 
   if (isEuEeaSwiss(query.from) && (isEuEeaSwiss(query.to) || query.to === "CH")) {
-    return finish({ ...base, kind: "free", stops: [...intake, ...freeMovementStops(query, toName)] });
+    return finish({ ...base, kind: "free", stops: [...intake, ...freeMovementStops(query, place)] });
   }
 
   const warnings = passportWarnings(query.from, query.to);
@@ -784,6 +813,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
     const vacancy = query.to === "SK" && query.purpose === "work";
     const start = vacancy ? addWorkingDays(today, slovakiaWorkRules.vacancyReportWorkingDays) : today;
     const notices: string[] = [];
+    if (window && query.on < INTAKE_START) notices.push("The open applications are for studies that start in September 2027.");
     if (window) {
       const after = window.entranceDates.filter((date) => date > fileBy).length;
       if (after > 0 && !late) {
@@ -802,7 +832,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
       fileBy,
       late,
       earliest: late ? addDays(start, rules.decisionDays) : null,
-      stops: [...intake, ...datedStops(query, rules, toName, today)],
+      stops: [...intake, ...datedStops(query, rules, place, today)],
       notices,
       warnings,
     });
@@ -815,7 +845,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
         ...base,
         kind: "steps",
         permit: route.permitName,
-        stops: [...intake, ...guideStops(route.stages, route.sources, query, toName)],
+        stops: [...intake, ...guideStops(route.stages, route.sources, query, place)],
         warnings,
       });
     }
@@ -837,7 +867,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
         },
         {
           id: "arrive",
-          title: `You move to ${toName}`,
+          title: `You move to ${place}`,
           detail: "",
           where: toName,
           on: query.on,
@@ -855,7 +885,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
       ...base,
       kind: "steps",
       permit: variant.label,
-      stops: guideStops(variant.stages, guide.sources, query, toName),
+      stops: guideStops(variant.stages, guide.sources, query, place),
       warnings,
     });
   }
@@ -875,7 +905,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
       },
       {
         id: "arrive",
-        title: `You move to ${toName}`,
+        title: `You move to ${place}`,
         detail: "",
         where: toName,
         on: query.on,

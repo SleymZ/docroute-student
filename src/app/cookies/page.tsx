@@ -3,20 +3,22 @@ import Link from "next/link";
 
 import { CookieSettings } from "@/components/CookieSettings";
 import { LegalPage } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/LegalPage.module.css";
 import { browserStorageItems, contact, legalInfo } from "@/data/legal";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy",
-  description:
-    "DocRoute uses strictly necessary browser storage and anonymous visit statistics without cookies, which you can turn off. No advertising or tracking.",
-  alternates: { canonical: "/cookies" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/cookies",
+    title: "Cookie Policy",
+    description:
+      "DocRoute uses strictly necessary browser storage and anonymous visit statistics without cookies, which you can turn off. No advertising or tracking.",
+  });
+}
 
 export default function CookiesPage() {
   return (
     <LegalPage
-      eyebrow="COOKIE POLICY"
       title="Cookies and browser storage"
       updated={legalInfo.cookiesUpdated}
       summary={

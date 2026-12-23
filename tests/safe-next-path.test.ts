@@ -24,7 +24,7 @@ for (const value of [
   "/\n/evil.com",
   "\\\\evil.com",
 ]) {
-  test(`unsafe redirect target ${JSON.stringify(value)} falls back to Explore`, () => {
-    assert.equal(safeNextPath(value), "/explore");
+  test(`unsafe redirect target ${JSON.stringify(value)} falls back to the home page`, () => {
+    assert.equal(safeNextPath(value), "/");
   });
 }

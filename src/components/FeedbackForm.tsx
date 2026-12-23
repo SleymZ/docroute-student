@@ -66,7 +66,6 @@ export function FeedbackForm({
 
   return (
     <section className={styles.card} aria-labelledby={`${id}-title`} data-print-hide="">
-      <p className={styles.eyebrow}>FEEDBACK · ANONYMOUS</p>
       <h2 id={`${id}-title`} className={styles.title}>
         {title}
       </h2>

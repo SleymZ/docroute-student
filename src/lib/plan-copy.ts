@@ -1,0 +1,76 @@
+import type { MovePurpose } from "@/data/move-purposes";
+
+// Titles of the plan pages. Slovakia and Czechia, the countries with exact
+// dates, have their own wording, because people search for them by name and
+// other languages need the name in the right case; the rest use a template.
+
+type Copy = { heading: string; title: string };
+
+const own: Record<string, Copy> = {
+  "SK-study": {
+    heading: "Studying in Slovakia: every paper and its date",
+    title: "Student residence permit in Slovakia: documents and dates",
+  },
+  "SK-work": {
+    heading: "Working in Slovakia: every paper and its date",
+    title: "Work permit in Slovakia: documents and dates",
+  },
+  "SK-family": {
+    heading: "Joining family in Slovakia: every paper and its date",
+    title: "Family reunification in Slovakia: documents and dates",
+  },
+  "SK-business": {
+    heading: "Doing business in Slovakia: every paper and its date",
+    title: "Business residence permit in Slovakia: documents and dates",
+  },
+  "CZ-study": {
+    heading: "Studying in Czechia: every paper and its date",
+    title: "Student residence permit in Czechia: documents and dates",
+  },
+  "CZ-work": {
+    heading: "Working in Czechia: every paper and its date",
+    title: "Employee card in Czechia: documents and dates",
+  },
+  "CZ-family": {
+    heading: "Joining family in Czechia: every paper and its date",
+    title: "Family reunification in Czechia: documents and dates",
+  },
+  "CZ-business": {
+    heading: "Doing business in Czechia: every paper and its date",
+    title: "Business visa in Czechia: documents and dates",
+  },
+};
+
+const words: Record<MovePurpose, string> = {
+  study: "studying",
+  work: "working",
+  family: "joining family",
+  business: "doing business",
+};
+
+export function planCopy(to: string, countryName: string, purpose: MovePurpose): Copy {
+  return (
+    own[`${to}-${purpose}`] ?? {
+      heading: `${countryName}: steps for ${words[purpose]}`,
+      title: `${countryName}: residence permit for ${words[purpose]}, documents and steps`,
+    }
+  );
+}
+
+/** Passports with a page of their own in search results: the large groups
+ *  of foreigners in Slovakia and Czechia, and passports whose steps differ
+ *  (legalisation, special procedures, restrictions). Every other passport
+ *  works too, it is only not listed. */
+export const LISTED_PASSPORTS = [
+  "UA", "KZ", "UZ", "KG", "TJ", "AZ", "GE", "AM", "MD", "TR", "RS", "RU", "BY",
+  "IN", "PK", "BD", "NP", "LK", "CN", "VN", "ID", "PH", "NG", "GH", "EG", "MA", "IR", "BR", "CO", "MX",
+] as const;
+
+export const LISTED_PLANS: ReadonlyArray<{ to: string; purpose: MovePurpose }> = [
+  { to: "SK", purpose: "study" },
+  { to: "SK", purpose: "work" },
+  { to: "CZ", purpose: "study" },
+  { to: "CZ", purpose: "work" },
+];
+
+export const isListedPassport = (code: string) => (LISTED_PASSPORTS as readonly string[]).includes(code);

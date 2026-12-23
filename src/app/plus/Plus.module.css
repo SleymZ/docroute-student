@@ -10,7 +10,7 @@
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .table th,
@@ -35,10 +35,8 @@
 
 .table thead th {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .plusHead {
@@ -51,7 +49,7 @@
 }
 
 .plusCell {
-  background: light-dark(rgba(212, 80, 47, 0.05), rgba(255, 121, 95, 0.07));
+  background: var(--selected);
   font-weight: 600;
 }
 
@@ -81,7 +79,7 @@
 }
 
 .note p a {
-  color: var(--coral);
+  color: var(--text);
 }
 
 .actions {
@@ -94,7 +92,7 @@
 @media (max-width: 640px) {
   .table {
     min-width: 0;
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .table th,
@@ -103,11 +101,10 @@
   }
 
   .table thead th {
-    font-size: 10px;
-    letter-spacing: 0.02em;
+    font-size: 13.5px;
   }
 }
 
-.freePlus {
-  margin-top: 18px;
+.table td svg {
+  margin-inline: auto;
 }

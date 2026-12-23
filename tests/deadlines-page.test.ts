@@ -70,10 +70,8 @@ test("guests can open the deadlines page, it is indexable and linked", () => {
   assert.equal(needsAccount("/deadlines"), false);
   assert.match(read("src/app/sitemap.ts"), /\/deadlines`/);
   assert.match(read("src/app/deadlines/page.tsx"), /canonical: "\/deadlines"/);
-  assert.match(read("src/components/SiteFooter.tsx"), /href="\/deadlines"/);
-  // Short links land on the entry screen (owner decision 2026-11-20), which links here.
-  assert.match(read("src/lib/short-links.ts"), /SHORT_LINK_TARGET = "\/"/);
-  assert.match(read("src/components/EntryScreen.tsx"), /href="\/deadlines"/);
+  assert.match(read("src/components/SiteFooter.tsx"), /href: "\/deadlines"/);
+  assert.match(read("src/components/home/HomeSections.tsx"), /href="\/deadlines"/);
 });
 
 test("a faculty with programmes in two fields keeps each under its own field filter", () => {
@@ -99,7 +97,7 @@ test("each deadline card opens its own programme and offers the route for it", (
     assert.equal(route.pathname, "/route/profile");
     assert.equal(route.searchParams.get("country"), row.countryCode);
     assert.equal(route.searchParams.get("program"), row.category);
-    assert.ok(needsAccount(route.pathname), "guests are asked to sign up first");
+    assert.equal(needsAccount(route.pathname), false, "routes open without an account");
   }
   // Comenius medicine (the first card in November) must open medicine, not computer science.
   const medicine = rows.find((row) => row.faculty.startsWith("Faculty of Medicine (LF UK Bratislava)"));

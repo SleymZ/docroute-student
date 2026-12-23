@@ -52,7 +52,6 @@ export default async function NewStoryPage() {
       <div className={styles.page}>
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>SHARE YOUR STORY</p>
             <h1>
               Tell the next person <span>how you did it.</span>
             </h1>

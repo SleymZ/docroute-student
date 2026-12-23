@@ -34,7 +34,6 @@ export function MoveProfileCard({ saved, unavailable }: { saved: SavedMoveProfil
       <section className={styles.moveCard} aria-labelledby="move-profile-title">
         <div className={styles.moveCardHead}>
           <div>
-            <p className={styles.eyebrow}>MOVE PROFILE · STUDY, WORK, FAMILY OR BUSINESS</p>
             <h2 id="move-profile-title">Where in the EU should you move?</h2>
             <p>
               {unavailable
@@ -72,7 +71,6 @@ export function MoveProfileCard({ saved, unavailable }: { saved: SavedMoveProfil
     <section className={styles.moveCard} aria-labelledby="move-profile-title">
       <div className={styles.moveCardHead}>
         <div>
-          <p className={styles.eyebrow}>MOVE PROFILE</p>
           <h2 id="move-profile-title">Your three EU countries</h2>
         </div>
       </div>

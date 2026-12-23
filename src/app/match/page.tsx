@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
 
-import { AccountBackdrop } from "../account/AccountBackdrop";
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
@@ -77,15 +76,13 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
       <main>
         <Header />
         <div className={`${accountStyles.page} ${styles.page}`}>
-          <AccountBackdrop />
           <nav className={styles.breadcrumb}>
-            <Link href="/home">
+            <Link href="/">
               <ArrowLeft size={16} aria-hidden="true" />
               Home
             </Link>
           </nav>
           <header className={styles.hero}>
-            <p className={styles.eyebrow}>COUNTRY MATCH</p>
             <h1>
               Your three EU <span>countries.</span>
             </h1>
@@ -136,15 +133,13 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     <main>
       <Header />
       <div className={`${accountStyles.page} ${styles.page}`}>
-        <AccountBackdrop />
         <nav className={styles.breadcrumb}>
-          <Link href="/home">
+          <Link href="/">
             <ArrowLeft size={16} aria-hidden="true" />
             Home
           </Link>
         </nav>
         <header className={styles.hero}>
-          <p className={styles.eyebrow}>COUNTRY MATCH · 5 SHORT STEPS</p>
           <h1>
             Where in the EU should you <span>move?</span>
           </h1>
@@ -157,7 +152,6 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
         <div className={styles.publicLayout}>
           <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
           <aside className={styles.publicAside} aria-label="What you get">
-            <p className={styles.eyebrow}>WHAT YOU GET</p>
             <ul>
               <li>
                 <Compass size={20} aria-hidden="true" />

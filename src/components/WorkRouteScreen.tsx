@@ -17,7 +17,7 @@ import {
 
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { citizenshipStage, isExistingResidentStatus } from "@/data/citizenship-notes";
@@ -326,7 +326,7 @@ export function WorkRouteScreen({ asOfDate }: { asOfDate: string }) {
     return (
       <div className={styles.page}>
         <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-          <Link href="/home?purpose=work#route-builder">
+          <Link href="/?for=work">
             <ArrowLeft size={15} aria-hidden="true" />
             Home
           </Link>
@@ -392,7 +392,7 @@ export function WorkRouteScreen({ asOfDate }: { asOfDate: string }) {
   return (
     <div className={styles.page}>
       <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-        <Link href="/home?purpose=work#route-builder">
+        <Link href="/?for=work">
           <ArrowLeft size={15} aria-hidden="true" />
           Home
         </Link>
@@ -605,7 +605,6 @@ export function WorkRouteScreen({ asOfDate }: { asOfDate: string }) {
                   Working days skip weekends and Slovak public holidays.
                 </p>
               )}
-              <RemindersNote />
               </>
             ) : (
               <PlusFeature feature="dates" />

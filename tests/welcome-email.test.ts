@@ -13,11 +13,11 @@ test("the welcome email exists in every site language with working links", () =>
     const copy = welcomeCopy(locale);
     assert.ok(mail.subject.length > 10, locale);
     assert.equal(copy.steps.length, 3, locale);
-    for (const path of ["/home", "/explore/top", "/explore/profile", "/privacy", "/email/docroute-logo.png"]) {
+    for (const path of ["/", "/explore/top", "/explore/profile", "/privacy", "/email/docroute-logo.png"]) {
       assert.ok(mail.html.includes(SITE + path), `${locale}: ${path}`);
     }
     assert.ok(!mail.html.includes(SITE + "//"), `${locale}: double slash`);
-    assert.ok(mail.text.includes(`${SITE}/home`), locale);
+    assert.ok(mail.text.includes(SITE), locale);
     assert.ok(mail.html.includes("docroutestu@gmail.com"), locale);
     if (locale !== "en") assert.notEqual(copy.title, welcomeCopy("en").title, `${locale} is translated`);
   }

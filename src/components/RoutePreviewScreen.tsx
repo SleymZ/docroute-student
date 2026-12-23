@@ -29,7 +29,7 @@ import { findVerifiedProgram } from "@/data/verified-programs";
 import { AdmissionSources } from "@/components/AdmissionSources";
 import { MovePlanner } from "@/components/MovePlanner";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
@@ -248,7 +248,6 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
 
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>APPLICATION TO ARRIVAL</p>
           <h1>
             Your route to <span>{program.universityName}</span>
           </h1>
@@ -265,7 +264,7 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
             <GraduationCap size={20} aria-hidden="true" />
           </span>
           <div>
-            <small>PROGRAM</small>
+            <small>Program</small>
             <strong>{program.programName}</strong>
             <p>
               {program.faculty} · {program.intake}
@@ -289,7 +288,7 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
         <article>
           <MapPin size={18} aria-hidden="true" />
           <div>
-            <small>DESTINATION</small>
+            <small>Destination</small>
             <strong>
               {program.city}, {program.country}
             </strong>
@@ -298,14 +297,14 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
         <article>
           <CalendarDays size={18} aria-hidden="true" />
           <div>
-            <small>FIRST DEADLINE</small>
+            <small>First deadline</small>
             <strong>{formatDate(program.application.deadline)}</strong>
           </div>
         </article>
         <article>
           <Flag size={18} aria-hidden="true" />
           <div>
-            <small>CITIZENSHIP</small>
+            <small>Citizenship</small>
             <strong>{REGION_NAMES[profile.citizenshipCountryCode] ?? profile.citizenshipCountryCode}</strong>
           </div>
         </article>
@@ -314,7 +313,7 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
           <div>
             {/* The date the faculty's rules were checked; the internal route
                 version id meant nothing to applicants. */}
-            <small>RULES CHECKED</small>
+            <small>Rules checked</small>
             <strong>{formatDate(program.verifiedAt)}</strong>
           </div>
         </article>
@@ -345,7 +344,6 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
             }
             onMoveDateChange={changeMoveDate}
           />
-              <RemindersNote />
             </>
           ) : (
             <PlusFeature feature="dates" />
@@ -368,7 +366,6 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
                 <div className={styles.stageBody}>
                   <header className={styles.stageHeader}>
                     <div>
-                      <p className={styles.eyebrow}>{stage.eyebrow}</p>
                       <h2>{stage.title}</h2>
                       <p>{stage.description}</p>
                     </div>
@@ -469,7 +466,6 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
             <header>
               <FileCheck2 size={21} aria-hidden="true" />
               <div>
-                <p className={styles.eyebrow}>SOURCE REGISTER</p>
                 <h2>Rules used in this route</h2>
               </div>
             </header>
@@ -485,8 +481,8 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
                   <span>
                     <small>
                       {source.authority === "official"
-                        ? "OFFICIAL SOURCE"
-                        : "AUTHORITATIVE GUIDANCE"}
+                        ? "Official source"
+                        : "Authoritative guidance"}
                     </small>
                     <strong>{source.title}</strong>
                     <p>
@@ -503,7 +499,6 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
         </div>
 
         <aside className={styles.controlPanel}>
-          <p className={styles.eyebrow}>ROUTE CONTROL</p>
           <h2>{progress}% prepared</h2>
 
           <p
@@ -561,7 +556,7 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
           <div className={styles.controlDeadline}>
             <CalendarDays size={19} aria-hidden="true" />
             <div>
-              <small>NEXT FIXED DEADLINE</small>
+              <small>Next fixed deadline</small>
               <strong>
                 {formatDate(program.application.deadline)}
               </strong>

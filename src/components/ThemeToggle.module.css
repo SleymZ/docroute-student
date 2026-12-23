@@ -6,10 +6,10 @@
   height: 44px;
   padding: 0;
 
-  border: 1px solid light-dark(rgba(68, 107, 123, 0.2), rgba(132, 184, 206, 0.16));
-  border-radius: 12px;
-  background: light-dark(rgba(255, 255, 255, 0.75), rgba(13, 31, 42, 0.6));
-  color: light-dark(#3d5560, #c6d7df);
+  border: 1px solid light-dark(rgba(94, 96, 98, 0.2), rgba(167, 169, 171, 0.16));
+  border-radius: 8px;
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(26, 28, 30, 0.6));
+  color: light-dark(#4c4e50, #d0d2d4);
 
   transition:
     background-color 180ms ease,
@@ -46,9 +46,9 @@
 
 @media (hover: hover) {
   .toggle:hover {
-    border-color: light-dark(rgba(68, 107, 123, 0.4), rgba(132, 184, 206, 0.35));
-    background: light-dark(#ffffff, #142d3a);
-    color: light-dark(#10202a, #ffffff);
+    border-color: light-dark(rgba(94, 96, 98, 0.4), rgba(167, 169, 171, 0.35));
+    background: light-dark(#ffffff, #252729);
+    color: light-dark(#1b1d1f, #ffffff);
   }
 }
 

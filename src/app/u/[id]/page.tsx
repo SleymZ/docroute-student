@@ -56,7 +56,6 @@ export default async function PublicProfilePage({ params }: Props) {
         <header className={styles.profileHead}>
           <Avatar name={profile.display_name} path={profile.avatar_path} size={96} />
           <div>
-            <p className={styles.eyebrow}>DOCROUTE MEMBER</p>
             <h1>{profile.display_name}</h1>
             {profile.bio && <p className={styles.lead}>{profile.bio}</p>}
           </div>

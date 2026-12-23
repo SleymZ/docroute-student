@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { recentlyVerified } from "../src/data/recently-verified";
 import { findVerifiedProgram } from "../src/data/verified-programs";
 import { buildRoutePreview } from "../src/lib/build-route-preview";
 import { matchProgram } from "../src/lib/match-programs";
@@ -52,12 +51,6 @@ test("Constructor University: the German visa route; a later round stays open af
   const route = buildRoutePreview(applicant, matchProgram(applicant, program, today))!;
   assert.ok(route.sources.some((source) => source.id === "de-miig-study-visa"));
   assert.equal(matchProgram(applicant, program, "2027-03-01").canBuildRoute, true);
-});
-
-test("the newly verified strip leads with the 2026-11-26 programmes", () => {
-  assert.ok(recentlyVerified.length >= 3 && recentlyVerified.length <= 5);
-  for (const entry of recentlyVerified) assert.ok(findVerifiedProgram(entry.programId), entry.programId);
-  assert.equal(recentlyVerified[0].addedOn, "2026-11-26");
 });
 
 test("Saarland keeps the English certificate task although no score is stated", () => {
