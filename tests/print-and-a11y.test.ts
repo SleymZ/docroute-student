@@ -57,3 +57,12 @@ test("tight headings leave room for Hindi and Chinese letters", () => {
     }
   }
 });
+
+test("nothing is painted over the university photos", () => {
+  assert.doesNotMatch(read("src/components/UniversityImage.tsx"), /overlay/);
+  const css = read("src/components/UniversityImage.module.css");
+  // Above the photo (z-index 1) there are only the small label and the credit.
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/z-index:\s*[2-9]/.test(body)) assert.match(selector, /visualLabel|credit/);
+  }
+});

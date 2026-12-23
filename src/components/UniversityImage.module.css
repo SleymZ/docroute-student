@@ -13,8 +13,7 @@
 }
 
 .placeholder,
-.photo,
-.overlay {
+.photo {
   position: absolute;
   inset: 0;
 }
@@ -257,12 +256,6 @@
 .photoLoaded {
   opacity: 1;
   transform: scale(1.01);
-}
-
-.overlay {
-  z-index: 2;
-  pointer-events: none;
-  background: var(--panel);
 }
 
 .visualLabel {
