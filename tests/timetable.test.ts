@@ -286,7 +286,15 @@ test("a university that decides within some weeks has no decision date", () => {
   assert.ok(dutch.entranceDates.every((date) => date > dutch.first));
 });
 
-test("the arrival day is sent with the form when scripts are off", () => {
+test("EU citizens report their stay in Czechia to the Foreign Police, like in the detailed route", () => {
+  const report = stop(plan("from=DE&to=CZ&for=work&on=2027-09-01"), "register");
+  assert.equal(report.where, "Foreign Police");
+  assert.equal(report.to, "2027-10-01");
+});
+
+test("every answer is sent with the form when scripts are off", () => {
   const planner = readFileSync(join(process.env.REPO_ROOT ?? process.cwd(), "src/components/timetable/TimetablePlanner.tsx"), "utf8");
   for (const name of ['name="on"', 'name="for"', 'name="to"', 'name="field"']) assert.ok(planner.includes(name), name);
+  // The picker is drawn by a script, so a plain list of passports comes first.
+  assert.ok(planner.indexOf('<select name="from"') > 0 && planner.indexOf('<select name="from"') < planner.indexOf('type="hidden" name="from"'));
 });

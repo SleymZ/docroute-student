@@ -113,6 +113,17 @@ export function TimetablePlanner({
               placeholder="Choose a country"
               onChange={(from) => change({ from })}
             />
+            {/* The picker needs scripts. The first "from" counts, so without
+                them this list decides. */}
+            <noscript>
+              <select name="from" aria-label="Your passport" defaultValue={shown.from}>
+                {passports.map((option) => (
+                  <option key={option.code} value={option.code}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </noscript>
             <input type="hidden" name="from" value={shown.from} />
           </div>
 

@@ -2681,7 +2681,6 @@
 "On the day you apply it may not be older than 90 days. Ordered sooner, it has to be done again.": "申请当天，证明出具不得超过 90 天。办得太早就要重新办。",
 "On this device": "在本设备上",
 "One checked faculty in {0} still takes applications for 2027/28.": "{0}仍有一个已核实的院系接受 2027/28 学年申请。",
-"Only if you stay longer than 30 days.": "仅在停留超过 30 天时需要。",
 "Only if you stay longer than three months. It is free.": "仅在停留超过三个月时需要。免费。",
 "Open the top 100": "打开前 100 名",
 "Order your criminal record": "申请无犯罪记录证明",
@@ -3211,5 +3210,6 @@
 "Save as picture": "保存为图片",
 "to": "→",
 "The employer should already have reported the vacancy. The first day that leaves enough time is <0/>.": "雇主本应已申报职位空缺。时间足够的最早日期是 <0/>。",
-"Some weeks after you apply": "申请后几周"
+"Some weeks after you apply": "申请后几周",
+"Only if you stay longer than 30 days. A hotel or dormitory may report it for you.": "仅在停留超过 30 天时需要。酒店或宿舍可代为申报。"
 }

@@ -2681,7 +2681,6 @@
 "On the day you apply it may not be older than 90 days. Ordered sooner, it has to be done again.": "В день подачи справке должно быть не больше 90 дней. Закажете раньше — придётся делать заново.",
 "On this device": "На этом устройстве",
 "One checked faculty in {0} still takes applications for 2027/28.": "{0}: на 2027/28 ещё идёт приём на одном проверенном факультете.",
-"Only if you stay longer than 30 days.": "Только если остаётесь дольше 30 дней.",
 "Only if you stay longer than three months. It is free.": "Только если остаётесь дольше трёх месяцев. Это бесплатно.",
 "Open the top 100": "Открыть топ-100",
 "Order your criminal record": "Закажите справку о несудимости",
@@ -3388,5 +3387,6 @@
 "Save as picture": "Сохранить картинкой",
 "to": "—",
 "The employer should already have reported the vacancy. The first day that leaves enough time is <0/>.": "Работодатель уже должен был сообщить о вакансии. Первый день, на который времени хватает, — <0/>.",
-"Some weeks after you apply": "Через несколько недель после подачи"
+"Some weeks after you apply": "Через несколько недель после подачи",
+"Only if you stay longer than 30 days. A hotel or dormitory may report it for you.": "Только если вы остаётесь дольше 30 дней. Гостиница или общежитие могут сделать это за вас."
 }

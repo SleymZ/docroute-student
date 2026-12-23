@@ -690,9 +690,11 @@ function freeMovementStops(query: TimetableQuery, toName: string): Stop[] {
       arrive,
       {
         id: "register",
-        title: "Register your stay",
-        detail: "Only if you stay longer than 30 days.",
-        where: "Ministry of the Interior",
+        // The Foreign Police, not the Ministry: the Ministry only issues the
+        // optional registration certificate.
+        title: "Report where you stay",
+        detail: "Only if you stay longer than 30 days. A hotel or dormitory may report it for you.",
+        where: "Foreign Police",
         to: addDays(query.on, czechiaResidenceRules.eu.registerWithinDays),
         kind: "after",
         source: pick(cz, "cz-ipc-eu-obligations"),

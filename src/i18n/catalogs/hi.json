@@ -2681,7 +2681,6 @@
 "On the day you apply it may not be older than 90 days. Ordered sooner, it has to be done again.": "आवेदन के दिन यह 90 दिन से पुराना नहीं हो सकता। पहले बनवाया तो दोबारा बनवाना पड़ेगा।",
 "On this device": "इस डिवाइस पर",
 "One checked faculty in {0} still takes applications for 2027/28.": "{0} में एक जाँची हुई फ़ैकल्टी अभी भी 2027/28 के आवेदन ले रही है।",
-"Only if you stay longer than 30 days.": "सिर्फ़ तब, जब आप 30 दिन से ज़्यादा रुकें।",
 "Only if you stay longer than three months. It is free.": "सिर्फ़ तब, जब आप तीन महीने से ज़्यादा रुकें। यह मुफ़्त है।",
 "Open the top 100": "शीर्ष 100 खोलें",
 "Order your criminal record": "अपना आपराधिक रिकॉर्ड प्रमाणपत्र मँगवाएँ",
@@ -3211,5 +3210,6 @@
 "Save as picture": "तस्वीर के रूप में सहेजें",
 "to": "से",
 "The employer should already have reported the vacancy. The first day that leaves enough time is <0/>.": "नियोक्ता को अब तक ख़ाली पद की सूचना दे देनी चाहिए थी। पर्याप्त समय देने वाला पहला दिन <0/> है।",
-"Some weeks after you apply": "आवेदन के कुछ हफ़्ते बाद"
+"Some weeks after you apply": "आवेदन के कुछ हफ़्ते बाद",
+"Only if you stay longer than 30 days. A hotel or dormitory may report it for you.": "सिर्फ़ तब, जब आप 30 दिन से ज़्यादा रुकें। होटल या छात्रावास आपकी ओर से सूचना दे सकता है।"
 }

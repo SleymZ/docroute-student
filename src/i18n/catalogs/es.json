@@ -2681,7 +2681,6 @@
 "On the day you apply it may not be older than 90 days. Ordered sooner, it has to be done again.": "El día que solicites no puede tener más de 90 días. Si lo pides antes, hay que repetirlo.",
 "On this device": "En este dispositivo",
 "One checked faculty in {0} still takes applications for 2027/28.": "Una facultad comprobada en {0} aún admite solicitudes para 2027/28.",
-"Only if you stay longer than 30 days.": "Solo si te quedas más de 30 días.",
 "Only if you stay longer than three months. It is free.": "Solo si te quedas más de tres meses. Es gratis.",
 "Open the top 100": "Abrir el top 100",
 "Order your criminal record": "Pide tu certificado de antecedentes penales",
@@ -3211,5 +3210,6 @@
 "Save as picture": "Guardar como imagen",
 "to": "a",
 "The employer should already have reported the vacancy. The first day that leaves enough time is <0/>.": "El empleador ya debería haber comunicado la vacante. El primer día que deja tiempo suficiente es el <0/>.",
-"Some weeks after you apply": "Unas semanas después de solicitar"
+"Some weeks after you apply": "Unas semanas después de solicitar",
+"Only if you stay longer than 30 days. A hotel or dormitory may report it for you.": "Solo si te quedas más de 30 días. Un hotel o una residencia pueden comunicarlo por ti."
 }
