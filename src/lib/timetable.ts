@@ -809,9 +809,11 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
   const rules = datedRules(query.to, query.purpose);
   if (rules) {
     const fileBy = addDays(query.on, -rules.decisionDays);
-    const late = fileBy < today;
+    // The first day the application itself could be filed: for work in
+    // Slovakia the employer has to report the vacancy some weeks before.
     const vacancy = query.to === "SK" && query.purpose === "work";
     const start = vacancy ? addWorkingDays(today, slovakiaWorkRules.vacancyReportWorkingDays) : today;
+    const late = fileBy < start;
     const notices: string[] = [];
     if (window && query.on < INTAKE_START) notices.push("The open applications are for studies that start in September 2027.");
     if (window) {

@@ -135,6 +135,17 @@ test("a day that is too close says so and offers the first day that works", () =
   assert.equal(stopState(stop(plan(`from=IN&to=SK&for=work&on=${work.earliest}`), "vacancy"), today), "ahead");
 });
 
+test("work in Slovakia is late once the employer should have reported the vacancy", () => {
+  // The filing day is ahead, but the twenty working days before it are not.
+  const timetable = plan("from=UA&to=SK&for=work&on=2027-03-01");
+  assert.ok(timetable.fileBy! > today);
+  assert.ok(stop(timetable, "vacancy").to! < today);
+  assert.equal(timetable.late, true);
+  const again = plan(`from=UA&to=SK&for=work&on=${timetable.earliest}`);
+  assert.equal(again.late, false);
+  assert.ok(stop(again, "vacancy").to! >= today);
+});
+
 test("no invented dates: countries without an official period get words, not days", () => {
   for (const search of ["from=US&to=AT&for=study", "from=US&to=DE&for=work", "from=IN&to=CH&for=business", "from=IN&to=PL&for=study"]) {
     const timetable = plan(search);

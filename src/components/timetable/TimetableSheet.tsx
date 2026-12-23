@@ -106,10 +106,17 @@ export function TimetableSheet({
           <TriangleAlert size={22} aria-hidden="true" />
           <div>
             <strong>This date is too close</strong>
-            <p>
-              The decision can take {timetable.decisionDays} days, so the papers should already be at the embassy. The first
-              day that leaves enough time is <b translate="no">{fullDay(timetable.earliest, locale)}</b>.
-            </p>
+            {timetable.fileBy && timetable.fileBy < today ? (
+              <p>
+                The decision can take {timetable.decisionDays} days, so the papers should already be at the embassy. The
+                first day that leaves enough time is <b translate="no">{fullDay(timetable.earliest, locale)}</b>.
+              </p>
+            ) : (
+              <p>
+                The employer should already have reported the vacancy. The first day that leaves enough time is{" "}
+                <b translate="no">{fullDay(timetable.earliest, locale)}</b>.
+              </p>
+            )}
             <Link href={withAnswers({ on: timetable.earliest })} scroll={false} className={styles.inlineLink}>
               Use this day
             </Link>
@@ -126,7 +133,12 @@ export function TimetableSheet({
           <p>Look at another country for this passport:</p>
           <div className={styles.actions}>
             {query.to !== "SK" ? (
-              <Link href={withAnswers({ to: "SK" })} scroll={false} className={styles.primary}>
+              // A plan page has its country in the path, not in the answers.
+              <Link
+                href={detailed ? planPath({ ...query, to: "SK" }) : withAnswers({ to: "SK" })}
+                scroll={false}
+                className={styles.primary}
+              >
                 Timetable for Slovakia
               </Link>
             ) : null}
