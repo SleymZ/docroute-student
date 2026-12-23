@@ -1,7 +1,8 @@
 import { fullDay } from "@/lib/timetable-format";
-import { type Stop, type Timetable } from "@/lib/timetable";
+import { timetableParams, type Stop, type Timetable } from "@/lib/timetable";
 import { planPath } from "@/lib/plan-pages";
-import type { Locale } from "@/i18n/config";
+import { hasPlanPage } from "@/lib/plan-steps";
+import { localizedPath, type Locale } from "@/i18n/config";
 
 // The timetable as an iCalendar file (RFC 5545): every dated step becomes an
 // all-day event with reminders, so the person's own phone reminds them. No
@@ -58,7 +59,7 @@ export function timetableEvents(timetable: Timetable, t: (text: string) => strin
       continue;
     }
     // A window has two days that matter: when it opens and when it ends.
-    if (stop.from && stop.to && stop.from > timetable.today) {
+    if (stop.from && stop.to && stop.from >= timetable.today && stop.from < stop.to) {
       events.push({
         id: `${stop.id}-start`,
         date: stop.from,
@@ -67,7 +68,8 @@ export function timetableEvents(timetable: Timetable, t: (text: string) => strin
         reminders: [1],
       });
     }
-    if (stop.to && stop.to > timetable.today) {
+    // The last day counts until it is over.
+    if (stop.to && stop.to >= timetable.today) {
       events.push({
         id: stop.id,
         date: stop.to,
@@ -87,7 +89,10 @@ export function timetableIcs(
   const { t, locale, siteUrl } = options;
   const { query } = timetable;
   const stamp = (options.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-  const page = `${siteUrl}${planPath(query)}`;
+  // Where the site has no page of steps, the home page shows the answers.
+  const page = hasPlanPage(query.to, query.purpose)
+    ? `${siteUrl}${localizedPath(planPath(query), locale)}`
+    : `${siteUrl}${localizedPath("/", locale)}?${timetableParams(query).toString()}`;
   const name = `${t(timetable.fromName)} → ${t(timetable.toName)}, ${fullDay(query.on, locale)}`;
   const key = [query.from, query.to, query.purpose, query.field ?? "any"].join("-").toLowerCase().replace(/[^a-z0-9-]+/g, "");
   const lines = [

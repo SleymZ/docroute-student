@@ -91,3 +91,22 @@ test("the calendar file is valid and reminds before each last day", () => {
   assert.match(unfolded, /X-WR-CALNAME:DocRoute: Kazakhstan → Slovakia\\, 1 September 2027/);
   assert.equal(foldLine("я".repeat(60)).split("\r\n ").length, 2);
 });
+
+test("a deadline that falls today is still in the calendar, and every event leads back to the timetable", () => {
+  const file = (search: string, locale: "en" | "ru" = "en") => {
+    const asOf = "2026-12-23";
+    const timetable = buildTimetable(parseTimetableQuery(new URLSearchParams(search), asOf, { from: "IN" }), asOf);
+    return {
+      timetable,
+      ics: timetableIcs(timetable, { t: (text) => text, locale, siteUrl: "https://docroute.app" }).replaceAll("\r\n ", ""),
+    };
+  };
+  const today = file("from=IN&to=SK&for=study&on=2027-03-23");
+  assert.equal(today.timetable.fileBy, "2026-12-23");
+  for (const id of ["file", "record", "legalise"]) assert.match(today.ics, new RegExp(`UID:in-sk-study-any-${id}@docroute\\.app`), id);
+  assert.match(today.ics, /URL:https:\/\/docroute\.app\/move\/slovakia\/study\/india\?on=2027-03-23/);
+  // No page of steps for the Netherlands: the home page keeps the answers.
+  const dutch = file("from=IN&to=NL&for=study&on=2027-09-01", "ru").ics;
+  assert.match(dutch, /URL:https:\/\/docroute\.app\/ru\?from=IN&to=NL&for=study&on=2027-09-01/);
+  assert.doesNotMatch(dutch, /move\/netherlands/);
+});
