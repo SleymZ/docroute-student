@@ -115,7 +115,7 @@ export function HomeCountries() {
       <div className={styles.heading}>
         <div>
           <h2 id="home-countries">Countries with a checked route</h2>
-          <p>The other EU countries: official links for every step.</p>
+          <p>Other countries in Europe: official links for every step.</p>
         </div>
       </div>
       <ul className={styles.pills}>
@@ -130,7 +130,7 @@ export function HomeCountries() {
         ))}
         <li>
           <Link href="/countries" className={`${styles.pill} ${styles.pillMore}`}>
-            Other EU countries
+            Other countries
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </li>

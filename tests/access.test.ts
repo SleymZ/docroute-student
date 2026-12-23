@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import universities from "../src/data/universities.json";
 import { universityCountryCodes } from "../src/data/university-countries";
-import { canUse, freePlusActive, isImportantStep, lockedStepCount, needsAccount, openStepIds, signUpHref, stepAccess, tierFromPlan } from "../src/lib/access";
+import { canUse, FREE_PLUS_LAST_DAY, freePlusActive, isImportantStep, lockedStepCount, needsAccount, openStepIds, signUpHref, stepAccess, tierFromPlan } from "../src/lib/access";
 
 const root = process.env.REPO_ROOT ?? process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -122,4 +122,14 @@ test("free Plus month: every account has Plus until 18 December 2026, then its o
   assert.match(read("supabase/migrations/20261118120000_free_plus_month.sql"), /now\(\) < timestamptz '2026-12-19 00:00:00\+01'/);
   assert.match(read("src/app/api/billing/checkout/route.ts"), /if \(freePlusActive\(\)\) return NextResponse\.json\(\{ error: "free-plus-month" \}/);
   assert.match(read("src/components/FreePlusBadge.tsx"), /if \(!freePlusActive\(\)\) return null;/);
+});
+
+test("the free Plus end date shown on the site carries its year", () => {
+  assert.equal(FREE_PLUS_LAST_DAY, "18 December 2026");
+});
+
+test("home countries block does not call Switzerland an EU country", () => {
+  const browse = readFileSync(join(process.env.REPO_ROOT ?? process.cwd(), "src/components/home/HomeBrowse.tsx"), "utf8");
+  assert.doesNotMatch(browse, /other EU countries/i);
+  assert.match(browse, /Other countries in Europe: official links for every step\./);
 });
