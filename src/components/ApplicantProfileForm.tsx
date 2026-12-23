@@ -31,7 +31,8 @@ import {
   isStudyIntake,
   waiverEvidenceLabels,
 } from "@/lib/profile-options";
-import { createProfileSearchParams } from "@/lib/profile-query";
+import { createProfileSearchParams, parseApplicantProfile } from "@/lib/profile-query";
+import { mergeQuickStudyLanguages, quickResidenceStatus, quickStudyLanguageCodes } from "@/lib/quick-profile";
 import { saveApplicantProfile } from "@/lib/supabase/applicant-profile";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -74,10 +75,34 @@ const languageOptions = [
   { code: "hi", name: "Hindi" },
   { code: "tr", name: "Turkish" },
   { code: "zh", name: "Chinese" },
+  // Official languages of EU countries, so the quick check can name them.
+  { code: "nl", name: "Dutch" },
+  { code: "hu", name: "Hungarian" },
+  { code: "hr", name: "Croatian" },
+  { code: "fi", name: "Finnish" },
+  { code: "sv", name: "Swedish" },
+  { code: "lt", name: "Lithuanian" },
+  { code: "lv", name: "Latvian" },
+  { code: "et", name: "Estonian" },
+  { code: "el", name: "Greek" },
+  { code: "pt", name: "Portuguese" },
+  { code: "da", name: "Danish" },
+  { code: "sl", name: "Slovenian" },
+  { code: "mt", name: "Maltese" },
   { code: "other", name: "Another language" },
 ];
 
 const countryOptions = applicantCountryOptions;
+
+const quickLevels: Array<{ value: CefrLevel; label: string }> = [
+  { value: "A2", label: "Beginner (A2 or lower)" },
+  { value: "B1", label: "B1" },
+  { value: "B2", label: "B2" },
+  { value: "C1", label: "C1" },
+  { value: "C2", label: "C2" },
+  { value: "native", label: "Native" },
+];
+
 
 // Each option belongs to the verified programmes of one destination.
 const waiverOptions: Array<{
@@ -267,6 +292,24 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
     Set<WaiverEvidence>
   >(() => new Set(initialProfile?.waiverEvidence ?? []));
   const [error, setError] = useState("");
+  // Quick check by default; the full form when asked for (?full=1) or when
+  // an existing profile is being edited from the address.
+  const [mode, setMode] = useState<"quick" | "full">(() =>
+    searchParams.get("full") === "1" || parseApplicantProfile(searchParams) ? "full" : "quick",
+  );
+  const quickCandidates = quickStudyLanguageCodes(countryCode);
+  const [quickLanguages, setQuickLanguages] = useState<Record<string, CefrLevel>>(() => {
+    const saved = (initialProfile?.languages ?? []).filter(
+      (language) => language.willingToStudyIn && quickCandidates.includes(language.code),
+    );
+    return saved.length || initialProfile
+      ? Object.fromEntries(saved.map((language) => [language.code, language.level]))
+      : { en: "B2" };
+  });
+
+  function mergeQuickLanguages(): LanguageRow[] {
+    return mergeQuickStudyLanguages(languages, quickCandidates, quickLanguages);
+  }
 
   if (!destination || !validProgram) {
     return (
@@ -333,6 +376,33 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    await submitProfile(languages, currentResidenceStatus, false);
+  }
+
+  async function handleQuickSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!citizenship || !educationCountry) {
+      setError("Select your citizenship and the country of your school.");
+      return;
+    }
+    const chosen = quickCandidates.filter((code) => quickLanguages[code]);
+    if (chosen.length === 0) {
+      setError("Choose at least one language you could study in.");
+      return;
+    }
+    await submitProfile(
+      mergeQuickLanguages(),
+      quickResidenceStatus(citizenship, currentResidenceStatus),
+      true,
+    );
+  }
+
+  async function submitProfile(
+    languages: LanguageRow[],
+    currentResidenceStatus: CurrentResidenceStatus | "",
+    quick: boolean,
+  ) {
     setError("");
 
     const completeLanguages = languages.filter((language) => language.code);
@@ -422,7 +492,182 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
       }
     }
 
+    if (quick) profileParams.set("quick", "1");
     router.push(`/route/universities?${profileParams.toString()}`);
+  }
+
+  if (mode === "quick") {
+    return (
+      <div className={styles.page}>
+        <header className={`${styles.hero} ${styles.quickHero}`}>
+          <div>
+            <p className={styles.eyebrow}>QUICK CHECK · ABOUT A MINUTE</p>
+            <h1>
+              A few questions, then your <span>universities.</span>
+            </h1>
+            <p>
+              Enough to show which programmes fit and what you still need.
+              Grades, certificates and other languages can wait for the full
+              profile.
+            </p>
+          </div>
+
+          <aside className={styles.routeSummary}>
+            <Image src={flagSrc(countryCode)} alt="" width={42} height={30} unoptimized />
+            <div>
+              <small>YOUR SEARCH</small>
+              <strong>{destination.name}</strong>
+              <span>{selectedProgram}</span>
+            </div>
+          </aside>
+        </header>
+
+        <form className={styles.form} onSubmit={handleQuickSubmit}>
+          <section className={`${styles.section} ${styles.quickSection}`}>
+            <div className={styles.fieldGrid}>
+              <CountryPicker
+                label="Your citizenship"
+                value={citizenship}
+                options={citizenshipCountryOptions}
+                placeholder="Select citizenship"
+                onChange={setCitizenship}
+              />
+              <CountryPicker
+                label={degreeLevel === "master" ? "Where you studied for your bachelor's" : "Where you go or went to school"}
+                value={educationCountry}
+                options={countryOptions}
+                placeholder="Select country"
+                onChange={setEducationCountry}
+              />
+            </div>
+            <PassportWarning citizenship={citizenship} destination={countryCode} residenceStatus={quickResidenceStatus(citizenship, currentResidenceStatus)} />
+
+            <fieldset className={styles.quickChoice}>
+              <legend>What do you want to study for?</legend>
+              <div className={styles.quickPills}>
+                {degreeLevels.map((level) => (
+                  <label key={level} data-checked={degreeLevel === level ? "" : undefined}>
+                    <input
+                      type="radio"
+                      name="quick-degree"
+                      checked={degreeLevel === level}
+                      onChange={() => setDegreeLevel(level)}
+                    />
+                    {formatDegreeLevel(level)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className={styles.quickChoice}>
+              <legend>{degreeLevel === "master" ? "Your bachelor's degree" : "Your school"}</legend>
+              <div className={styles.quickPills}>
+                {(
+                  [
+                    ["completed", degreeLevel === "master" ? "Already finished" : "Already graduated"],
+                    ["final-year", "In the final year"],
+                    ["earlier-year", "Not yet in the final year"],
+                  ] as Array<[EducationStatus, string]>
+                ).map(([value, label]) => (
+                  <label key={value} data-checked={educationStatus === value ? "" : undefined}>
+                    <input
+                      type="radio"
+                      name="quick-education"
+                      checked={educationStatus === value}
+                      onChange={() => setEducationStatus(value)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className={styles.quickChoice}>
+              <legend>Which language could you study in?</legend>
+              <p className={styles.quickHint}>Pick one or more, then your level.</p>
+              <div className={styles.quickPills}>
+                {quickCandidates.map((code) => (
+                  <label key={code} data-checked={quickLanguages[code] ? "" : undefined}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(quickLanguages[code])}
+                      onChange={() =>
+                        setQuickLanguages((current) => {
+                          const next = { ...current };
+                          if (next[code]) delete next[code];
+                          else next[code] = "B2";
+                          return next;
+                        })
+                      }
+                    />
+                    {languageOptions.find((option) => option.code === code)?.name ?? code.toUpperCase()}
+                  </label>
+                ))}
+              </div>
+              {quickCandidates
+                .filter((code) => quickLanguages[code])
+                .map((code) => {
+                  const name = languageOptions.find((option) => option.code === code)?.name ?? code.toUpperCase();
+                  return (
+                    <fieldset className={styles.quickLevel} key={code}>
+                      <legend>Your level in {name}</legend>
+                      <div className={styles.quickPills}>
+                        {quickLevels.map((level) => (
+                          <label key={level.value} data-checked={quickLanguages[code] === level.value ? "" : undefined}>
+                            <input
+                              type="radio"
+                              name={`quick-level-${code}`}
+                              checked={quickLanguages[code] === level.value}
+                              onChange={() =>
+                                setQuickLanguages((current) => ({ ...current, [code]: level.value }))
+                              }
+                            />
+                            {level.label}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  );
+                })}
+            </fieldset>
+          </section>
+
+          <footer className={styles.submitDock}>
+            <div>
+              <ShieldCheck size={21} aria-hidden="true" />
+              <p>
+                <strong>Want an exact check?</strong>
+                <span>
+                  Add grades, certificates and every language you know in the{" "}
+                  <button type="button" className={styles.quickSwitch} onClick={() => {
+                      setError("");
+                      setLanguages(mergeQuickLanguages());
+                      setCurrentResidenceStatus((current) =>
+                        citizenship ? quickResidenceStatus(citizenship, current) : current,
+                      );
+                      setMode("full");
+                    }}>
+                    full profile
+                  </button>
+                  .
+                </span>
+              </p>
+            </div>
+
+            <button type="submit">
+              Show my universities
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </footer>
+
+          {error && (
+            <p className={styles.formError} role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      </div>
+    );
   }
 
   return (
