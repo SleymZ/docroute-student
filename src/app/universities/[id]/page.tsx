@@ -9,7 +9,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Building2,
   CalendarDays,
   CheckCircle2,
   CircleDashed,
@@ -386,11 +385,6 @@ export default async function UniversityPage({
               country={university.country}
               showCredit
             />
-
-            <span className={styles.imageLabel}>
-              <Building2 size={16} aria-hidden="true" />
-              University profile
-            </span>
           </div>
 
           <div className={styles.heroContent}>

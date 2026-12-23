@@ -267,7 +267,7 @@ export async function GET(request: NextRequest) {
       "iiprop",
       "url|extmetadata",
     );
-    commonsUrl.searchParams.set("iiurlwidth", "1400");
+    commonsUrl.searchParams.set("iiurlwidth", "960");
     commonsUrl.searchParams.set(
       "titles",
       `File:${fileName}`,

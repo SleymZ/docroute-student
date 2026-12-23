@@ -26,7 +26,7 @@ export function CookieNotice() {
   if (chosen) return null;
 
   return (
-    <aside className={styles.notice} aria-label="Cookies on DocRoute" role="region">
+    <aside className={styles.notice} aria-label="Cookies on DocRoute" role="region" data-cookie-notice="">
       {/* One line, so it does not cover the timetable. The Cookies page
           explains both choices and lets people change them. */}
       <p className={styles.text}>

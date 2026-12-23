@@ -49,22 +49,6 @@
   background: var(--panel);
 }
 
-.imageLabel {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 11px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 13.5px;
-}
-
 .heroContent {
   display: flex;
   flex-direction: column;
@@ -738,6 +722,11 @@
     flex-direction: column;
     gap: 12px;
   }
+}
+
+/* The cookie choice comes first: both bars would lie on top of each other. */
+:global(body:has([data-cookie-notice])) .stickyAction {
+  display: none;
 }
 
 /* Main route action, always on screen (the page is long). */
