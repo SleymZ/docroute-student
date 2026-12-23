@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { UpdatePasswordScreen } from "@/components/UpdatePasswordScreen";
+import { prepareServerLocale } from "@/i18n/server";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Update password",
   robots: {
     index: false,
@@ -10,6 +12,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function UpdatePasswordPage() {
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
+export default async function UpdatePasswordPage() {
+  await prepareServerLocale();
   return <UpdatePasswordScreen />;
 }

@@ -10,10 +10,11 @@ import { browserStorageItems } from "../src/data/legal";
 const root = process.env.REPO_ROOT ?? process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-test("a new visitor lands on Create account, even from a Log in link", () => {
-  for (const requested of [undefined, "login", "signup", "anything"]) {
+test("the page opens the tab the link asked for; a new visitor without one creates an account", () => {
+  for (const requested of [undefined, "signup", "anything"]) {
     assert.equal(chooseAuthMode({ requested, hasAccount: false, linkError: false }), "signup", String(requested));
   }
+  assert.equal(chooseAuthMode({ requested: "login", hasAccount: false, linkError: false }), "login");
 });
 
 test("someone who has an account here lands on Log in, unless a link asked for sign-up", () => {

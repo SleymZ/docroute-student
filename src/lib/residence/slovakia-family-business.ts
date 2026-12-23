@@ -175,7 +175,7 @@ function sharedGate(
   purpose: "family" | "business",
 ): RouteStage | null {
   if (profile.citizenshipCountryCode === "SK") {
-    return infoStage("status", "STATUS", "No foreign residence permit needed", "You reported Slovak citizenship.", [
+    return infoStage("status", "Status", "No foreign residence permit needed", "You reported Slovak citizenship.", [
       {
         id: "slovak-citizen",
         title: "Residence permit not required",
@@ -190,14 +190,14 @@ function sharedGate(
   }
   const conflict = findResidenceStatusConflict(profile.citizenshipCountryCode, profile.currentResidenceStatus);
   if (conflict) {
-    return infoStage("status", "STATUS", "Check your answers", conflict, [
+    return infoStage("status", "Status", "Check your answers", conflict, [
       { id: "status-conflict", title: "Citizenship and status disagree", description: conflict, status: "attention", sourceIds: [] },
     ]);
   }
   if (isEuEeaSwissCitizen(profile.citizenshipCountryCode)) {
     return infoStage(
       "status",
-      "EU REGISTRATION",
+      "EU registration",
       "EU, EEA and Swiss citizens register instead",
       "Union citizens do not apply for temporary residence. They report their stay and register their residence.",
       [
@@ -215,7 +215,7 @@ function sharedGate(
   if (profile.currentResidenceStatus === "destination-permanent-residence") {
     return infoStage(
       "status",
-      "PERMANENT RESIDENCE",
+      "Permanent residence",
       "You already have residence that covers this",
       purpose === "business"
         ? "Permanent residents are treated like Slovak individuals for business."
@@ -391,7 +391,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
       "Family of Slovak and EU citizens: not verified yet.",
       infoStage(
         "eligibility",
-        "ELIGIBILITY",
+        "Eligibility",
         "This family route is for relatives of non-EU residents",
         "The checked guidance grants family-reunification residence to relatives of people with Slovak temporary or permanent residence. Family members of Slovak or EU citizens use different procedures, which DocRoute has not verified.",
         [
@@ -413,7 +413,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
       "Unmarried partners are not in the checked guidance.",
       infoStage(
         "eligibility",
-        "ELIGIBILITY",
+        "Eligibility",
         "Unmarried partners are not listed",
         "The checked guidance lists spouses, unmarried children and dependent parents. It does not mention unmarried partners.",
         [
@@ -433,7 +433,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
   if (profile.relation === "spouse" && profile.bothAdults === "no") {
     return notCovered(
       "Spouses must both be at least 18.",
-      infoStage("eligibility", "ELIGIBILITY", "Both spouses must be at least 18", "A spouse qualifies only if both spouses have reached 18.", [
+      infoStage("eligibility", "Eligibility", "Both spouses must be at least 18", "A spouse qualifies only if both spouses have reached 18.", [
         {
           id: "spouse-age",
           title: "Not possible yet",
@@ -503,7 +503,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
       {
         id: "eligibility",
         number: "01",
-        eyebrow: "ELIGIBILITY",
+        eyebrow: "Eligibility",
         title: "Check the family link",
         description:
           "Family-reunification residence is for relatives of a person with Slovak temporary or permanent residence. There is no legal entitlement to it.",
@@ -528,7 +528,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
       {
         id: "documents",
         number: "02",
-        eyebrow: "DOCUMENTS",
+        eyebrow: "Documents",
         title: "Prepare the application documents",
         description: `Every document must be submitted, or the application is not accepted. Documents must be no older than ${rules.documentMaxAgeDays} days (except civil status documents).`,
         timing: "1–3 months before filing",
@@ -542,7 +542,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
       {
         id: "residence-application",
         number: "03",
-        eyebrow: "APPLICATION",
+        eyebrow: "Application",
         title: "File the family-reunification application",
         description: `The Foreign Police decide within ${processingDays} days.`,
         timing: "At least 90 days before you need the permit",
@@ -551,7 +551,7 @@ export function buildSlovakiaFamilyRoute(profile: FamilyProfile): PurposeRoute<F
       {
         id: "after-approval",
         number: "04",
-        eyebrow: "AFTER APPROVAL",
+        eyebrow: "After approval",
         title: "Arrive, register and keep the permit valid",
         description: `Granted for the validity of your family member's residence, up to ${rules.family.maxYears} years, and renewable.`,
         timing: "After the decision",
@@ -655,7 +655,7 @@ export function buildSlovakiaBusinessRoute(profile: BusinessProfile): PurposeRou
       {
         id: "setup",
         number: "01",
-        eyebrow: "BUSINESS",
+        eyebrow: "Business",
         title: soleTrader ? "Set up the trade" : "Set up the company role",
         description: `Business residence is granted for ${b.validityYears} years to a sole trader or a company executive.`,
         timing: "Before collecting residence documents",
@@ -664,7 +664,7 @@ export function buildSlovakiaBusinessRoute(profile: BusinessProfile): PurposeRou
       {
         id: "documents",
         number: "02",
-        eyebrow: "DOCUMENTS",
+        eyebrow: "Documents",
         title: "Prepare the application documents",
         description: `Documents must be no older than ${rules.documentMaxAgeDays} days when you file.`,
         timing: "1–3 months before filing",
@@ -678,7 +678,7 @@ export function buildSlovakiaBusinessRoute(profile: BusinessProfile): PurposeRou
       {
         id: "residence-application",
         number: "03",
-        eyebrow: "APPLICATION",
+        eyebrow: "Application",
         title: "File the business residence application",
         description: `Decided within ${rules.processingDays} days.`,
         timing: "At least 90 days before you need the permit",
@@ -687,7 +687,7 @@ export function buildSlovakiaBusinessRoute(profile: BusinessProfile): PurposeRou
       {
         id: "after-approval",
         number: "04",
-        eyebrow: "AFTER APPROVAL",
+        eyebrow: "After approval",
         title: "Arrive, register and keep the business compliant",
         description: `Granted for ${b.validityYears} years. You may also study without further permits.`,
         timing: "After the decision",

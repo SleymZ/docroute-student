@@ -90,16 +90,6 @@ export function PlusFeature({ feature, compact = false }: { feature: keyof typeo
   );
 }
 
-/** Small note for Plus members where email reminders will live. */
-export function RemindersNote() {
-  return (
-    <p className={styles.reminders} data-print-hide="">
-      <BellRing size={14} aria-hidden="true" />
-      Email reminders for these dates are coming soon.
-    </p>
-  );
-}
-
 export const plusPerks = [
   { icon: ListChecks, text: "Every step of every stage, not only the key ones" },
   { icon: CalendarClock, text: "Your own move date and a date for every step" },

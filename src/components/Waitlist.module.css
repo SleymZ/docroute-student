@@ -1,107 +1,92 @@
-.card {
-  position: relative;
-  display: grid;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 22px;
-  border: 1px solid light-dark(#88a4b1, #2b4c5a);
-  border-radius: 16px;
-  background: light-dark(#fff8f5, #1a1f26);
-}
+/* The feedback form, and the sign-up for routes that are not ready. */
 
-.eyebrow {
-  margin: 0;
-  color: light-dark(#b2412a, #ff927b);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.card {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 44rem;
+  margin-top: clamp(26px, 4.4vw, 52px);
+  padding-top: 22px;
+  border-top: 3px solid var(--rule);
 }
 
 .title {
   margin: 0;
-  color: var(--text);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: clamp(26px, 3vw, 36px);
 }
 
 .text {
-  max-width: 62ch;
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
 .form,
 .leave {
   display: grid;
-  gap: 14px;
-  max-width: 520px;
+  gap: 16px;
 }
 
 .leave {
-  margin: 12px 0 4px;
+  justify-items: start;
 }
 
 .field {
   display: grid;
   gap: 6px;
-  color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field textarea {
   width: 100%;
-  min-height: 46px;
-  padding: 0 12px;
-  border: 1px solid light-dark(#809da8, #365966);
-  border-radius: 10px;
-  background: light-dark(#ffffff, #0a2330);
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--panel);
   color: var(--text);
   font: inherit;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 450;
+  line-height: 1.45;
 }
 
-.field input:focus-visible,
-.consent input:focus-visible,
-.primary:focus-visible,
-.secondary:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+.field textarea {
+  min-height: 104px;
+  resize: vertical;
 }
 
 .consent {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 22px minmax(0, 1fr);
   gap: 10px;
-  align-items: start;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .consent input {
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
-  accent-color: light-dark(#0b7686, #79ddef);
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--text);
 }
 
 .consent a,
 .fine a {
-  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
+/* Hidden from people; robots fill it in. */
 .trap {
   position: absolute;
+  left: -9999px;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .actions {
@@ -115,71 +100,62 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 18px;
-  border-radius: 12px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .primary {
-  justify-self: start;
-  border: 0;
-  background: light-dark(#f1735b, #ff8067);
-  color: light-dark(#071821, #071821);
+  background: var(--action);
+  color: var(--on-action);
 }
 
 .primary:hover {
-  background: light-dark(#e2654d, #ff927b);
+  background: var(--action-hover);
 }
 
 .secondary {
-  justify-self: start;
-  border: 1px solid light-dark(#809da8, #365966);
-  background: transparent;
-  color: light-dark(#176f7c, #8bdbe8);
+  border-color: var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.secondary:hover {
+  border-color: var(--rule);
 }
 
 .primary:disabled,
 .secondary:disabled {
-  cursor: wait;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .error {
   margin: 0;
-  color: light-dark(#b3261e, #ffb4a9);
-  font-size: 14px;
+  color: var(--alert);
+  font-size: 15.5px;
+  font-weight: 600;
 }
 
 .done {
   display: flex;
-  gap: 8px;
   align-items: flex-start;
+  gap: 10px;
   margin: 0;
-  color: light-dark(#17895a, #77e4ac);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .fine {
+  max-width: 62ch;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-}
-
-@media (max-width: 520px) {
-  .card {
-    padding: 18px 16px;
-  }
-
-  .primary {
-    width: 100%;
-  }
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .ratingSet {
@@ -197,64 +173,63 @@
   white-space: nowrap;
 }
 
+/* One strip of five answers, like the purpose switch on the home page. */
 .ratings {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  overflow: hidden;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
 }
 
 .rating {
   position: relative;
   display: grid;
+  align-content: center;
   justify-items: center;
   gap: 2px;
+  min-height: 66px;
   padding: 8px 4px;
-  border: 1px solid light-dark(#809da8, #365966);
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 12px;
+  cursor: pointer;
+  font-size: 14px;
   line-height: 1.25;
   text-align: center;
-  cursor: pointer;
+}
+
+.rating + .rating {
+  border-left: 1px solid var(--border);
 }
 
 .rating strong {
-  color: var(--text);
-  font-size: 17px;
+  font-family: var(--font-sign);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .rating input {
   position: absolute;
+  inset: 0;
   opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
 }
 
 .rating:has(input:focus-visible) {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+  outline: 3px solid var(--cyan);
+  outline-offset: -3px;
+}
+
+.rating:hover {
+  background: var(--panel-light);
 }
 
 .rating[data-active="true"] {
-  border-color: light-dark(#0b7686, #79ddef);
-  background: light-dark(#e3f4f7, #0f3340);
-  color: var(--text);
+  background: var(--text);
+  color: var(--background);
 }
 
-.field textarea {
-  width: 100%;
-  min-height: 84px;
-  padding: 10px 12px;
-  border: 1px solid light-dark(#809da8, #365966);
-  border-radius: 10px;
-  background: light-dark(#ffffff, #0a2330);
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 400;
-  resize: vertical;
-}
-
-.field textarea:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+@media (max-width: 520px) {
+  .rating {
+    font-size: 12px;
+  }
 }

@@ -3,13 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
 
-import { AccountBackdrop } from "../account/AccountBackdrop";
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
+import { prepareServerLocale } from "@/i18n/server";
 import { signUpHref } from "@/lib/access";
 import { decodeMatchAnswers, encodeMatchAnswers, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
+import { pageMetadata } from "@/lib/page-metadata";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -24,11 +25,17 @@ import styles from "@/components/match/CountryMatch.module.css";
 // stored until the person chooses "Save my countries", which goes through
 // sign-up and back here with save=1. Signed-in people keep /account/match.
 
-export const metadata: Metadata = {
-  title: "Find your EU country",
-  description: "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
-  robots: { index: false, follow: false },
-};
+/** Only the empty quiz can be listed by search engines: answers live in
+ *  the address. */
+export async function generateMetadata({ searchParams }: MatchPageProps): Promise<Metadata> {
+  return pageMetadata({
+    path: "/match",
+    title: "Which EU country should you move to? A five-question quiz",
+    description:
+      "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
+    index: Object.keys(await searchParams).length === 0,
+  });
+}
 
 type MatchPageProps = {
   searchParams: Promise<{
@@ -43,6 +50,7 @@ type MatchPageProps = {
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default async function PublicMatchPage({ searchParams }: MatchPageProps) {
+  await prepareServerLocale();
   const query = await searchParams;
   const answers = decodeMatchAnswers(first(query.a));
   const editing = decodeMatchAnswers(first(query.edit));
@@ -77,15 +85,13 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
       <main>
         <Header />
         <div className={`${accountStyles.page} ${styles.page}`}>
-          <AccountBackdrop />
           <nav className={styles.breadcrumb}>
-            <Link href="/home">
+            <Link href="/">
               <ArrowLeft size={16} aria-hidden="true" />
               Home
             </Link>
           </nav>
           <header className={styles.hero}>
-            <p className={styles.eyebrow}>COUNTRY MATCH</p>
             <h1>
               Your three EU <span>countries.</span>
             </h1>
@@ -136,15 +142,13 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     <main>
       <Header />
       <div className={`${accountStyles.page} ${styles.page}`}>
-        <AccountBackdrop />
         <nav className={styles.breadcrumb}>
-          <Link href="/home">
+          <Link href="/">
             <ArrowLeft size={16} aria-hidden="true" />
             Home
           </Link>
         </nav>
         <header className={styles.hero}>
-          <p className={styles.eyebrow}>COUNTRY MATCH · 5 SHORT STEPS</p>
           <h1>
             Where in the EU should you <span>move?</span>
           </h1>
@@ -157,7 +161,6 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
         <div className={styles.publicLayout}>
           <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
           <aside className={styles.publicAside} aria-label="What you get">
-            <p className={styles.eyebrow}>WHAT YOU GET</p>
             <ul>
               <li>
                 <Compass size={20} aria-hidden="true" />

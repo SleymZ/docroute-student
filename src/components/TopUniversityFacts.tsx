@@ -1,4 +1,5 @@
 import { ExternalLink } from "lucide-react";
+import { Fragment } from "react";
 
 import { ApplyByStatus } from "@/components/ApplyByStatus";
 import { formatPlanDate } from "@/lib/residence/deadlines";
@@ -35,7 +36,9 @@ export function TopUniversityFacts({
     <>
       <ApplyBy applyBy={admissions.applyBy} />
       {admissions.intake && (
-        <p className={styles.intake}>Source describes: {admissions.intake}</p>
+        <p className={styles.intake}>
+          <span>Source describes:</span> <span>{admissions.intake}</span>
+        </p>
       )}
 
       <dl className={styles.facts}>
@@ -76,12 +79,7 @@ export function TopUniversityFacts({
         ))}
       </dl>
 
-      {admissions.missing.length > 0 && (
-        <p className={styles.missing}>
-          Not checked yet: {admissions.missing.join(", ").toLowerCase()}.
-          See the university&apos;s own pages.
-        </p>
-      )}
+      <NotChecked labels={admissions.missing} />
       {admissions.notes && <p className={styles.note}>{admissions.notes}</p>}
 
       {fields && <TopFieldRequirementsList fields={fields} />}
@@ -124,6 +122,22 @@ function ApplyBy({ applyBy }: { applyBy?: TopApplyBy | null }) {
         </p>
       )}
     </div>
+  );
+}
+
+function NotChecked({ labels }: { labels: readonly string[] }) {
+  if (labels.length === 0) return null;
+  return (
+    <p className={styles.missing}>
+      <span>Not checked yet:</span>{" "}
+      {labels.map((label, index) => (
+        <Fragment key={label}>
+          {index > 0 && ", "}
+          <span>{label}</span>
+        </Fragment>
+      ))}
+      . <span>See the university&apos;s own pages.</span>
+    </p>
   );
 }
 
@@ -170,11 +184,7 @@ function TopFieldRequirementsList({ fields }: { fields: TopFieldRequirements }) 
           );
         })}
       </dl>
-      {missing.length > 0 && (
-        <p className={styles.missing}>
-          Not checked yet: {missing.join(", ").toLowerCase()}.
-        </p>
-      )}
+      <NotChecked labels={missing} />
     </section>
   );
 }

@@ -15,9 +15,11 @@ import {
   Info,
 } from "lucide-react";
 
+import { RouteFor, RouteProcedure } from "@/components/RouteFor";
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { citizenshipStage, isExistingResidentStatus } from "@/data/citizenship-notes";
@@ -53,8 +55,6 @@ import styles from "./WorkRouteScreen.module.css";
 import { citizenshipFromUrl } from "@/data/region-names";
 import { PassportWarning } from "@/components/PassportWarning";
 import { PassportBadge } from "@/components/PassportBadge";
-
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 function isActionableTask(status: RouteTaskStatus) {
   return status === "action" || status === "attention";
@@ -336,7 +336,7 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
 
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-      <Link href="/home#route-builder">
+      <Link href="/">
         <ArrowLeft size={15} aria-hidden="true" />
         Home
       </Link>
@@ -400,21 +400,19 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
           <h1>{title}</h1>
           <p className={styles.summary}>
             {procedure ? (
-              <>
-                <strong>{procedure}</strong>
-                {route.processingDays ? `, decided within ${route.processingDays} days. ` : ". "}
-              </>
+              <RouteProcedure name={procedure} days={route.processingDays} />
             ) : (
-              "The non-EU residence permit procedure does not apply to you. "
-            )}
-            For a citizen of {citizenshipName} with{" "}
-            {lowerFirst(getResidenceStatusLabel(profile.currentResidenceStatus, "Czechia"))}
-            {profile.euPermitPurpose === "study" && profile.euPermitIssuer === "eu"
-              ? " issued for study"
-              : profile.euPermitPurpose === "other"
-                ? " issued for another purpose"
-                : ""}
-            .
+              <span>The non-EU residence permit procedure does not apply to you.</span>
+            )}{" "}
+            <RouteFor
+              passport={citizenshipName}
+              status={getResidenceStatusLabel(profile.currentResidenceStatus, "Czechia")}
+            />
+            {profile.euPermitPurpose === "study" && profile.euPermitIssuer === "eu" ? (
+              <span> The permit was issued for study.</span>
+            ) : profile.euPermitPurpose === "other" ? (
+              <span> The permit was issued for another purpose.</span>
+            ) : null}
           </p>
         </div>
         <div className={styles.headActions}>
@@ -442,7 +440,7 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
                   <span className={styles.stop} aria-hidden="true">
                     {complete ? <Check size={13} /> : index + 1}
                   </span>
-                  <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
+                  <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
                   <span className={styles.when} data-tone={when.tone}>
                     {when.label}
                   </span>
@@ -551,10 +549,7 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
                     {source.title}
                     <ExternalLink size={13} aria-hidden="true" />
                   </a>
-                  <span>
-                    {source.publisher}
-                    {source.authority === "official" ? " (official)" : ""}, checked {formatPlanDate(source.checkedAt)}
-                  </span>
+                  <SourceNote source={source} />
                 </li>
               ))}
             </ul>
@@ -592,7 +587,6 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
                 </ol>
               )}
               {plan && <p className={styles.sideHint}>Periods are calendar days; leave a margin.</p>}
-              <RemindersNote />
               </>
             ) : (
               <PlusFeature feature="dates" />

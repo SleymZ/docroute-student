@@ -4,16 +4,16 @@
   gap: 8px;
   margin: 10px 0 0;
   padding: 9px 12px;
-  border: 1px dashed light-dark(rgba(212, 80, 47, 0.45), rgba(255, 121, 95, 0.45));
-  border-radius: 10px;
-  background: light-dark(rgba(212, 80, 47, 0.05), rgba(255, 121, 95, 0.08));
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--selected);
   color: var(--text);
-  font-size: 13px;
+  font-size: 14.5px;
   text-decoration: none;
 }
 
 .more strong {
-  color: var(--coral);
+  color: var(--text);
 }
 
 .more:hover {
@@ -31,9 +31,9 @@
   gap: 12px;
   align-items: flex-start;
   padding: 14px;
-  border: 1px solid light-dark(rgba(212, 80, 47, 0.3), rgba(255, 121, 95, 0.3));
-  border-radius: 12px;
-  background: light-dark(#fff8f5, #1a1d22);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
 }
 
 .feature[data-compact] {
@@ -47,21 +47,21 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  background: light-dark(rgba(212, 80, 47, 0.12), rgba(255, 121, 95, 0.16));
-  color: var(--coral);
+  border-radius: 8px;
+  background: var(--selected);
+  color: var(--text);
 }
 
 .feature strong {
   display: block;
   color: var(--text);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .feature p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14.5px;
   line-height: 1.45;
 }
 
@@ -70,8 +70,8 @@
   align-items: center;
   gap: 5px;
   margin-top: 8px;
-  color: var(--coral);
-  font-size: 13px;
+  color: var(--text);
+  font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -86,7 +86,7 @@
   align-items: center;
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14.5px;
 }
 
 /* Locked step (Free plan): bars only, never the real text. */
@@ -104,8 +104,8 @@
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  border: 1px dashed light-dark(rgba(212, 80, 47, 0.45), rgba(255, 121, 95, 0.45));
-  color: var(--coral);
+  border: 1px dashed var(--border);
+  color: var(--text);
 }
 
 .lockedBody {
@@ -125,12 +125,12 @@
   display: block;
   height: 10px;
   border-radius: 6px;
-  background: light-dark(rgba(16, 24, 32, 0.1), rgba(255, 255, 255, 0.1));
+  background: var(--panel-light);
 }
 
 .lockedBars span[data-heading] {
   height: 14px;
-  background: light-dark(rgba(16, 24, 32, 0.16), rgba(255, 255, 255, 0.16));
+  background: var(--panel-light);
 }
 
 .lockedLink {
@@ -139,12 +139,12 @@
   gap: 6px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 14.5px;
   text-decoration: none;
 }
 
 .lockedLink strong {
-  color: var(--coral);
+  color: var(--text);
 }
 
 .lockedLink:hover {

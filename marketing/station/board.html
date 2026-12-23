@@ -1,0 +1,327 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Station board</title>
+    <style>
+      @font-face {
+        font-family: Sofia;
+        src: url(fonts/sofia-sans-condensed-latin-wght-normal.woff2);
+        font-weight: 1 1000;
+        unicode-range: U+0000-00FF, U+2013-2014, U+2190-2193, U+2019;
+      }
+      @font-face {
+        font-family: Sofia;
+        src: url(fonts/sofia-sans-condensed-latin-ext-wght-normal.woff2);
+        font-weight: 1 1000;
+        unicode-range: U+0100-02BA;
+      }
+      @font-face {
+        font-family: Sofia;
+        src: url(fonts/sofia-sans-condensed-cyrillic-wght-normal.woff2);
+        font-weight: 1 1000;
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(fonts/inter-latin-wght-normal.woff2);
+        font-weight: 100 900;
+        unicode-range: U+0000-00FF, U+2013-2014, U+2019;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(fonts/inter-cyrillic-wght-normal.woff2);
+        font-weight: 100 900;
+        unicode-range: U+0400-045F;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #14181b;
+        font-family: Inter;
+        color: #fff;
+        position: relative;
+      }
+      .abs {
+        position: absolute;
+      }
+      .sign {
+        font-family: Sofia;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.005em;
+      }
+      .flap {
+        position: absolute;
+        overflow: hidden;
+        background: #22282c;
+        border-radius: 5px;
+        text-align: center;
+        font-family: Sofia;
+        font-weight: 800;
+      }
+      .flap i {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        background: rgba(0, 0, 0, 0.55);
+        font-style: normal;
+      }
+      #sheet {
+        background: #ffd43b;
+        color: #14181b;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="board" class="abs" style="inset: 0"></div>
+    <div id="sheet" class="abs"></div>
+    <div id="inner" class="abs" style="inset: 0; color: #14181b"></div>
+    <div id="end" class="abs" style="inset: 0; color: #14181b"></div>
+    <script>
+      const YEL = "#ffd43b",
+        INK = "#14181b",
+        RED = "#c4421e";
+      const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
+        io = (x) => {
+          x = clamp(x);
+          return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        },
+        out = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const rnd = (a, b) => {
+        let h = (a * 374761393 + b * 668265263) | 0;
+        h = ((h ^ (h >>> 13)) * 1274126177) | 0;
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      };
+      const el = (p, css, html = "", cls = "") => {
+        const e = document.createElement("div");
+        e.className = "abs " + cls;
+        e.style.cssText = css;
+        e.innerHTML = html;
+        p.appendChild(e);
+        return e;
+      };
+      let C,
+        cells = [],
+        T = {};
+      const mc = document.createElement("canvas").getContext("2d"),
+        wc = {};
+      function fit(ch, size, w) {
+        const k = ch + size;
+        if (!(k in wc)) {
+          mc.font = `800 ${size}px Sofia`;
+          wc[k] = mc.measureText(ch).width;
+        }
+        return Math.min(1, (w - 9) / Math.max(1, wc[k]));
+      }
+      const ARROW = (w, h) =>
+        `<svg width="${w - 6}" height="${h * 0.5}" viewBox="0 0 34 40" style="overflow:visible;vertical-align:middle;margin-top:-6px"><path d="M2 20H30M18 6L31 20L18 34" fill="none" stroke="currentColor" stroke-width="7"/></svg>`;
+      /* one row of split flaps: text settles from the left; before that a cell shows other letters */
+      function flaps(parent, x, y, text, w, h, size, opt = {}) {
+        const list = [];
+        [...text].forEach((ch, i) => {
+          const e = document.createElement("div");
+          e.className = "flap";
+          e.style.cssText = `left:${x + i * w}px;top:${y}px;width:${w - 4}px;height:${h}px;font-size:${size}px;line-height:${h}px;${opt.css ?? ""}`;
+          const s = document.createElement("span");
+          s.style.cssText = "position:absolute;left:50%;top:0;white-space:nowrap";
+          e.appendChild(s);
+          e.appendChild(document.createElement("i"));
+          parent.appendChild(e);
+          list.push({ s, e, ch, i, w, h, size });
+        });
+        return list;
+      }
+      function setFlaps(list, t, start, step, spin, seed, alphabet, from) {
+        let moving = 0;
+        for (const c of list) {
+          const done = start + c.i * step;
+          let ch;
+          if (t >= done) ch = c.ch;
+          else if (t < done - spin) ch = from ? (from[c.i] ?? " ") : " ";
+          else {
+            ch =
+              c.ch === " " && !from
+                ? " "
+                : alphabet[Math.floor(rnd(seed * 97 + c.i, Math.floor(t * 20)) * alphabet.length)];
+            moving++;
+          }
+          const phase = t < done && t >= done - spin ? (t * 20) % 1 : 1;
+          if (c.now !== ch) {
+            c.now = ch;
+            if (ch === "→") c.s.innerHTML = ARROW(c.w, c.h);
+            else c.s.textContent = ch;
+          }
+          c.s.style.transform = `translateX(-50%) scale(${ch === "→" ? 1 : fit(ch, c.size, c.w)},${phase < 0.35 ? 0.55 + phase * 1.3 : 1})`;
+        }
+        return moving;
+      }
+      window.setup = (cfg) => {
+        C = cfg;
+        document.documentElement.lang = cfg.lang;
+        const b = document.getElementById("board");
+        el(b, "left:60px;top:150px;width:960px;font-size:104px;color:#fff", C.boardTitle, "sign");
+        el(b, "left:60px;top:378px;width:940px;font-size:40px;line-height:1.3;color:#c9d0d3", C.boardSub);
+        C.rows.forEach((r, n) => {
+          const y = 500 + n * 168;
+          T["a" + n] = flaps(b, 60, y, r.a.padEnd(21, " "), 34, 92, 62, { css: "color:#fff" });
+          T["b" + n] = flaps(b, 60 + 21 * 34 + 36, y, r.b.padStart(6, " "), 34, 92, 62, {
+            css: `color:${r.late ? "#ff8a6b" : YEL}`,
+          });
+          T["p" + n] = el(b, `left:62px;top:${y + 100}px;font-size:32px;color:#a9b2b6`, r.p);
+          T["q" + n] = el(
+            b,
+            `left:${60 + 21 * 34 + 36}px;top:${y + 100}px;width:204px;text-align:right;font-size:32px;font-weight:600;color:${r.late ? "#ff8a6b" : "#a9b2b6"}`,
+            r.q,
+          );
+        });
+        const s = document.getElementById("inner");
+        T.head = el(
+          s,
+          "left:60px;top:170px;white-space:nowrap;font-size:" + C.headSize + "px",
+          `<span>${C.from}</span><svg width="84" height="50" viewBox="0 0 66 40" style="margin:0 24px;overflow:visible"><path id="arrow" d="M0 20H58M40 4L58 20L40 36" fill="none" stroke="${RED}" stroke-width="9" pathLength="1" stroke-dasharray="1"/></svg><span>${C.to}</span>`,
+          "sign",
+        );
+        T.sub = el(s, "left:62px;top:300px;font-size:44px;font-weight:500", C.sub);
+        T.rule = el(s, `left:60px;top:384px;height:12px;background:${INK}`);
+        T.stops = C.stops.map((p, n) => {
+          const y = 474 + n * 290;
+          const g = el(s, `left:0;top:${y}px;width:1080px;height:270px`);
+          el(g, "left:60px;top:0;width:330px;font-size:84px;line-height:.98", p.d, "sign");
+          el(g, "left:500px;top:0;width:500px;font-size:70px;line-height:1", p.t, "sign");
+          el(
+            g,
+            `left:500px;top:${p.two ? 152 : 84}px;width:500px;font-size:39px;line-height:1.28;font-weight:500`,
+            p.x,
+          );
+          if (n < C.stops.length - 1 || 1)
+            T["r" + n] = el(g, "left:60px;top:264px;height:3px;background:rgba(20,24,27,.32)");
+          return g;
+        });
+        T.line = el(s, `left:433px;top:506px;width:10px;background:${RED}`);
+        T.dots = C.stops.map((p, n) =>
+          el(
+            s,
+            `left:416px;top:${492 + n * 290}px;width:44px;height:44px;border-radius:50%;border:11px solid ${RED};background:${YEL}`,
+          ),
+        );
+        T.band = el(
+          s,
+          `left:0;top:${474 + C.stops.length * 290 - 22}px;width:1080px;height:210px;background:${INK};color:${YEL};overflow:hidden`,
+        );
+        el(T.band, "left:60px;top:36px;font-size:88px;line-height:1", C.arrD, "sign");
+        el(T.band, "left:500px;top:36px;font-size:88px;line-height:1;white-space:nowrap", C.arrT, "sign");
+        T.year = flaps(T.band, 60, 134, C.year, 34, 56, 48, { css: `background:#2a3034;color:${YEL}` });
+        T.bdot = el(
+          s,
+          `left:416px;top:${474 + C.stops.length * 290 + 26}px;width:44px;height:44px;border-radius:50%;border:11px solid ${YEL};background:${INK}`,
+        );
+        const e = document.getElementById("end");
+        el(e, `inset:0;background:${YEL}`);
+        el(
+          e,
+          "left:60px;top:150px;width:960px;display:flex;align-items:center;gap:18px;font-size:52px;font-weight:800;font-family:Inter;letter-spacing:-.02em",
+          C.logo + `<span>Doc<span style="color:${RED}">Route</span></span>`,
+        );
+        T.eh = el(e, `left:60px;top:300px;width:960px;font-size:${C.endSize}px;line-height:.94`, C.endTitle, "sign");
+        T.er = el(e, `left:60px;top:${C.endRule}px;height:14px;background:${INK}`);
+        T.et = el(
+          e,
+          `left:60px;top:${C.endRule + 48}px;width:900px;font-size:54px;line-height:1.28;font-weight:500`,
+          C.endText,
+        );
+        T.url = flaps(e, 60, C.endRule + 330, "docroute.app", 80, 150, 118, {
+          css: `background:${INK};color:${YEL};border-radius:9px`,
+        });
+        T.ef = el(e, `left:60px;top:${C.endRule + 520}px;width:960px;font-size:50px;font-weight:700`, C.endFree);
+        T.es = el(
+          e,
+          `left:60px;top:${C.endRule + 610}px;width:880px;font-size:28px;line-height:1.4;color:#3b3a25`,
+          C.small,
+        );
+      };
+      const show = (e, k, dy = 0) => {
+        e.style.opacity = clamp(k);
+        e.style.transform = `translateY(${(1 - out(k)) * dy}px)`;
+      };
+      window.render = (t) => {
+        const q = C.cue;
+        let moving = 0;
+        const A = C.alphabet;
+        const zoom = io((t - q.open) / 0.75);
+        const b = document.getElementById("board"),
+          sh = document.getElementById("sheet"),
+          inn = document.getElementById("inner"),
+          en = document.getElementById("end");
+        C.rows.forEach((r, n) => {
+          const s0 = 0.45 + n * 0.17;
+          moving += setFlaps(T["a" + n], t, s0, 0.028, 0.62, n + 1, A);
+          moving += setFlaps(T["b" + n], t, s0 + 0.55, 0.05, 0.7, n + 31, "0123456789" + A.slice(0, 12));
+          show(T["p" + n], (t - s0 - 0.2) / 0.2);
+          show(T["q" + n], (t - s0 - 0.95) / 0.2);
+        });
+        b.style.display = zoom < 1 ? "block" : "none";
+        const hot = t > q.open - 0.55 && zoom <= 0;
+        [...T.a0, ...T.b0].forEach((c) => {
+          c.e.style.background = hot ? YEL : "#22282c";
+          c.e.style.color = hot ? INK : T.b0.includes(c) ? (C.rows[0].late ? "#ff8a6b" : YEL) : "#fff";
+        });
+        const L = 56 * (1 - zoom),
+          Y = 496 * (1 - zoom),
+          W = 968 + 112 * zoom,
+          H = 100 + 1820 * zoom;
+        sh.style.cssText = `left:${L}px;top:${Y}px;width:${W}px;height:${H}px;display:${zoom > 0 ? "block" : "none"}`;
+        const ink = t - q.open - 0.5;
+        inn.style.display = ink > 0 && t < q.end + 0.6 ? "block" : "none";
+        if (ink > 0) {
+          show(T.head, ink / 0.22, 18);
+          document.getElementById("arrow").style.strokeDashoffset = 1 - io((ink - 0.1) / 0.5);
+          show(T.sub, (ink - 0.25) / 0.25, 12);
+          T.rule.style.width = 960 * io((ink - 0.2) / 0.6) + "px";
+          let y = 0;
+          C.stops.forEach((p, n) => {
+            const k = t - q.stop[n];
+            show(T.stops[n], k / 0.22, 22);
+            T["r" + n].style.width = 960 * io((k - 0.1) / 0.5) + "px";
+            const d = clamp((k + 0.05) / 0.22);
+            T.dots[n].style.transform = `scale(${d < 1 ? out(d) * 1.0 + 0.25 * Math.sin(Math.PI * d) : 1})`;
+            T.dots[n].style.opacity = d > 0 ? 1 : 0;
+          });
+          const pts = [...q.stop, q.band];
+          let len = 0;
+          for (let n = 0; n < pts.length; n++) {
+            const a = pts[n] - 0.42;
+            if (n > 0 && t > a) len = Math.max(len, (n - 1) * 290 + 290 * io((t - a) / 0.42));
+          }
+          T.line.style.height = Math.max(0, len + (t > q.band ? 20 : 0)) + "px";
+          T.line.style.opacity = t > q.stop[0] ? 1 : 0;
+          const bk = io((t - q.band + 0.1) / 0.45);
+          T.band.style.width = 1080 * bk + "px";
+          T.bdot.style.opacity = bk > 0.5 ? 1 : 0;
+          moving += setFlaps(T.year, t, q.late, 0.07, 0.5, 77, "0123456789", C.yearFrom);
+        }
+        const ek = t - q.end;
+        en.style.display = ek > 0 ? "block" : "none";
+        if (ek > 0) {
+          en.style.clipPath = `inset(${(1 - io(ek / 0.55)) * 100}% 0 0 0)`;
+          show(T.eh, (ek - 0.3) / 0.25, 26);
+          T.er.style.width = 960 * io((ek - 0.45) / 0.6) + "px";
+          show(T.et, (ek - 0.6) / 0.3, 16);
+          moving += setFlaps(T.url, t, q.end + 1.15, 0.055, 0.8, 55, "abcdefghijklmnoprstuvwxyz.");
+          T.url.forEach((c) => (c.e.style.opacity = clamp((ek - 0.35) / 0.2)));
+          show(T.ef, (ek - 1.7) / 0.3, 12);
+          show(T.es, (ek - 2.1) / 0.3, 0);
+        }
+        return moving;
+      };
+    </script>
+  </body>
+</html>

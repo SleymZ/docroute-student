@@ -30,9 +30,9 @@ export const legalInfo = {
   /** Minimum age to create an account (GDPR digital-consent age in Slovakia). */
   minimumAccountAge: 16,
   /** Date the current versions of the documents take effect. */
-  termsUpdated: "2026-11-09",
-  privacyUpdated: "2026-11-21",
-  cookiesUpdated: "2026-11-16",
+  termsUpdated: "2026-12-23",
+  privacyUpdated: "2026-12-23",
+  cookiesUpdated: "2026-12-07",
   /** Slovak data protection authority, where anyone can complain. */
   supervisoryAuthority: {
     name: "Office for Personal Data Protection of the Slovak Republic (Úrad na ochranu osobných údajov SR)",
@@ -49,7 +49,8 @@ export const legalPages = [
 
 /**
  * Everything DocRoute keeps in the browser. Only strictly necessary items:
- * no analytics, advertising or third-party tracking. The Cookie Policy
+ * no advertising or third-party tracking (visit statistics store nothing
+ * on the device). The Cookie Policy
  * renders this list, so it must stay in sync with the code (tests check the
  * keys against the source).
  */
@@ -69,10 +70,10 @@ export const browserStorageItems = [
     duration: "Removed once sign-in finishes",
   },
   {
-    name: "docroute-visited",
+    name: "docroute-lang",
     kind: "Cookie (first-party)",
     purpose:
-      "Remembers that this browser has opened DocRoute before, so the start page is skipped next time. Holds no identifier.",
+      "Remembers the site language you chose, or the language of the address you opened (for example /ru). Holds no identifier.",
     duration: "One year",
   },
   {

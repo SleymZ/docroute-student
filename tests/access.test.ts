@@ -3,20 +3,34 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import universities from "../src/data/universities.json";
-import { universityCountryCodes } from "../src/data/university-countries";
-import { canUse, freePlusActive, isImportantStep, lockedStepCount, needsAccount, openStepIds, signUpHref, stepAccess, tierFromPlan } from "../src/lib/access";
+import { canUse, isImportantStep, lockedStepCount, needsAccount, OPEN_BETA, openStepIds, signUpHref, stepAccess, tierFromPlan } from "../src/lib/access";
 
 const root = process.env.REPO_ROOT ?? process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-test("guests browse; free builds a short route; plus gets everything", () => {
-  assert.equal(canUse("guest", "browse"), true);
-  assert.equal(canUse("guest", "buildRoute"), false);
-  assert.equal(canUse("free", "buildRoute"), true);
+test("open beta: a guest gets every route, step, date and file; storing needs an account", () => {
+  assert.equal(OPEN_BETA, true);
+  for (const feature of ["browse", "buildRoute", "fullChecklist", "dates", "exportFiles"] as const) {
+    assert.equal(canUse("guest", feature), true, feature);
+    assert.equal(canUse("free", feature), true, feature);
+  }
+  assert.equal(canUse("guest", "saveMyRoute"), false);
+  assert.equal(canUse("free", "saveMyRoute"), true);
+  assert.equal(tierFromPlan(null), "plus");
+  // useAccess tells the route screens the same.
+  assert.match(read("src/hooks/useAccess.ts"), /plus: OPEN_BETA \|\| shown === "plus"/);
+  // The database agrees, and nothing is sold meanwhile.
+  assert.match(read("supabase/migrations/20261223120000_open_beta.sql"), /select \(select auth\.uid\(\)\) is not null;/);
+  assert.match(read("src/app/api/billing/checkout/route.ts"), /if \(OPEN_BETA\) return NextResponse\.json\(\{ error: "open-beta" \}/);
+});
+
+test("after the beta: guests browse; free builds a short route; plus gets everything", () => {
+  assert.equal(canUse("guest", "browse", false), true);
+  assert.equal(canUse("guest", "buildRoute", false), false);
+  assert.equal(canUse("free", "buildRoute", false), true);
   for (const feature of ["fullChecklist", "dates", "saveMyRoute", "exportFiles", "emailReminders"] as const) {
-    assert.equal(canUse("free", feature), false, feature);
-    assert.equal(canUse("plus", feature), true, feature);
+    assert.equal(canUse("free", feature, false), false, feature);
+    assert.equal(canUse("plus", feature, false), true, feature);
   }
 });
 
@@ -29,17 +43,19 @@ test("the Free plan opens the key steps of a stage and locks the rest in place",
     { id: "e", status: "attention" },
   ];
   assert.deepEqual(
-    stepAccess(tasks, "free").map((item) => `${item.task.id}:${item.locked ? "locked" : "open"}`),
+    stepAccess(tasks, "free", false).map((item) => `${item.task.id}:${item.locked ? "locked" : "open"}`),
     ["a:open", "b:locked", "c:open", "d:locked", "e:open"],
   );
-  assert.equal(lockedStepCount(tasks, "free"), 2);
-  assert.equal(lockedStepCount(tasks, "guest"), 2);
+  assert.equal(lockedStepCount(tasks, "free", false), 2);
+  assert.equal(lockedStepCount(tasks, "guest", false), 2);
   assert.equal(lockedStepCount(tasks, "plus"), 0);
   assert.ok(stepAccess(tasks, "plus").every((item) => !item.locked));
+  // Open beta: nothing is locked for anyone.
+  assert.equal(lockedStepCount(tasks, "guest"), 0);
   assert.equal(isImportantStep({ status: "action" }, 0), true, "the first step starts the stage");
-  assert.deepEqual([...openStepIds([{ tasks }], "free")].sort(), ["a", "c", "e"]);
+  assert.deepEqual([...openStepIds([{ tasks }], "free", false)].sort(), ["a", "c", "e"]);
   // Order and count are kept, so the visitor sees how much is behind Plus.
-  assert.equal(stepAccess(tasks, "free").length, tasks.length);
+  assert.equal(stepAccess(tasks, "free", false).length, tasks.length);
 });
 
 test("a locked step renders none of the real step", () => {
@@ -51,25 +67,26 @@ test("a locked step renders none of the real step", () => {
   assert.match(locked, /href="\/plus"/);
 });
 
-test("Plus needs a plus row that has not ended (outside the free Plus month)", () => {
+test("after the beta Plus needs a plus row that has not ended", () => {
   const now = new Date("2027-01-05T12:00:00Z");
-  assert.equal(tierFromPlan(null, now), "free");
-  assert.equal(tierFromPlan({ plan: "free", plus_until: null }, now), "free");
-  assert.equal(tierFromPlan({ plan: "plus", plus_until: null }, now), "plus");
-  assert.equal(tierFromPlan({ plan: "plus", plus_until: "2027-02-01T00:00:00Z" }, now), "plus");
-  assert.equal(tierFromPlan({ plan: "plus", plus_until: "2027-01-01T00:00:00Z" }, now), "free");
+  assert.equal(tierFromPlan(null, now, false), "free");
+  assert.equal(tierFromPlan({ plan: "free", plus_until: null }, now, false), "free");
+  assert.equal(tierFromPlan({ plan: "plus", plus_until: null }, now, false), "plus");
+  assert.equal(tierFromPlan({ plan: "plus", plus_until: "2027-02-01T00:00:00Z" }, now, false), "plus");
+  assert.equal(tierFromPlan({ plan: "plus", plus_until: "2027-01-01T00:00:00Z" }, now, false), "free");
 });
 
-test("every route asks a guest to sign up first; browsing stays public", () => {
-  for (const path of ["/route/work", "/route/preview", "/route/full", "/explore/profile", "/my-route", "/account/match", "/stories/new"]) {
-    assert.equal(needsAccount(path), true, path);
-  }
-  for (const path of ["/", "/home", "/explore", "/explore/top", "/explore/universities", "/universities/x", "/stories", "/stories/abc", "/plus", "/routes-guide"]) {
+test("only pages that store something ask a guest to sign up", () => {
+  for (const path of ["/my-route", "/account/match", "/stories/new"]) assert.equal(needsAccount(path), true, path);
+  for (const path of ["/", "/route/work", "/route/preview", "/explore/profile", "/move/slovakia/study", "/explore", "/universities/x", "/stories", "/plus"]) {
     assert.equal(needsAccount(path), false, path);
   }
+  // After the beta the routes ask again.
+  for (const path of ["/route/work", "/route/full", "/explore/profile"]) assert.equal(needsAccount(path, false), true, path);
+  assert.equal(needsAccount("/routes-guide", false), false);
   assert.equal(signUpHref("/route/work?citizenship=UA"), "/auth?mode=signup&next=%2Froute%2Fwork%3Fcitizenship%3DUA");
   const proxy = read("src/proxy.ts");
-  assert.match(proxy, /signedIn === false && needsAccount\(/);
+  assert.match(proxy, /signedIn === false && needsAccount\(pathname\)/);
   assert.match(proxy, /signUpHref\(/);
 });
 
@@ -98,28 +115,3 @@ test("saving to My route is Plus-only in the database too", () => {
   assert.match(sql, /with check \(\(select auth\.uid\(\)\) = user_id and \(select public\.has_plus\(\)\)\)/);
 });
 
-test("the map links to every country that has universities", () => {
-  const codes = new Set((universities as { universities: { countryCode: string }[] }).universities.map((u) => u.countryCode));
-  const mapSource = read("src/lib/europe-map.ts");
-  const onMap = [...mapSource.matchAll(/"\d{3}": "([A-Z]{2})"/g)].map((m) => m[1]);
-  const expected = onMap.filter((code) => codes.has(code)).sort();
-  assert.deepEqual([...universityCountryCodes].sort(), expected);
-  assert.ok(universityCountryCodes.has("SK") && universityCountryCodes.has("DE"));
-});
-
-test("free Plus month: every account has Plus until 18 December 2026, then its own plan", () => {
-  const during = new Date("2026-12-18T23:59:00+01:00");
-  const after = new Date("2026-12-19T00:00:01+01:00");
-  assert.equal(freePlusActive(during), true);
-  assert.equal(freePlusActive(after), false);
-  assert.equal(tierFromPlan(null, during), "plus");
-  assert.equal(tierFromPlan({ plan: "free", plus_until: null }, during), "plus");
-  assert.equal(tierFromPlan(null, after), "free");
-  assert.equal(tierFromPlan({ plan: "plus", plus_until: null }, after), "plus");
-  // Guests still need an account.
-  assert.equal(canUse("guest", "buildRoute"), false);
-  // Same date in the database, and Plus is not sold during the month.
-  assert.match(read("supabase/migrations/20261118120000_free_plus_month.sql"), /now\(\) < timestamptz '2026-12-19 00:00:00\+01'/);
-  assert.match(read("src/app/api/billing/checkout/route.ts"), /if \(freePlusActive\(\)\) return NextResponse\.json\(\{ error: "free-plus-month" \}/);
-  assert.match(read("src/components/FreePlusBadge.tsx"), /if \(!freePlusActive\(\)\) return null;/);
-});

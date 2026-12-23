@@ -1,82 +1,53 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
 
+import { CoverageMap } from "@/components/CoverageMap";
+import { CoverageTable } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
-import storyStyles from "@/components/Stories.module.css";
-import { countryHref, countryPages, countryStudy, purposeRoute } from "@/lib/countries";
+import page from "@/components/page/Page.module.css";
+import catalog from "@/data/universities.json";
+import { prepareServerLocale } from "@/i18n/server";
+import { coverageRows } from "@/lib/coverage";
+import { pageMetadata } from "@/lib/page-metadata";
 
 import styles from "./Countries.module.css";
 
-export const metadata: Metadata = {
-  title: "Countries",
-  description: "Every EU country and Switzerland: universities and routes for study, work, family and business.",
-  alternates: { canonical: "/countries" },
-};
-
-export default function CountriesPage() {
-  const rows = countryPages.map((country) => {
-    const study = countryStudy(country.code);
-    const verifiedPurposes = (["work", "family", "business"] as const).filter(
-      (purpose) => purposeRoute(country.code, purpose).coverage === "verified",
-    );
-    // "study" only with checked programmes. A checked student residence
-    // route (visa and permit) without them says so, so a country with no
-    // verified programme (Austria) does not read as a verified study route.
-    const studyLabel =
-      study.verified.length > 0 ? "study" : study.residence === "verified" ? "student residence" : null;
-    return { country, study, verified: [...(studyLabel ? [studyLabel] : []), ...verifiedPurposes] };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/countries",
+    title: "Moving to an EU country: what we have checked in each",
+    description:
+      "All 27 EU countries and Switzerland: where you get exact dates for your papers, where checked steps, and where the official page, for study, work, family and business.",
   });
+}
 
+const universities = catalog.universities.reduce<Record<string, number>>((counts, university) => {
+  counts[university.countryCode] = (counts[university.countryCode] ?? 0) + 1;
+  return counts;
+}, {});
+
+export default async function CountriesPage() {
+  await prepareServerLocale();
+  const rows = coverageRows();
   return (
     <main>
       <Header />
-      <div className={storyStyles.page}>
-        <header className={storyStyles.hero}>
-          <div>
-            <p className={storyStyles.eyebrow}>COUNTRIES</p>
-            <h1>
-              Pick a country, <span>see your routes.</span>
-            </h1>
-            <p className={storyStyles.lead}>
-              All 27 EU countries and Switzerland. Each page shows universities and the routes for study, work, family
-              and business, and what your passport changes.
+      <div className={`page-container ${page.page}`}>
+        <div className={styles.top}>
+          <header className={page.head}>
+            <h1>Countries</h1>
+            <p className={page.lead}>
+              All 27 EU countries and Switzerland. Where an authority publishes how long it decides, you get a date for
+              every paper. Where it does not, you get the checked steps. Everywhere else we send you to the right
+              official page.
             </p>
-          </div>
-        </header>
-        <ul className={styles.grid}>
-          {rows.map(({ country, study, verified }) => (
-            <li key={country.code}>
-              <Link href={countryHref(country.code)} className={styles.card}>
-                <strong>{country.name}</strong>
-                <span className={styles.muted}>
-                  {study.universities} universities{study.top100.length ? ` · ${study.top100.length} in top 100` : ""}
-                </span>
-                {verified.length > 0 ? (
-                  <span className={styles.badge} data-coverage="verified">
-                    <CheckCircle2 size={13} aria-hidden="true" />
-                    {/* One text run for the badge's flex layout; each label is
-                        its own text so it is translated. */}
-                    <span>
-                      <span>Verified:</span>{" "}
-                      {verified.map((label, index) => (
-                        <Fragment key={label}>
-                          {index > 0 ? ", " : null}
-                          <span>{label}</span>
-                        </Fragment>
-                      ))}
-                    </span>
-                  </span>
-                ) : (
-                  <span className={styles.badge} data-coverage="links">
-                    Official links
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+            <p className={page.lead}>
+              Not sure where to go? <Link href="/match">Find my country</Link>
+            </p>
+          </header>
+          <CoverageMap rows={rows} />
+        </div>
+        <CoverageTable rows={rows} universities={universities} />
       </div>
     </main>
   );

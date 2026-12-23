@@ -1,0 +1,40 @@
+.sheet {
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--sheet);
+}
+
+.sheet svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sheet path {
+  stroke: rgba(20, 24, 27, 0.13);
+}
+
+.sheet path[data-level="links"] {
+  stroke: rgba(20, 24, 27, 0.32);
+}
+
+.sheet path[data-level="steps"] {
+  stroke: var(--sheet-ink);
+}
+
+.sheet path[data-level="dates"] {
+  stroke: var(--sheet-line);
+}
+
+.sheet text {
+  fill: var(--sheet-ink);
+  stroke: var(--sheet);
+  stroke-linejoin: round;
+  stroke-width: 7px;
+  font-family: var(--font-sign);
+  font-size: 24px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+}

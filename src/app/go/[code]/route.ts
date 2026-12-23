@@ -37,10 +37,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!isPreviewFetch(request.headers.get("user-agent"), request.method)) {
     await countClick(link.code);
   }
-  const response = NextResponse.redirect(new URL(shortLinkDestination(link), request.url), 307);
+  const response = NextResponse.redirect(new URL(shortLinkDestination(link, undefined, request.nextUrl.searchParams), request.url), 307);
   response.headers.set("Cache-Control", "no-store");
-  // A Russian link opens the site in Russian, unless the visitor already
-  // picked a language.
+  // The address carries the language (/ru); an English link has no prefix,
+  // so the cookie says it, unless the visitor already picked a language.
   if (!request.cookies.has(LOCALE_COOKIE)) {
     response.cookies.set(LOCALE_COOKIE, link.locale, {
       path: "/",

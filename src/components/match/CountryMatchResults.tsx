@@ -353,7 +353,6 @@ export function CountryMatchResults({
       <section className={styles.profileBlock}>
         <div className={styles.profileHeading}>
           <div>
-            <p className={styles.eyebrow}>YOUR MOVE PROFILE</p>
             <h2>What we based this on</h2>
           </div>
           <Link href={editHref} className={styles.secondary}>

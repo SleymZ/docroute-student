@@ -6,6 +6,8 @@ import { Header } from "@/components/Header";
 import { StoryCard } from "@/components/StoryCard";
 import { StoryModerationActions } from "@/components/StoryModeration";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
+import { translatedMetadata } from "@/lib/page-metadata";
 import type { PublicProfile, StoryPhoto, StoryStatus, SuccessStory } from "@/lib/stories";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,10 +22,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Review stories",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 const tabs: { status: StoryStatus; label: string }[] = [
   { status: "pending", label: "Waiting for review" },
@@ -38,6 +44,7 @@ export default async function ReviewStoriesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) notFound();
 
   const supabase = await createSupabaseServerClient();
@@ -92,7 +99,6 @@ export default async function ReviewStoriesPage({
       <div className={styles.page}>
         <header className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>MODERATION</p>
             <h1>
               Review <span>stories.</span>
             </h1>

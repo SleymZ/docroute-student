@@ -650,7 +650,7 @@ export function CountryMatchQuiz({
               Back
             </button>
           ) : !userId ? (
-            <Link href="/home" className={styles.secondary}>
+            <Link href="/" className={styles.secondary}>
               <ArrowLeft size={17} aria-hidden="true" />
               Back to homepage
             </Link>

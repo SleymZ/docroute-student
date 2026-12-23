@@ -56,7 +56,7 @@ type ResidencePurpose = {
 };
 
 export const studyPurpose: ResidencePurpose = {
-  eyebrow: "STUDENT RESIDENCE",
+  eyebrow: "Student residence",
   title: "Apply for temporary residence for study",
   description:
     "This stage begins only after the university issues an admission document that proves the purpose of residence.",
@@ -193,7 +193,7 @@ export function residenceGateStage(
     return {
       id: "residence",
       number: stageNumber,
-      eyebrow: "ARRIVAL STATUS",
+      eyebrow: "Arrival status",
       title: "No foreign residence permit route",
       description:
         purpose === "work"
@@ -227,7 +227,7 @@ export function residenceGateStage(
     return {
       id: "residence",
       number: stageNumber,
-      eyebrow: "RESIDENCE STATUS",
+      eyebrow: "Residence status",
       title: "Check your citizenship and current status",
       description:
         "Your profile contains a citizenship and residence status that contradict each other, so DocRoute does not choose a residence route for you.",
@@ -277,7 +277,7 @@ function euRegistrationStage(
   return {
     id: "residence",
     number: stageNumber,
-    eyebrow: "EU / EEA / SWISS REGISTRATION",
+    eyebrow: "EU, EEA and Swiss registration",
     title: "Register your residence as an EU, EEA or Swiss citizen",
     description:
       "You do not need a residence permit. You report where you stay and, for a stay longer than three months, register your residence with the Foreign Police.",
@@ -334,7 +334,7 @@ function permanentResidentStage(
   return {
     id: "residence",
     number: stageNumber,
-    eyebrow: "RESIDENCE STATUS",
+    eyebrow: "Residence status",
     title: "You already hold permanent residence",
     description:
       "Guidance says permanent and long-term residents have the same rights and duties as Slovak citizens in most areas of life, including employment. No new residence application is listed for you.",
@@ -374,7 +374,7 @@ function currentStudentStage(stageNumber: string): RouteStage {
   return {
     id: "residence",
     number: stageNumber,
-    eyebrow: "STUDENT RESIDENCE",
+    eyebrow: "Student residence",
     title: "Keep your residence for study valid for the new studies",
     description:
       "You already hold temporary residence for study, so you do not apply for a first permit. Tell the Foreign Police about the new university and keep the permit valid while you study.",

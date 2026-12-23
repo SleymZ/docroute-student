@@ -3,22 +3,46 @@ import Link from "next/link";
 import { Check, Minus, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/Header";
-import { FreePlusBadge } from "@/components/FreePlusBadge";
 import { PlusCheckout } from "@/components/PlusCheckout";
-import { FREE_PLUS_LAST_DAY, freePlusActive } from "@/lib/access";
+import { prepareServerLocale } from "@/i18n/server";
+import { OPEN_BETA } from "@/lib/access";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getPlusPrice, ordersUrl, whopConfig } from "@/lib/whop";
 import storyStyles from "@/components/Stories.module.css";
 
 import styles from "./Plus.module.css";
 
-export const metadata: Metadata = {
-  title: "Plans",
-  description: "What you can do on DocRoute without an account, with a free account and with Plus.",
-  alternates: { canonical: "/plus" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(
+    OPEN_BETA
+      ? {
+          path: "/plus",
+          title: "What is free",
+          description: "Everything on DocRoute is free during the beta, and most of it works without an account.",
+        }
+      : {
+          path: "/plus",
+          title: "Plans",
+          description: "What you can do on DocRoute without an account, with a free account and with Plus.",
+        },
+  );
+}
 
 type Cell = boolean | string;
 
+// During the open beta: the two columns that differ.
+const openRows: { label: string; guest: Cell; account: Cell }[] = [
+  { label: "Your timetable with a date for every step", guest: true, account: true },
+  { label: "Every step of every route, with its official page", guest: true, account: true },
+  { label: "Application deadlines, universities and countries", guest: true, account: true },
+  { label: "PDF, picture and calendar file of your route", guest: true, account: true },
+  { label: "Country quiz", guest: true, account: "Your answers are kept" },
+  { label: "Ticking steps off", guest: "On this device", account: "On every device" },
+  { label: "Keeping a route in My route", guest: false, account: true },
+  { label: "Writing your moving story", guest: false, account: true },
+];
+
+// The plans for the day Plus goes on sale (OPEN_BETA = false).
 const rows: { label: string; guest: Cell; free: Cell; plus: Cell }[] = [
   { label: "Browse universities, Top 100 and the country map", guest: true, free: true, plus: true },
   { label: "Read moving stories", guest: true, free: true, plus: true },
@@ -45,6 +69,59 @@ function Value({ value }: { value: Cell }) {
 export const revalidate = 3600;
 
 export default async function PlansPage() {
+  await prepareServerLocale();
+  return OPEN_BETA ? <OpenBeta /> : <Plans />;
+}
+
+function OpenBeta() {
+  return (
+    <main>
+      <Header />
+      <div className={storyStyles.page}>
+        <header className={storyStyles.hero}>
+          <div>
+            <h1>Everything is free during the beta</h1>
+            <p className={storyStyles.lead}>
+              There is no paid plan now. An account is only for the things that have to be stored somewhere.
+            </p>
+          </div>
+        </header>
+
+        <div className={styles.tableWrap}>
+          <table className={styles.table} data-columns="2">
+            <thead>
+              <tr>
+                <th scope="col">What you can do</th>
+                <th scope="col">Without an account</th>
+                <th scope="col">With a free account</th>
+              </tr>
+            </thead>
+            <tbody>
+              {openRows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  <td><Value value={row.guest} /></td>
+                  <td><Value value={row.account} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className={styles.actions}>
+          <Link href="/" className={storyStyles.primary}>
+            Make my timetable
+          </Link>
+          <Link href="/auth?mode=signup&next=/" className={storyStyles.secondary}>
+            Create a free account
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+async function Plans() {
   const config = whopConfig();
   const price = await getPlusPrice(config);
   return (
@@ -53,7 +130,6 @@ export default async function PlansPage() {
       <div className={storyStyles.page}>
         <header className={storyStyles.hero}>
           <div>
-            <p className={storyStyles.eyebrow}>PLANS</p>
             <h1>
               Start free. Go further with <span>Plus.</span>
             </h1>
@@ -61,7 +137,6 @@ export default async function PlansPage() {
               Browsing is open to everyone. Building a route needs a free account; Plus adds your dates, the full
               checklist, PDF and PNG, and saving.
             </p>
-            <FreePlusBadge className={styles.freePlus} />
           </div>
         </header>
 
@@ -92,20 +167,7 @@ export default async function PlansPage() {
 
         <section className={styles.note} id="get-plus">
           <h2>How to get Plus</h2>
-          {freePlusActive() ? (
-            <>
-              <p>
-                Until {FREE_PLUS_LAST_DAY}, Plus is free for every registered account: every step, your own dates,
-                PDF and PNG, and saving to My route. Create a free account and it opens at once. Nothing to pay and
-                nothing to cancel.
-              </p>
-              <div className={styles.actions}>
-                <Link href="/auth?mode=signup&next=/home" className={storyStyles.primary}>
-                  Create a free account
-                </Link>
-              </div>
-            </>
-          ) : config.checkoutEnabled ? (
+          {config.checkoutEnabled ? (
             <>
               <p>
                 Pay once a period through Whop and Plus opens on your account within a minute. Cancel any time; you
@@ -121,7 +183,7 @@ export default async function PlansPage() {
                 <Link href="/feedback">feedback form</Link>.
               </p>
               <div className={styles.actions}>
-                <Link href="/auth?mode=signup&next=/home" className={storyStyles.primary}>
+                <Link href="/auth?mode=signup&next=/" className={storyStyles.primary}>
                   Create a free account
                 </Link>
                 <Link href="/explore" className={storyStyles.secondary}>

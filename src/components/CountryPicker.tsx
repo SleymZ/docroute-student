@@ -32,9 +32,6 @@ type CountryPickerProps = {
   options: readonly CountryOption[];
   placeholder: string;
   onChange: (countryCode: string) => void;
-  /** "inline": small uppercase label and a compact field, to sit in a row
-   *  with the home page selects; the list opens wider than the field. */
-  variant?: "default" | "inline";
 };
 
 export function CountryPicker({
@@ -43,9 +40,7 @@ export function CountryPicker({
   options,
   placeholder,
   onChange,
-  variant = "default",
 }: CountryPickerProps) {
-  const inline = variant === "inline";
   const labelId = useId();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -125,7 +120,7 @@ export function CountryPicker({
 
   return (
     <div
-      className={inline ? `${styles.root} ${styles.inline}` : styles.root}
+      className={styles.root}
       ref={rootRef}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
@@ -142,7 +137,7 @@ export function CountryPicker({
         ref={triggerRef}
         type="button"
         className={styles.trigger}
-        aria-label={`${label}: ${selectedCountry?.name ?? placeholder}`}
+        aria-label={`${translate(label)}: ${translate(selectedCountry?.name ?? placeholder)}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
@@ -160,6 +155,7 @@ export function CountryPicker({
               alt=""
               width={24}
               height={18}
+              loading="eager"
               unoptimized
               className={styles.flag}
             />
@@ -190,7 +186,7 @@ export function CountryPicker({
               type="search"
               value={query}
               placeholder="Search country or code"
-              aria-label={`Search ${label.toLowerCase()}`}
+              aria-label="Search country or code"
               onChange={(event) => setQuery(event.target.value)}
             />
             {query && (

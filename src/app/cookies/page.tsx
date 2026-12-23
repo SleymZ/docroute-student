@@ -3,30 +3,35 @@ import Link from "next/link";
 
 import { CookieSettings } from "@/components/CookieSettings";
 import { LegalPage } from "@/components/LegalPage";
+import { prepareServerLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/LegalPage.module.css";
 import { browserStorageItems, contact, legalInfo } from "@/data/legal";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy",
-  description:
-    "DocRoute uses strictly necessary browser storage, plus cookieless visit statistics only if you choose Accept all. No advertising or tracking.",
-  alternates: { canonical: "/cookies" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/cookies",
+    title: "Cookie Policy",
+    description:
+      "DocRoute uses strictly necessary browser storage and anonymous visit statistics without cookies, which you can turn off. No advertising or tracking.",
+  });
+}
 
-export default function CookiesPage() {
+export default async function CookiesPage() {
+  await prepareServerLocale();
   return (
     <LegalPage
-      eyebrow="COOKIE POLICY"
       title="Cookies and browser storage"
       updated={legalInfo.cookiesUpdated}
       summary={
         <p>
           <strong>In short.</strong> DocRoute stores only what is strictly
           necessary for the site to work: staying signed in, your theme and
-          your progress on this device. Only if you choose &ldquo;Accept
-          all&rdquo; do we count visits with anonymous statistics that use no
-          cookies. There are no advertising or tracking cookies. You can
-          change your choice below at any time.
+          your progress on this device. We also count visits with anonymous
+          statistics that use no cookies and store nothing on your device;
+          choose &ldquo;Necessary only&rdquo; to turn them off. There are no
+          advertising or tracking cookies. You can change your choice below
+          at any time.
         </p>
       }
     >
@@ -70,18 +75,19 @@ export default function CookiesPage() {
         so it is used whichever option you pick.
       </p>
       <p>
-        One optional tool exists: <strong>visit statistics</strong> (Vercel
-        Web Analytics). It loads only if you choose{" "}
-        <strong>Accept all</strong>. It sets no cookie and stores nothing on
-        your device; Vercel recognises a visit by a hash of the request that
+        We also use <strong>visit statistics</strong> (Vercel
+        Web Analytics). They are on unless you choose{" "}
+        <strong>Necessary only</strong> or your browser sends Global Privacy
+        Control. They set no cookie and store nothing on your device; Vercel recognises a visit by a hash of the request that
         is discarded after 24 hours. For each page view it receives the page
         address <em>without</em> the part after &ldquo;?&rdquo; (where your
         route answers are; only campaign tags such as utm_source on links we
         publish ourselves are kept, so we can see which post a visit came
         from), the referring site, country or region, browser,
         operating system and device type, and shows us only totals. If you
-        choose <strong>Necessary only</strong>, it is never loaded, and
-        switching to Necessary only stops it from sending anything further.
+        choose <strong>Necessary only</strong>, the statistics are not
+        loaded, and switching to Necessary only stops them from sending
+        anything further.
         You can change your choice here at any time:
       </p>
       <CookieSettings />

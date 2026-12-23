@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { prepareServerLocale } from "@/i18n/server";
 
 type RawSearchParams = Record<
   string,
@@ -12,6 +13,7 @@ type LegacyApplicantProfilePageProps = {
 export default async function LegacyApplicantProfilePage({
   searchParams,
 }: LegacyApplicantProfilePageProps) {
+  await prepareServerLocale();
   const query = await searchParams;
   const params = new URLSearchParams();
 

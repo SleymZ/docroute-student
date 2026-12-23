@@ -4,9 +4,11 @@ import { connection } from "next/server";
 
 import { FullPathScreen } from "@/components/FullPathScreen";
 import { Header } from "@/components/Header";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Full study path",
   description:
     "From choosing a university to living in the country: application, entrance requirements, enrolment and the student visa or residence step, with official sources.",
@@ -14,7 +16,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
 export default async function FullPathPage() {
+  await prepareServerLocale();
   await connection();
   return (
     <main>

@@ -1,7 +1,9 @@
 // Site languages (owner decision 2026-11-05): English is the source text;
 // Russian, Spanish, Chinese (simplified) and Hindi are translations of it.
-// The language lives in a cookie, so addresses stay the same; without the
-// cookie the browser's language decides.
+// The language lives in a cookie; without the cookie the browser's language
+// decides. Since 2026-12-23 every page also has an address per language
+// (/ru/deadlines), so search engines and shared links open the right one:
+// src/proxy.ts serves /deadlines there and sets the cookie.
 
 export const LOCALES = ["en", "ru", "es", "zh", "hi"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -54,4 +56,24 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 /** Cookie value first, then the browser's languages. */
 export function resolveLocale(cookie: string | null | undefined, acceptLanguage: string | null | undefined): Locale {
   return isLocale(cookie) ? cookie : localeFromAcceptLanguage(acceptLanguage);
+}
+
+/** Request header the proxy sets for an address with a language prefix. */
+export const LOCALE_HEADER = "x-docroute-locale";
+
+/** "/ru/deadlines" → ru; "/deadlines" → null. English has no prefix. */
+export function localeFromPath(pathname: string): Locale | null {
+  const first = pathname.split("/")[1] ?? "";
+  return first !== DEFAULT_LOCALE && isLocale(first) ? first : null;
+}
+
+export function stripLocalePrefix(pathname: string): string {
+  const locale = localeFromPath(pathname);
+  return locale ? pathname.slice(locale.length + 1) || "/" : pathname;
+}
+
+/** The address of a page in one language ("/" → "/ru"). */
+export function localizedPath(path: string, locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }

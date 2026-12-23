@@ -4,9 +4,11 @@ import { connection } from "next/server";
 
 import { CountryGuideScreen } from "@/components/CountryGuideScreen";
 import { Header } from "@/components/Header";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Residence guide: work, family and business in Europe",
   description:
     "Source-linked residence checklists for work, family and business in every EU country and Switzerland, with notes for your passport.",
@@ -14,7 +16,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
 export default async function CountryGuidePage() {
+  await prepareServerLocale();
   await connection();
   return (
     <main>

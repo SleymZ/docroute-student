@@ -3,21 +3,21 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid light-dark(#809da8, #365966);
-  border-radius: 10px;
-  background: transparent;
-  color: light-dark(#176f7c, #8bdbe8);
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .button:hover {
-  border-color: light-dark(#176f7c, #8bdbe8);
+  border-color: var(--rule);
 }
 
 .button:focus-visible {
@@ -27,8 +27,8 @@
 
 .button[data-locked="true"] {
   border-style: dashed;
-  border-color: light-dark(rgba(212, 80, 47, 0.5), rgba(255, 121, 95, 0.5));
-  color: var(--coral);
+  border-color: var(--border);
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -61,8 +61,8 @@
     display: block;
     margin: 0 0 16px;
     padding: 8px 10px;
-    border: 1px solid #999999;
-    color: #222222;
+    border: 1px solid var(--border);
+    color: var(--text);
     font-size: 10pt;
     line-height: 1.4;
   }

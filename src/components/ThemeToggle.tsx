@@ -68,9 +68,8 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 
   const next = theme ? oppositeTheme(theme) : null;
-  const label = next
-    ? `Switch to ${next} theme`
-    : "Switch colour theme";
+  const label =
+    next === "dark" ? "Switch to the dark theme" : next === "light" ? "Switch to the light theme" : "Switch colour theme";
 
   return (
     <button

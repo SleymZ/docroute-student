@@ -5,10 +5,12 @@ import { ArrowRight, CalendarCheck2, Compass, ListChecks, MapPinned } from "luci
 
 import { Header } from "@/components/Header";
 import { PlusFeature } from "@/components/Plus";
+import { prepareServerLocale } from "@/i18n/server";
 import { tierFromPlan } from "@/lib/access";
 import { RemoveMyRoute } from "@/components/RemoveMyRoute";
 import storyStyles from "@/components/Stories.module.css";
 import { normaliseRoutePath, purposeLabels } from "@/lib/confirmed-route";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { formatPlanDate } from "@/lib/residence/deadlines";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { countCompletedSteps, loadConfirmedRoute } from "@/lib/supabase/confirmed-route";
@@ -18,15 +20,20 @@ import styles from "./MyRoute.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "My route",
   robots: { index: false, follow: false },
 };
 
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 export default async function MyRoutePage() {
-  if (!isSupabaseConfigured()) redirect("/home");
+  await prepareServerLocale();
+  if (!isSupabaseConfigured()) redirect("/");
 
   const supabase = await createSupabaseServerClient();
   const {
@@ -65,7 +72,6 @@ export default async function MyRoutePage() {
       <div className={storyStyles.page}>
         <header className={storyStyles.hero}>
           <div>
-            <p className={storyStyles.eyebrow}>MY ROUTE</p>
             <h1>
               The route you <span>confirmed.</span>
             </h1>
@@ -89,7 +95,7 @@ export default async function MyRoutePage() {
               Build a route, then press <strong>Confirm this route</strong> at the top of it. It will appear here.
             </p>
             <div className={styles.emptyActions}>
-              <Link href="/home#route-builder" className={storyStyles.primary}>
+              <Link href="/" className={storyStyles.primary}>
                 <Compass size={16} aria-hidden="true" />
                 Build my route
               </Link>

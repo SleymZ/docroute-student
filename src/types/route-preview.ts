@@ -24,7 +24,7 @@ export type RouteStage = {
   id: string;
   number: string;
   eyebrow: string;
-  /** Short label for the stage strip; defaults to the eyebrow in sentence case. */
+  /** Short label for the stage strip; defaults to the eyebrow. */
   stripLabel?: string;
   title: string;
   description: string;

@@ -60,7 +60,6 @@ export function MovePlanner({
     <section className={styles.planner} aria-labelledby={`${inputId}-title`}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>DEADLINE PLANNER</p>
           <h2 id={`${inputId}-title`}>Plan backwards from your move date</h2>
           <p>{description}</p>
         </div>

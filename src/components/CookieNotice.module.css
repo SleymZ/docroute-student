@@ -1,38 +1,33 @@
 .notice {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 60;
-  display: grid;
-  gap: 12px;
-  max-width: min(460px, calc(100vw - 32px));
-  padding: 16px;
-  border: 1px solid light-dark(rgba(62, 113, 133, 0.3), rgba(132, 184, 206, 0.3));
-  border-radius: 14px;
-  background: light-dark(#ffffff, #0b1b27);
-  box-shadow: 0 14px 40px light-dark(rgba(7, 24, 33, 0.16), rgba(0, 0, 0, 0.45));
-  color: light-dark(#22211d, #f5f3ee);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 10px max(var(--page-gutter), calc((100vw - var(--page-width)) / 2));
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
 }
 
-.text p {
+.text {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.text .title {
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 
 .text a {
-  color: light-dark(#0b7686, #79ddef);
+  color: var(--text);
   font-weight: 600;
 }
 
 .buttons {
   display: grid;
+  flex: none;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
@@ -40,50 +35,30 @@
 /* Equal size and weight: refusing must be as easy as accepting. */
 .buttons button {
   min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid light-dark(#1a6f7b, #8cdae7);
-  border-radius: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: transparent;
-  color: light-dark(#1a6f7b, #8cdae7);
+  color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .buttons button:hover {
-  background: light-dark(rgba(26, 111, 123, 0.08), rgba(140, 218, 231, 0.1));
+  background: var(--panel-light);
 }
 
-.text .short {
-  display: none;
-}
-
-@media (max-width: 520px) {
+@media (max-width: 760px) {
   .notice {
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
+    display: grid;
     gap: 8px;
-    max-width: none;
-    padding: 12px;
-  }
-
-  .text .title {
-    display: none;
-  }
-
-  .text .long {
-    display: none;
-  }
-
-  .text .short {
-    display: block;
-    font-size: 12.5px;
+    padding: 10px var(--page-gutter) 12px;
   }
 
   .buttons button {
-    min-height: 38px;
+    padding: 0 6px;
   }
 }
 

@@ -6,9 +6,9 @@ import { formatPlanDate } from "@/lib/residence/deadlines";
 
 import { Header } from "./Header";
 import styles from "./LegalPage.module.css";
+import page from "./page/Page.module.css";
 
 type LegalPageProps = {
-  eyebrow: string;
   title: string;
   /** Omitted for pages that are not legal documents (e.g. feedback). */
   updated?: string;
@@ -18,7 +18,6 @@ type LegalPageProps = {
 
 /** Shared frame for the Terms of Use, Privacy Policy and Cookie Policy. */
 export function LegalPage({
-  eyebrow,
   title,
   updated,
   summary,
@@ -28,9 +27,8 @@ export function LegalPage({
     <main>
       <Header />
 
-      <div className={`page-container ${styles.page}`}>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>{eyebrow}</p>
+      <div className={`page-container ${page.page}`}>
+        <header className={page.head}>
           <h1>{title}</h1>
           {updated && (
             <p className={styles.updated}>
@@ -38,15 +36,16 @@ export function LegalPage({
             </p>
           )}
           <div className={styles.summary}>{summary}</div>
+          {updated && (
+            <nav className={styles.related} aria-label="Legal documents">
+              {legalPages.map((item) => (
+                <Link key={item.href} href={item.href}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
         </header>
-
-        <nav className={styles.related} aria-label="Legal documents">
-          {legalPages.map((page) => (
-            <Link key={page.href} href={page.href}>
-              {page.label}
-            </Link>
-          ))}
-        </nav>
 
         <article className={styles.body}>{children}</article>
       </div>

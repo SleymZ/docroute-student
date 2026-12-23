@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
-  Building2,
   CalendarDays,
   CheckCircle2,
   CircleDashed,
@@ -20,6 +19,7 @@ import {
   Route as RouteIcon,
 } from "lucide-react";
 
+import { EmptyPage } from "@/components/page/EmptyPage";
 import { PendingPrograms } from "./PendingPrograms";
 import { UniversityImage } from "./UniversityImage";
 import catalog from "@/data/universities.json";
@@ -376,18 +376,12 @@ export function UniversityResults({
       : "/route/profile";
 
     return (
-      <div className={styles.invalidPage}>
-        <FileText size={34} aria-hidden="true" />
-        <h1>Complete your applicant profile</h1>
-        <p>
-          Add your education, residence status, and languages to see
-          personalised university matches.
-        </p>
-        <Link href={profileHref}>
-          Continue to profile
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
+      <EmptyPage
+        title="Complete your applicant profile"
+        text="Add your education, residence status, and languages to see personalised university matches."
+        href={profileHref}
+        action="Continue to profile"
+      />
     );
   }
 
@@ -398,21 +392,12 @@ export function UniversityResults({
 
   if (missingFilters || !validProgram || !countryName) {
     return (
-      <div className={styles.invalidPage}>
-        <Building2 size={34} aria-hidden="true" />
-
-        <h1>Choose your filters first</h1>
-
-        <p>
-          Return to Explore and select a country, a study field, or
-          both.
-        </p>
-
-        <Link href="/explore">
-          <ArrowLeft size={17} aria-hidden="true" />
-          Back to Explore
-        </Link>
-      </div>
+      <EmptyPage
+        title="Choose a country or a field"
+        text="Then the list shows the universities there, the ones with checked admission rules first."
+        href="/explore"
+        action="Choose"
+      />
     );
   }
 
@@ -431,7 +416,6 @@ export function UniversityResults({
 
     return (
       <div className={styles.invalidPage}>
-        <CircleDashed size={34} aria-hidden="true" />
         <h1>No verified route matches this profile yet</h1>
         <p>
           Your profile is valid and remains saved. DocRoute only presents a
@@ -478,9 +462,6 @@ export function UniversityResults({
 
       <header className={styles.resultsHeader}>
         <div>
-          <p className={styles.eyebrow}>
-            UNIVERSITY EXPLORER
-          </p>
 
           <h1>
             {anyCountry ? (
@@ -545,7 +526,7 @@ export function UniversityResults({
             <Languages size={18} aria-hidden="true" />
           </span>
           <p>
-            <small>LANGUAGE PROFILE</small>
+            <small>Language profile</small>
             <strong>
               {profile.languages
                 .map(
@@ -562,7 +543,7 @@ export function UniversityResults({
             <FileText size={18} aria-hidden="true" />
           </span>
           <p>
-            <small>EDUCATION</small>
+            <small>Education</small>
             <strong>
               {profile.degreeLevel === "master"
                 ? profile.educationStatus === "completed"
@@ -588,21 +569,24 @@ export function UniversityResults({
       </section>
       )}
 
-      {mode === "explore" && (
+      {mode === "route" && profile && searchParams.get("quick") === "1" && (
         <section
           className={`${linkStyles.profileSnapshot} ${linkStyles.directoryPrompt}`}
         >
           <div>
             <span className={linkStyles.snapshotIcon}>
-              <Building2 size={18} aria-hidden="true" />
+              <FileText size={18} aria-hidden="true" />
             </span>
             <p>
-              <small>PUBLIC DIRECTORY</small>
-              <strong>Browse institutions without an applicant profile.</strong>
+              <small>Quick check</small>
+              <strong>
+                Based on your quick answers. Add grades, certificates and every
+                language you know for an exact check.
+              </strong>
             </p>
           </div>
-          <Link href={`/route/profile?${filterParams().toString()}`}>
-            Build a personal route
+          <Link href={`/route/profile?${resultsParams.toString()}&full=1`}>
+            Complete my profile
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </section>
@@ -720,7 +704,7 @@ export function UniversityResults({
       >
         {universityResults
           .slice(0, visibleCount)
-          .map((university, index) => {
+          .map((university) => {
             const isSaved = saved.has(university.id);
             const firstMatch = university.matchingPrograms[0];
             const directoryPrograms = mode === "explore" ? verifiedPrograms.filter(
@@ -781,10 +765,6 @@ export function UniversityResults({
                     country={university.country}
                     creditLinks={false}
                   />
-
-                  <span className={styles.cardNumber}>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
 
                   <Image
                     src={flagSrc(university.countryCode)}
@@ -958,13 +938,13 @@ export function UniversityResults({
                         : university.pending === "rules-published"
                         ? `This faculty has published its ${programLabel} admission rules for the next intake. Open the university for a summary; a personalised route is not built yet.`
                         : university.pending
-                        ? `${selectedProgram ? `${selectedProgram} admission` : 'Admission'} rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.`
+                        ? "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation."
                         : mode === "route" && profile
                         ? `We have not yet verified a ${formatDegreeLevel(
                             profile.degreeLevel,
                           ).toLowerCase()} ${selectedProgram} programme here for the ${profile.intake} intake. The institution remains visible in the country directory.`
                         : university.verified
-                        ? `Published ${selectedProgram ? `${selectedProgram} ` : ''}program information is available. Build a route to see requirements for your profile.`
+                        ? "DocRoute has checked programmes here. Build a route to see the requirements for your profile."
                         : anyProgram
                         ? "Open the university to see the programmes we have checked there."
                         : anyCountry

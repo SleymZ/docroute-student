@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { translatedMetadata } from "@/lib/page-metadata";
 
 import { Header } from "@/components/Header";
 import { UniversityResults } from "@/components/UniversityResults";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Personalised university matches",
   robots: {
     index: false,
@@ -14,7 +16,12 @@ export const metadata: Metadata = {
   },
 };
 
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
 export default async function RouteUniversityResultsPage() {
+  await prepareServerLocale();
   await connection();
   return (
     <main>

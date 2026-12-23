@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { Check, Mail } from "lucide-react";
 
 import { legalInfo } from "@/data/legal";
+import { OPEN_BETA } from "@/lib/access";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
@@ -22,9 +23,14 @@ type State = "closed" | "open" | "sending" | "joined";
 
 /**
  * "I want the full route": collects an email with explicit consent so we
- * can measure demand and write once if a fuller version launches.
+ * can measure demand and write once if a fuller version launches. During the
+ * open beta every route is complete, so there is nothing to wait for.
  */
 export function WaitlistCta({ route }: { route: WaitlistRoute }) {
+  return OPEN_BETA ? null : <WaitlistForm route={route} />;
+}
+
+function WaitlistForm({ route }: { route: WaitlistRoute }) {
   const id = useId();
   const [state, setState] = useState<State>("closed");
   const [email, setEmail] = useState("");
@@ -88,7 +94,6 @@ export function WaitlistCta({ route }: { route: WaitlistRoute }) {
 
   return (
     <section className={styles.card} aria-labelledby={`${id}-title`} data-print-hide="">
-      <p className={styles.eyebrow}>FULL ROUTE · NOT AVAILABLE YET</p>
       <h2 id={`${id}-title`} className={styles.title}>
         Want the full route?
       </h2>

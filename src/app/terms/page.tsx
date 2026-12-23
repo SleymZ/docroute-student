@@ -3,16 +3,21 @@ import Link from "next/link";
 
 import { LegalPage } from "@/components/LegalPage";
 import { contact, legalInfo } from "@/data/legal";
+import { prepareServerLocale } from "@/i18n/server";
 import { ordersUrl, whopConfig } from "@/lib/whop";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Terms of Use",
-  description:
-    "The terms for using DocRoute, a free beta planning tool for moving to Europe. DocRoute is not legal advice and does not provide legal services.",
-  alternates: { canonical: "/terms" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/terms",
+    title: "Terms of Use",
+    description:
+      "The terms for using DocRoute, a free beta planning tool for moving to Europe. DocRoute is not legal advice and does not provide legal services.",
+  });
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  await prepareServerLocale();
   const { operatorDescription, minimumAccountAge } = legalInfo;
   // Plus terms appear only while Plus is on sale (PAYMENTS_ENABLED).
   const whop = whopConfig();
@@ -20,7 +25,6 @@ export default function TermsPage() {
 
   return (
     <LegalPage
-      eyebrow="TERMS OF USE"
       title="Terms of Use"
       updated={legalInfo.termsUpdated}
       summary={
@@ -188,9 +192,11 @@ export default function TermsPage() {
       <h2>5. Your account</h2>
       <ul>
         <li>
-          You may browse universities and stories without an account. Building
-          a route needs a free account; Plus adds the features listed on the
-          Plans page (/plus).
+          You may use timetables, routes and every other page without an
+          account. An account stores things for you: a route in My route,
+          saved universities, the steps you tick off on every device, your
+          stories and comments. The page <Link href="/plus">What is free</Link>{" "}
+          lists both.
         </li>
         <li>
           You must be at least {minimumAccountAge} years old to create an

@@ -3,16 +3,15 @@ import type { ReactNode } from "react";
 
 import { Header } from "./Header";
 import styles from "./LegalPage.module.css";
+import page from "./page/Page.module.css";
 
 /** Frame for the "page not found" and "something went wrong" screens:
  *  the site header, a short message and ways back into the site. */
 export function StatusPage({
-  eyebrow,
   title,
   children,
   actions,
 }: {
-  eyebrow: string;
   title: string;
   children: ReactNode;
   actions?: ReactNode;
@@ -20,15 +19,14 @@ export function StatusPage({
   return (
     <main>
       <Header />
-      <div className={`page-container ${styles.page}`}>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>{eyebrow}</p>
+      <div className={`page-container ${page.page}`}>
+        <header className={page.head}>
           <h1>{title}</h1>
           <div className={styles.summary}>{children}</div>
         </header>
         <nav className={styles.related} aria-label="Where to go next">
           {actions}
-          <Link href="/home">Home page</Link>
+          <Link href="/">Home page</Link>
           <Link href="/explore">Explore universities</Link>
           <Link href="/countries">Countries</Link>
         </nav>

@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
 
-import { ArrowUpRight, Camera, Clapperboard, Mail } from "lucide-react";
 
 import { LegalPage } from "@/components/LegalPage";
 import { contact, socialLinks } from "@/data/legal";
 
+import { prepareServerLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "./Contact.module.css";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Write to DocRoute by email, or find us on Instagram and TikTok.",
-  alternates: { canonical: "/contact" },
-};
-
-const icons = { Instagram: Camera, TikTok: Clapperboard } as const;
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/contact",
+    title: "Contact",
+    description:
+      "Write to DocRoute by email, or find us on Instagram and TikTok.",
+  });
+}
 
 // Owner request 2026-11-18: one place with the email (first) and the
 // Instagram and TikTok accounts. The operator is not named.
-export default function ContactPage() {
+export default async function ContactPage() {
+  await prepareServerLocale();
   return (
     <LegalPage
-      eyebrow="CONTACT"
       title="Contact DocRoute"
       summary={
         <p>
@@ -29,36 +31,22 @@ export default function ContactPage() {
         </p>
       }
     >
-      <div className={styles.grid}>
-        <a href={contact.href} className={`${styles.card} ${styles.main}`}>
-          <span className={styles.icon} aria-hidden="true">
-            <Mail size={22} />
-          </span>
-          <span className={styles.text}>
-            <span className={styles.label}>Email</span>
-            <strong>{contact.label}</strong>
-          </span>
-          <span className={styles.action}>
-            Write to us <ArrowUpRight size={16} aria-hidden="true" />
-          </span>
-        </a>
-
-        {socialLinks.map(({ network, handle, href }) => {
-          const Icon = icons[network];
-          return (
-            <a key={network} href={href} className={styles.card} target="_blank" rel="noopener noreferrer">
-              <span className={styles.icon} aria-hidden="true">
-                <Icon size={20} />
-              </span>
-              <span className={styles.text}>
-                <span className={styles.label}>{network}</span>
-                <strong>{handle}</strong>
-              </span>
-              <ArrowUpRight size={16} aria-hidden="true" className={styles.arrow} />
+      <ul className={styles.list}>
+        <li>
+          <a href={contact.href}>
+            <span>Email</span>
+            <strong translate="no">{contact.label}</strong>
+          </a>
+        </li>
+        {socialLinks.map(({ network, handle, href }) => (
+          <li key={network}>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              <span translate="no">{network}</span>
+              <strong translate="no">{handle}</strong>
             </a>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
       <p className={styles.note}>
         DocRoute is not legal advice and cannot file anything for you. For a decision on your case, contact the
         university or the authority named in your route.

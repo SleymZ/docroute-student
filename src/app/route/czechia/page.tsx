@@ -4,9 +4,11 @@ import { connection } from "next/server";
 
 import { CzechiaRouteScreen } from "@/components/CzechiaRouteScreen";
 import { Header } from "@/components/Header";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Moving to Czechia",
   description:
     "Your residence route for studying or working in Czechia: long-term residence permit for study, employee card, EU Blue Card or EU registration.",
@@ -17,7 +19,12 @@ export const metadata: Metadata = {
   },
 };
 
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
 export default async function CzechiaRoutePage() {
+  await prepareServerLocale();
   await connection();
 
   return (

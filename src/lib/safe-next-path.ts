@@ -1,4 +1,5 @@
-const fallbackPath = "/explore";
+/** Where a sign-in without a "next" address ends: the timetable. */
+export const DEFAULT_NEXT_PATH = "/";
 const internalOrigin = "https://docroute.invalid";
 
 // Returns a same-site path for post-authentication redirects. Browsers treat
@@ -7,18 +8,18 @@ const internalOrigin = "https://docroute.invalid";
 // origin and comparing origins rejects every variant.
 export function safeNextPath(value: string | null | undefined) {
   if (!value || !value.startsWith("/") || value.includes("\\")) {
-    return fallbackPath;
+    return DEFAULT_NEXT_PATH;
   }
 
   try {
     const url = new URL(value, internalOrigin);
 
     if (url.origin !== internalOrigin) {
-      return fallbackPath;
+      return DEFAULT_NEXT_PATH;
     }
 
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
-    return fallbackPath;
+    return DEFAULT_NEXT_PATH;
   }
 }

@@ -15,9 +15,11 @@ import {
   Info,
 } from "lucide-react";
 
+import { RouteFor } from "@/components/RouteFor";
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
@@ -30,7 +32,6 @@ import { useRouteProgress } from "@/hooks/useRouteProgress";
 import { getResidenceStatusLabel } from "@/lib/profile-options";
 import {
   addDays,
-  formatPlanDate,
   isIsoDate,
   planPurposeResidenceDeadlines,
 } from "@/lib/residence/deadlines";
@@ -331,7 +332,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
 
   const breadcrumb = (
     <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-      <Link href={`/home?purpose=${kind}#route-builder`}>
+      <Link href={`/?for=${kind}`}>
         <ArrowLeft size={15} aria-hidden="true" />
         Home
       </Link>
@@ -370,7 +371,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
         <div>
           <h1>{text.title}</h1>
           <p className={styles.summary}>
-            <strong>{route.headline}</strong> For a citizen of {citizenshipName}.
+            <strong>{route.headline}</strong> <RouteFor passport={citizenshipName} />
           </p>
         </div>
         <div className={styles.headActions}>
@@ -397,7 +398,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
                   <span className={styles.stop} aria-hidden="true">
                     {complete ? <Check size={13} /> : index + 1}
                   </span>
-                  <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
+                  <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
                   <span className={styles.when} data-tone={filingItem?.tone}>
                     {filingItem ? `File ${filingItem.dateLabel.replace(/^By /, "by ")}` : stage.timing}
                   </span>
@@ -508,10 +509,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
                       {source.title}
                       <ExternalLink size={13} aria-hidden="true" />
                     </a>
-                    <span>
-                      {source.publisher}
-                      {source.authority === "official" ? " (official)" : ""}, checked {formatPlanDate(source.checkedAt)}
-                    </span>
+                    <SourceNote source={source} />
                   </li>
                 ))}
             </ul>
@@ -551,7 +549,6 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
               {plan && (
                 <p className={styles.sideHint}>Working days skip weekends and Slovak public holidays.</p>
               )}
-              <RemindersNote />
               </>
             ) : (
               <PlusFeature feature="dates" />

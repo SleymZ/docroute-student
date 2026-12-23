@@ -34,7 +34,7 @@ test("templates translate as a whole, with their parts translated too", () => {
   assert.equal(translateText(catalog, "Not in the catalog"), "Not in the catalog");
   assert.equal(translateText(null, "Countries"), "Countries");
   // English dates follow the language.
-  assert.equal(lookup(catalog, "15 March 2027"), "15 марта 2027 г.");
+  assert.equal(lookup(catalog, "15 March 2027"), "15 марта 2027");
   // A sentence around an inline element keeps the element.
   const link = { type: "a" };
   assert.deepEqual(translateChildren(catalog, ["Read the ", link, " first."]), ["Сначала прочитайте ", link, "."]);
@@ -81,7 +81,7 @@ test("joined sentences translate run by run, never half-way", () => {
 
 test("a template variable is a name, number or date, not an English phrase", () => {
   const catalog = buildCatalog("ru", { "Before {0}": "До {0}", "Programmes at {0}": "Программы: {0}" });
-  assert.equal(translateText(catalog, "Before 1 September 2027"), "До 1 сентября 2027 г.");
+  assert.equal(translateText(catalog, "Before 1 September 2027"), "До 1 сентября 2027");
   assert.equal(translateText(catalog, "Before the entry visa expires"), "Before the entry visa expires");
   assert.equal(translateText(catalog, "Programmes at Faculty of Arts and Letters of the University"), "Программы: Faculty of Arts and Letters of the University");
 });

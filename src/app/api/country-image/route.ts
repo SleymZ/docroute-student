@@ -209,7 +209,7 @@ async function searchCommons(
 
     prop: "imageinfo",
     iiprop: "url|mime|size|extmetadata",
-    iiurlwidth: "1400",
+    iiurlwidth: "960",
 
     iiextmetadatalanguage: "en",
     iiextmetadatafilter:

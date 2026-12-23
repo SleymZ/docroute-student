@@ -1,7 +1,98 @@
 # DocRoute — project status
 
-Last updated: 2026-11-21 (country match and move profile PR #115, site polish PR #113, Next.js 16.4.6 PR #114, free Plus month PR #112, contact page PR #111, numbers under the map PR #110, entry page and home redesign PR #108, own domain PR #107, growth series PR #98–#105: link previews, sitemap, short links, deadlines page, clearer home, mobile sign-in, cheat-sheet videos). Keep this file factual: describe what exists and
-what was actually checked, not plans presented as done.
+Last updated: 2026-12-23 (relaunch: the timetable is the product). Keep this
+file factual: describe what exists and what was actually checked, not plans
+presented as done.
+
+## Relaunch: "Move to Europe on time" (2026-12-23)
+
+Mandate of the owner (2026-12-23): take over ads, function, design and
+structure, the main idea included. Why something had to change: the free
+Plus month ended on 18 December and Plus is not on sale, so dates, the
+checklist, PDF and My route were closed for everybody; a visitor needed
+seven steps before seeing anything useful.
+
+**Idea.** A person chooses passport, country, purpose and the day they want
+to be there, and gets a timetable at once: one date for every document,
+counted back from that day by the official rules. No account.
+
+**Home (`/`)** is the timetable itself (`src/app/page.tsx`,
+`src/components/timetable/*`, engine `src/lib/timetable.ts`). `/home`
+redirects to `/`. The old entry page, its map and the `docroute-visited`
+cookie are gone. Below it: the nearest application deadlines, decision times,
+country quiz, what we have checked, questions.
+
+- Kinds of timetable: `dated` (Slovakia, Czechia: every paper has a date),
+  `steps` (Austria, Germany, Switzerland, student residence in Poland:
+  checked steps without an official decision period), `links` (the official
+  page), `free` (EU/EEA/Swiss passports), `own`, `blocked` (the country does
+  not accept applications from this passport).
+- The dates come from the same rules as the detailed routes; tests compare
+  both (`tests/timetable.test.ts`).
+- The passport is preselected from the country of the connection
+  (`x-vercel-ip-country`), never stored (`src/lib/visitor.ts`).
+- A deadline is never shown as "the faculty closes" when a later round
+  follows: `openDeadline()` returns `nextRound`, and the home page and
+  `/deadlines` say "Next round until 31 Jul".
+- EU citizens in Czechia report their stay to the Foreign Police, everybody
+  else to the Ministry of the Interior (`freeMovementStops`).
+- Without JavaScript the form still works: the passport list is in
+  `<noscript>`.
+- Calendar file `/timetable.ics`, share picture `/api/timetable-image`
+  (1200×630; `size=story` 1080×1920, button "Save as picture"), share link.
+
+**Pages for search**: `/move/<country>/<purpose>[/<passport>]`, for example
+`/move/slovakia/study/kazakhstan`: the timetable, open deadlines and every
+step with its source. Listed: every plan with checked steps, and for
+Slovakia and Czechia study/work 30 passports (`src/lib/plan-copy.ts`);
+other passports work but are `noindex`. Every public page has an address per
+language (`/ru/…`, see docs/I18N.md) and hreflang; the sitemap names them.
+
+**Open beta**: `OPEN_BETA = true` in `src/lib/access.ts` opens every step,
+date, PDF, PNG and My route. Guests can use every route; an account only
+stores things. Plans and payments stay in the code. SQL for the owner:
+`20261223120000_open_beta.sql` (without it My route refuses to save).
+
+**Design**: a printed departures sheet. One yellow sheet per page
+(`--sheet` #ffd43b on ink #14181b, red line #c4421e), everything around it
+white or black; headings in Sofia Sans Condensed (`--font-sign`), text in
+Inter; the logo is unchanged. No eyebrow labels, no all-caps, no gradients,
+8 px corners. Three signs for what we know: red full stop = exact dates, red
+ring = checked steps, grey dash = official page. Shared layout of the inner
+pages: `src/components/page/Page.module.css`.
+
+**Included work that had its own PR**: #118 and #119 (Netherlands,
+Austria and Germany verified; the "newly verified" strip itself was dropped), #124 (statistics without cookies), #125 (home
+fixes), #126 (quick study check), #127 (profile page).
+
+**Pages that need an answer first** (route, guide, country facts opened
+without a country) show what to choose instead of an error
+(`src/components/page/EmptyPage.tsx`). `/explore/universities` without a
+known country and field goes to `/explore` and is not indexed.
+
+**Fixed on the way**: university photos were covered by a solid layer since
+the recolouring (removed, tested); photos load at 960 px instead of 1920;
+the cookie notice is one line at the bottom with two equal buttons; Hindi
+and Chinese headings have their own line height (`--lead`).
+
+**Languages**: the site itself, the timetable and the plans listed for
+search in five languages. Russian also has the detailed routes, the country
+guides and the requirements of all 78 checked programmes. Still in English
+for Russian readers: Top-100 facts, descriptions of "coming soon"
+programmes, legal pages, names of official pages. In Spanish, Chinese and
+Hindi the country guides and programme requirements are in English too; the
+footer says so.
+
+**Ads**: `marketing/station/` (sources of six films and 24 pictures, README
+with the facts behind each). The posting plan and the captions are in the
+owner's Claude document "Реклама DocRoute, 30 декабря – 20 января". Nothing
+is posted without the owner's yes.
+
+**Checked**: `npm test`, `npm run test:ssr`, `next build`; every page looked
+at in both themes at 1440 and 390 px; migration on local Postgres 16;
+246 pages of a Preview answer 200 with the right language and canonical
+address. Codex reviewed the commits up to 2889ab0 (both findings fixed);
+its review limit was used up after that.
 
 ## What the product is
 
@@ -64,6 +155,68 @@ page `/route/guide`, 2026-10-30).
   (2026-10-31) and the owner's moderator account was added by SQL. The
   owner checked on production (2026-11-01): publishing a story on
   `/stories/review`, editing a story and uploading an avatar all work.
+
+## Visit statistics for everyone, without cookies (2026-12-07)
+
+Owner decision 2026-12-07 (before the ad campaign): count every visit with
+cookieless Vercel Web Analytics, not only after "Accept all".
+`statisticsAllowed()` in `src/lib/cookie-consent.ts`: on unless the visitor
+chose "Necessary only" (banner or /cookies) or the browser sends Global
+Privacy Control; `ConsentedAnalytics` uses it for loading and for every
+event (`beforeSend`). Query strings are still dropped except safe `utm_*`.
+Banner (long and phone text), Cookie Policy and Privacy Policy rewritten:
+legal basis for statistics is now legitimate interest (Art. 6(1)(f)) with
+objection via "Necessary only"; dates 2026-12-07. Banner translated
+ru/es/zh/hi (legal pages stay English, as before). Tests:
+`tests/feedback-analytics.test.ts`, `tests/legal.test.ts`. Note: the UTM
+panel in Vercel still needs Pro + Web Analytics Plus; on Hobby use the
+`/go/` short links. Sign-ups are counted in Supabase (`auth.users`).
+
+## Study route: quick check first (2026-12-07)
+
+Owner request 2026-12-07: "Build my route" for study should not start with
+the long applicant form. `/route/profile` now opens a quick check on one
+card (`ApplicantProfileForm`, `mode="quick"`): citizenship, country of the
+school (prefilled from the home form), bachelor's or master's, school year,
+and the language(s) the student could study in (English plus the
+destination's official languages, `quickStudyLanguageCodes()` in
+`src/lib/quick-profile.ts`) with one level each. Residence status is taken
+from citizenship (`quickResidenceStatus()`: EU/EEA/Swiss passport or non-EU
+without residence; a fitting saved status is kept). Proof defaults to
+"none", so certificates still show as missing on the results. Saved
+languages are never deleted: an unchosen one stays with its level and proof
+(`mergeQuickStudyLanguages()`), and quick answers carry into the full form. The results get `quick=1` and a
+"Quick check" panel with "Complete my profile" (`full=1`). The full form
+opens with `?full=1`, from the "full profile" link on the quick card, and
+whenever an existing profile is edited (a complete profile in the address).
+EU language names added to the form's language list. Translated
+ru/es/zh/hi. Tests: `tests/quick-profile.test.ts`.
+
+## Profile page: the person first (2026-12-07)
+
+Owner request 2026-12-07: /account ("My profile") should feel like a
+profile, not a university application, because not everyone who makes a
+profile is applying to a university. Now: `ProfileHero` (photo, name and
+"About you" edited in place, view/edit modes; a new account starts in edit
+mode; email, plan and log out in its footer), then "Your plans": the
+country match card (`MoveProfileCard`, unchanged), a compact optional study
+card (`StudyCard` in `src/app/account/AccountView.tsx`: field, country,
+study languages, verified programmes, "See my universities" / "Edit study
+profile"; empty: "Applying to a university?" → home route form) and saved
+universities when there are any. The big applicant details, stage list and
+status strip were removed with their CSS. Profile editing logic moved to
+`usePublicProfile` (shared with the story editor). "About you" keeps the
+280-character limit of the database. Translated ru/es/zh/hi. Tests:
+`tests/account-profile.test.ts`.
+
+## Home: year on the free Plus date, Switzerland wording (2026-12-07)
+
+Owner request 2026-12-07: `FREE_PLUS_LAST_DAY` is now "18 December 2026"
+(badge, /plus, account page; the date is localised in ru/es/zh/hi). The
+home countries block said "The other EU countries" next to Switzerland;
+now "Other countries in Europe: official links for every step." and the
+last pill "Other countries" (translated). Footer link "Cookies" translated
+(ru/es/zh/hi). Tests in `tests/access.test.ts`.
 
 ## Home like the Airbnb mockup (2026-12-06, night)
 
@@ -189,6 +342,73 @@ signed-in visitors and by the form right after a successful log-in or
 sign-up, even before the email is confirmed. Listed in the Cookie Policy and
 translated (ru/es/zh/hi). Tests: `tests/auth-mode.test.ts`. Email
 confirmation stays on (owner decision 2026-12-06).
+
+## Netherlands, Austria and Germany verified (2026-11-26)
+
+Owner request 2026-11-26: "check all those countries [Germany, Denmark,
+Netherlands, Austria] and verify them in one merge". 40 candidates checked
+on official university, portal and government pages; 10 became verified
+routes (policy `generic-2027`, `verifiedAt` 2026-11-26), new files
+`src/data/verified-programs-{nl,at,de}.ts` and `verified-europe-helpers.ts`.
+
+- Netherlands (6): TU Delft CSE, Groningen Computing Science, Groningen
+  International & European Law, Twente Technical Computer Science, VU
+  Computer Science, Erasmus IBEB. Residence: official-link checklist (EU
+  Immigration Portal), no DocRoute route.
+- Austria (1): WU BBE (2027/28 selection published). Residence: the
+  checked Austrian student-permit route. University of Vienna law was
+  verified and taken out again in review: it has its own 2027/28 entrance
+  procedure page (aufnahmeverfahren.univie.ac.at/rechtswissenschaften,
+  reportedly registration 1 March – 4 May 2027 and a test on 13 July 2027)
+  that still needs checking.
+- Germany (3): Saarland Computer Science (FAQ names the 2027 intake),
+  Constructor University Computer Science (Fall 2027 rounds), Frankfurt
+  School BBA (2027 deadline and Assessment Centre dates). Residence: the
+  checked German student-visa route.
+- Verified routes outside Slovakia and Czechia now take their residence
+  part from `studyResidenceForProgram` (full-path.ts): the checked route
+  for AT/DE/PL/CH, otherwise the official-link checklist
+  (`build-route-preview.ts`).
+- Removed from "coming soon": the 9 verified listings plus Twente Business
+  & IT (Twente computing is now covered by the verified TCS route; one
+  scope per university and field).
+- Still "coming soon", with the reason: TU/e CSE and UvA EBE (English
+  minimum and fee not on a readable official page), TUM and KIT informatics
+  and Charité (15 July deadline without a year, German level not named),
+  TU Wien, Vienna, Graz, Innsbruck, Salzburg informatics and JKU AI (only
+  2026/27 dates), MedUni Wien (MedAT 2027 dates provisional), ITU GBI
+  (no 2027 dates; tuition for 2026 admits; no English minimum).
+- Not added (owner's extra candidates whose pages did not give the 2027
+  rules): Maastricht European Law School (no English minimum or fee
+  amount), MedUni Innsbruck (MedAT provisional), TUM Management &
+  Technology, RWTH, Heidelberg, Humboldt law (no year), Bucerius (page not
+  reachable), CBS programmes, Aarhus, Copenhagen and Aarhus medicine and
+  law (CBS pages describe 2024 admission; no 2027 fees or English
+  minimums found). Denmark: 0 verified.
+- Rule used for German pages: a deadline without a year is not treated as
+  published for 2027/28 (only pages that name 2027 count).
+- Newly verified strip: TU Delft, Erasmus IBEB, WU BBE, Groningen IEL,
+  Constructor (stacked on PR #118).
+- Copy: "Slovakia and Czechia" now reads "5 European countries" or lists
+  the five countries (entry page, home, explore, how it works, deadlines);
+  translated in ru/es/zh/hi. Programme texts stay in English like the
+  earlier batches (TranslationNotice).
+
+## Newly verified strip (2026-11-24)
+
+Owner request 2026-11-24: a bar with the newest verified universities on
+the first screen. `VerifiedTicker` sits under the bar of the entry page `/`
+and under the header of `/home`: "Newly verified" and 3–5 programme cards
+(a picture: the field's icon on its colour with the country flag; field, "In English" when taught in English, university · city, "Apply by"
+the round still open) that scroll by themselves, stop on hover or focus and
+can be swiped with reduced motion; "All programmes" opens `/deadlines`. On
+phones one row of cards only. Each card opens the programme on its
+university page (guests may see it). The list is `src/data/recently-verified.ts`
+(newest first; when a new faculty is verified, add it on top and drop the
+last one); today the 5 Nov 2026 batch: Medicine in English at Comenius
+University Bratislava, Charles University Plzeň and Jessenius Martin,
+Business Administration in English at ČZU Prague, Law at UPJŠ Košice. The
+map and logo are unchanged. Translated in ru/es/zh/hi.
 
 ## Phone home page: the map (2026-11-21)
 
@@ -667,6 +887,7 @@ profile statuses; example cards are labelled "Example").
 | EU/EEA/Swiss residence | Slovakia: notice of stay, registration, optional card, duties, for study and work (`src/data/slovakia-residents.ts`) | 2026-10-28 |
 | Current Slovak residents | Study residence (report new studies, gap, renewal), other purpose (change of purpose to study), permanent/long-term (no new application) | 2026-10-28 |
 | Admission | Slovakia and Czechia · 2027/28 · Medicine 15, Law 7, Economics & Business 15, Computer Science +2 programmes (`src/data/verified-programs-fields.ts`, `src/data/verified-programs-sk-cz.ts`), policy `generic-2027` | 2026-11-05 |
+| Admission | Netherlands (6), Austria (1), Germany (3) · 2027/28 · see "Netherlands, Austria and Germany verified" above (`src/data/verified-programs-nl.ts`, `-at.ts`, `-de.ts`) | 2026-11-26 |
 | Other countries, fields, degrees, intakes | Not verified; shown as "Verification pending" | — |
 
 The catalog (`src/data/universities.json`, 2,598 institutions in 46

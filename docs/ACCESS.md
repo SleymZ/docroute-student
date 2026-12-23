@@ -2,6 +2,25 @@
 
 Owner decision 2026-11-05. Change only with the owner.
 
+**Open beta (relaunch 2026-12-23, `OPEN_BETA = true` in `src/lib/access.ts`):**
+everything is free and most of it works without an account. An account only
+stores things.
+
+| Feature | Guest | Account |
+| --- | --- | --- |
+| Timetable, every route and step, deadlines, universities, countries, stories | yes | yes |
+| Dates, PDF, PNG, calendar file, share picture | yes | yes |
+| Country quiz (`/match`) | yes, answers only in the address | yes, answers kept |
+| Ticking steps off | on this device | on every device |
+| My route (one per account), saved universities, writing a story | no, sent to sign-up | yes |
+
+Migration `20261223120000_open_beta.sql` makes `has_plus()` true for every
+signed-in account; My route cannot save without it.
+
+**When Plus goes on sale:** set `OPEN_BETA = false` and restore the plan check
+in `has_plus()` with a new migration. Everything below describes that state;
+plans, payments and their code are kept for it.
+
 **Free Plus month (owner decision 2026-11-18):** until 18 December 2026
 inclusive (`FREE_PLUS_UNTIL = 2026-12-19T00:00+01:00` in `src/lib/access.ts`,
 same date in `has_plus()`, migration `20261118120000_free_plus_month.sql`)
