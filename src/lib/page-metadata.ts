@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, localizedPath } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, localizedPath, type Locale } from "@/i18n/config";
 import { getLocale, getPathLocale, getT } from "@/i18n/server";
 
 // Title, description, canonical address and the addresses in the other
@@ -15,6 +15,7 @@ export async function pageMetadata({
   titleSuffix = "",
   imageParams = "",
   index = true,
+  locales = LOCALES,
 }: {
   /** The address without a language prefix. */
   path: string;
@@ -27,6 +28,8 @@ export async function pageMetadata({
   /** Answers for the share picture (a timetable). */
   imageParams?: string;
   index?: boolean;
+  /** The languages this page is complete in: only these are listed. */
+  locales?: readonly Locale[];
 }): Promise<Metadata> {
   const [t, locale, pathLocale] = await Promise.all([getT(), getLocale(), getPathLocale()]);
   const canonical = localizedPath(path, pathLocale ?? DEFAULT_LOCALE);
@@ -40,7 +43,7 @@ export async function pageMetadata({
     alternates: {
       canonical,
       languages: Object.fromEntries([
-        ...LOCALES.map((item) => [LOCALE_TAGS[item], localizedPath(path, item)]),
+        ...locales.map((item) => [LOCALE_TAGS[item], localizedPath(path, item)]),
         ["x-default", path],
       ]),
     },
@@ -53,7 +56,7 @@ export async function pageMetadata({
       images,
     },
     twitter: { card: "summary_large_image", title: shownTitle, description: shownDescription, images },
-    ...(index ? {} : { robots: { index: false, follow: true } }),
+    ...(index && locales.includes(pathLocale ?? DEFAULT_LOCALE) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

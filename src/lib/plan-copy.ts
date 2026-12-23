@@ -1,4 +1,5 @@
 import type { MovePurpose } from "@/data/move-purposes";
+import { LOCALES, type Locale } from "@/i18n/config";
 
 // Titles of the plan pages. Slovakia and Czechia, the countries with exact
 // dates, have their own wording, because people search for them by name and
@@ -79,5 +80,12 @@ export const LISTED_PLANS: ReadonlyArray<{ to: string; purpose: MovePurpose }> =
   { to: "CZ", purpose: "study" },
   { to: "CZ", purpose: "work" },
 ];
+
+/** Languages in which every step of a plan is translated. The other
+ *  languages show some steps in English, so search engines are not pointed
+ *  to them (tests/timetable-i18n.test.ts checks both lists). */
+export function planLocales(to: string, purpose: MovePurpose): readonly Locale[] {
+  return LISTED_PLANS.some((plan) => plan.to === to && plan.purpose === purpose) ? LOCALES : ["en", "ru"];
+}
 
 export const isListedPassport = (code: string) => (LISTED_PASSPORTS as readonly string[]).includes(code);

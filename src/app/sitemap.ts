@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
 import type { MovePurpose } from "@/data/move-purposes";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, localizedPath } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, localizedPath, type Locale } from "@/i18n/config";
 import { countryHref, countryPages } from "@/lib/country-list";
 import { indexableUniversityIds } from "@/lib/indexable-universities";
-import { LISTED_PASSPORTS, LISTED_PLANS } from "@/lib/plan-copy";
+import { LISTED_PASSPORTS, LISTED_PLANS, planLocales } from "@/lib/plan-copy";
 import { planPagePath } from "@/lib/plan-pages";
 import { hasPlanPage } from "@/lib/plan-steps";
 import { getSiteUrl } from "@/lib/site-url";
@@ -14,16 +14,21 @@ type Frequency = Entry["changeFrequency"];
 
 const PURPOSES: MovePurpose[] = ["study", "work", "family", "business"];
 
-/** A page in every language: one entry per address, each naming the others,
- *  so a search in Russian finds the Russian page. */
-function inEveryLanguage(path: string, changeFrequency: Frequency, priority: number): Entry[] {
+/** A page in every language it is complete in: one entry per address, each
+ *  naming the others, so a search in Russian finds the Russian page. */
+function inEveryLanguage(
+  path: string,
+  changeFrequency: Frequency,
+  priority: number,
+  locales: readonly Locale[] = LOCALES,
+): Entry[] {
   const siteUrl = getSiteUrl();
-  const address = (locale: (typeof LOCALES)[number]) => `${siteUrl}${localizedPath(path, locale)}`;
+  const address = (locale: Locale) => `${siteUrl}${localizedPath(path, locale)}`;
   const languages = {
-    ...Object.fromEntries(LOCALES.map((locale) => [LOCALE_TAGS[locale], address(locale)])),
+    ...Object.fromEntries(locales.map((locale) => [LOCALE_TAGS[locale], address(locale)])),
     "x-default": address(DEFAULT_LOCALE),
   };
-  return LOCALES.map((locale) => ({ url: address(locale), changeFrequency, priority, alternates: { languages } }));
+  return locales.map((locale) => ({ url: address(locale), changeFrequency, priority, alternates: { languages } }));
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -32,7 +37,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // "Studying in Slovakia" and, for the plans with exact dates, the same
   // page for the passports people search with.
   const plans = countryPages.flatMap((country) =>
-    PURPOSES.filter((purpose) => hasPlanPage(country.code, purpose)).map((purpose) => planPagePath(country.code, purpose)),
+    PURPOSES.filter((purpose) => hasPlanPage(country.code, purpose)).map((purpose) => ({
+      path: planPagePath(country.code, purpose),
+      locales: planLocales(country.code, purpose),
+    })),
   );
   const passportPlans = LISTED_PLANS.flatMap(({ to, purpose }) =>
     LISTED_PASSPORTS.map((from) => planPagePath(to, purpose, from)),
@@ -41,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...inEveryLanguage("/", "weekly", 1),
     ...inEveryLanguage("/deadlines", "daily", 0.9),
-    ...plans.flatMap((path) => inEveryLanguage(path, "weekly", 0.85)),
+    ...plans.flatMap(({ path, locales }) => inEveryLanguage(path, "weekly", 0.85, locales)),
     ...inEveryLanguage("/match", "monthly", 0.8),
     ...inEveryLanguage("/countries", "weekly", 0.8),
     ...inEveryLanguage("/explore", "weekly", 0.8),

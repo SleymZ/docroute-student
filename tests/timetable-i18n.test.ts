@@ -7,7 +7,7 @@ import { movePurposes } from "@/data/move-purposes";
 import { LOCALES } from "@/i18n/config";
 import { buildCatalog, lookup } from "@/i18n/translate";
 import { planSteps } from "@/lib/plan-steps";
-import { LISTED_PLANS } from "@/lib/plan-copy";
+import { planLocales } from "@/lib/plan-copy";
 import { buildTimetable, defaultDate, timetableDestinations } from "@/lib/timetable";
 
 const purposes = movePurposes.map((item) => item.id);
@@ -42,13 +42,12 @@ test("the timetable is complete in every language", () => {
   for (const { locale, catalog } of catalogs) assert.deepEqual(missing(texts, locale, catalog), []);
 });
 
-test("the steps of the plans listed for search are complete in every language, all plans in Russian", () => {
+test("every plan is complete in the languages it is listed in", () => {
   for (const { locale, catalog } of catalogs) {
     const texts: Array<string | null | undefined> = [];
-    const plans =
-      locale === "ru"
-        ? timetableDestinations().flatMap(({ code }) => purposes.map((purpose) => ({ to: code, purpose })))
-        : LISTED_PLANS;
+    const plans = timetableDestinations()
+      .flatMap(({ code }) => purposes.map((purpose) => ({ to: code, purpose })))
+      .filter(({ to, purpose }) => planLocales(to, purpose).includes(locale));
     for (const { to, purpose } of plans) {
       for (const from of PASSPORTS) {
         for (const stage of planSteps(from, to, purpose, today)?.stages ?? []) {

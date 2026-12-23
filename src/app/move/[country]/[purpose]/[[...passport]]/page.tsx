@@ -19,7 +19,7 @@ import { countryHref, findCountryPage } from "@/lib/country-list";
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { flagSrc } from "@/lib/flags";
 import { pageMetadata } from "@/lib/page-metadata";
-import { isListedPassport, LISTED_PASSPORTS, LISTED_PLANS, planCopy } from "@/lib/plan-copy";
+import { isListedPassport, LISTED_PASSPORTS, LISTED_PLANS, planCopy, planLocales } from "@/lib/plan-copy";
 import { countryFromSlug, passportFromSlug, planPagePath, purposeFromSlug } from "@/lib/plan-pages";
 import { hasPlanPage, planSteps, translatedSteps } from "@/lib/plan-steps";
 import { buildTimetable, detailedRouteHref, parseTimetableQuery, passportName } from "@/lib/timetable";
@@ -59,6 +59,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       "Every step in order, with the last day for each paper counted back from the day you move. Official sources, free, no account.",
     imageParams: new URLSearchParams({ from: plan.from ?? "ZZ", to: plan.to, for: plan.purpose }).toString(),
     index: listed(plan),
+    locales: planLocales(plan.to, plan.purpose),
   });
 }
 
