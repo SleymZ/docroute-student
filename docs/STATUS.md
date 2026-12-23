@@ -1,7 +1,69 @@
 # DocRoute — project status
 
-Last updated: 2026-11-24 (newly verified strip on / and /home, phone home map PR #116, country match and move profile PR #115, site polish PR #113, Next.js 16.4.6 PR #114, free Plus month PR #112, contact page PR #111, numbers under the map PR #110, entry page and home redesign PR #108, own domain PR #107, growth series PR #98–#105: link previews, sitemap, short links, deadlines page, clearer home, mobile sign-in, cheat-sheet videos). Keep this file factual: describe what exists and
-what was actually checked, not plans presented as done.
+Last updated: 2026-12-23 (relaunch: the timetable is the product). Keep this
+file factual: describe what exists and what was actually checked, not plans
+presented as done.
+
+## Relaunch: "Move to Europe on time" (2026-12-23)
+
+Mandate of the owner (2026-12-23): take over ads, function, design and
+structure, the main idea included. Why something had to change: the free
+Plus month ended on 18 December and Plus is not on sale, so dates, the
+checklist, PDF and My route were closed for everybody; a visitor needed
+seven steps before seeing anything useful.
+
+**Idea.** A person chooses passport, country, purpose and the day they want
+to be there, and gets a timetable at once: one date for every document,
+counted back from that day by the official rules. No account.
+
+**Home (`/`)** is the timetable itself (`src/app/page.tsx`,
+`src/components/timetable/*`, engine `src/lib/timetable.ts`). `/home`
+redirects to `/`. The old entry page, its map and the `docroute-visited`
+cookie are gone. Below it: universities that close first, decision times,
+country quiz, what we have checked, questions.
+
+- Kinds of timetable: `dated` (Slovakia, Czechia: every paper has a date),
+  `steps` (Austria, Germany, Switzerland, student residence in Poland:
+  checked steps without an official decision period), `links` (the official
+  page), `free` (EU/EEA/Swiss passports), `own`, `blocked` (the country does
+  not accept applications from this passport).
+- The dates come from the same rules as the detailed routes; tests compare
+  both (`tests/timetable.test.ts`).
+- The passport is preselected from the country of the connection
+  (`x-vercel-ip-country`), never stored (`src/lib/visitor.ts`).
+- Calendar file `/timetable.ics`, share picture `/api/timetable-image`
+  (1200×630; `size=story` 1080×1920, button "Save as picture"), share link.
+
+**Pages for search**: `/move/<country>/<purpose>[/<passport>]`, for example
+`/move/slovakia/study/kazakhstan`: the timetable, open deadlines and every
+step with its source. Listed: every plan with checked steps, and for
+Slovakia and Czechia study/work 30 passports (`src/lib/plan-copy.ts`);
+other passports work but are `noindex`. Every public page has an address per
+language (`/ru/…`, see docs/I18N.md) and hreflang; the sitemap names them.
+
+**Open beta**: `OPEN_BETA = true` in `src/lib/access.ts` opens every step,
+date, PDF, PNG and My route. Guests can use every route; an account only
+stores things. Plans and payments stay in the code. SQL for the owner:
+`20261223120000_open_beta.sql` (without it My route refuses to save).
+
+**Design**: a printed departures sheet. One yellow sheet per page
+(`--sheet` #ffd43b on ink #14181b, red line #c4421e), everything around it
+white or black; headings in Sofia Sans Condensed (`--font-sign`), text in
+Inter; the logo is unchanged. No eyebrow labels, no all-caps, no gradients,
+8 px corners. Three signs for what we know: red full stop = exact dates, red
+ring = checked steps, grey dash = official page. Shared layout of the inner
+pages: `src/components/page/Page.module.css`.
+
+**Included work that had its own PR**: #118 and #119 (Netherlands,
+Austria and Germany verified; the "newly verified" strip itself was dropped), #124 (statistics without cookies), #125 (home
+fixes), #126 (quick study check), #127 (profile page).
+
+**Languages**: all new texts, the timetable and the plans listed for search
+in five languages; every plan in Russian. Facts of single programmes and the
+legal pages stay in English.
+
+**Checked**: `npm test`, `npm run test:ssr`, `next build`; every page looked
+at in both themes at 1440 and 390 px; migration on local Postgres 16.
 
 ## What the product is
 

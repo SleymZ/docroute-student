@@ -1,15 +1,14 @@
 // The welcome email sent once after someone creates a DocRoute account
 // (owner request 2026-11-08). Plain HTML tables with inline styles, because
-// email apps ignore style sheets; colours follow the site's light theme
-// (cream page, coral accent #d4502f, ink #1c1b1f). Every language of the
-// site has its own text; the visitor's site language picks it.
+// email apps ignore style sheets. It looks like the site: one yellow sheet
+// (#ffd43b), ink (#14181b), white around it. Every language of the site has
+// its own text; the visitor's site language picks it.
 
-import type { Locale } from "@/i18n/config";
+import { localizedPath, type Locale } from "@/i18n/config";
 
 type Copy = {
   subject: string;
   preheader: string;
-  eyebrow: string;
   title: string;
   intro: string;
   stepsTitle: string;
@@ -24,56 +23,53 @@ type Copy = {
 
 const COPY: Record<Locale, Copy> = {
   en: {
-    subject: "Welcome to DocRoute — thank you for signing up",
-    preheader: "Your route to Europe, step by step, with official sources.",
-    eyebrow: "Welcome",
+    subject: "Welcome to DocRoute: make your timetable",
+    preheader: "Passport, country, date: you get the day for every document.",
     title: "Thank you for joining DocRoute",
-    intro: "We built DocRoute because the rules for moving to Europe are scattered across dozens of websites, often in a language you don't speak. Here they come together in one route, with a link to the official source for every step.",
+    intro: "The rules for moving to Europe are scattered across dozens of websites, often in a language you don't speak. DocRoute counts them back from the day you want to arrive, so every document has its date and a link to the official page.",
     stepsTitle: "Where to start",
     steps: [
-      ["Build your route", "Choose your citizenship and your goal — study, work, family or business — and see every step in order."],
-      ["Find a university", "2,598 universities in 46 countries, and a Top 100 with the last day to apply."],
-      ["Check your profile", "Compare your profile with admission rules: what is met, what still needs doing, what is missing."],
+      ["Make your timetable", "Choose your passport, country, purpose and date, and see the last day for every document."],
+      ["Check the application deadlines", "The last day to apply at the faculties we have checked, the soonest first."],
+      ["Keep your route in My route", "Save it and tick the steps off. They stay the same on every device."],
     ],
-    cta: "Open DocRoute",
-    beta: "DocRoute is a free beta. If a rule looks wrong or something is hard to understand, just reply to this email — it comes straight to us.",
+    cta: "Make my timetable",
+    beta: "DocRoute is a free beta. If a rule looks wrong or something is hard to understand, reply to this email. It comes straight to us.",
     sign: ["Good luck with your move,", "The DocRoute team"],
     disclaimer: "DocRoute is a preparation tool, not legal advice. Universities and authorities make every decision.",
     why: "You received this email once because you created an account on DocRoute.",
     privacy: "Privacy Policy",
   },
   ru: {
-    subject: "Добро пожаловать в DocRoute — спасибо за регистрацию",
-    preheader: "Ваш маршрут в Европу — шаг за шагом, с официальными источниками.",
-    eyebrow: "Добро пожаловать",
+    subject: "Добро пожаловать в DocRoute: составьте своё расписание",
+    preheader: "Паспорт, страна, дата — и у каждого документа есть свой день.",
     title: "Спасибо, что вы с DocRoute",
-    intro: "Мы сделали DocRoute, потому что правила переезда в Европу разбросаны по десяткам сайтов и часто написаны на языке, которого вы не знаете. Здесь они собраны в один маршрут, и у каждого шага есть ссылка на официальный источник.",
+    intro: "Правила переезда в Европу разбросаны по десяткам сайтов и часто написаны на языке, которого вы не знаете. DocRoute отсчитывает их назад от дня, когда вы хотите приехать: у каждого документа есть дата и ссылка на официальную страницу.",
     stepsTitle: "С чего начать",
     steps: [
-      ["Постройте маршрут", "Выберите гражданство и цель — учёба, работа, семья или бизнес — и увидите все шаги по порядку."],
-      ["Найдите вуз", "2 598 вузов в 46 странах и Топ-100 с последним днём подачи документов."],
-      ["Проверьте профиль", "Сравните свой профиль с правилами приёма: что выполнено, что ещё нужно сделать и чего не хватает."],
+      ["Составьте расписание", "Выберите паспорт, страну, цель и дату — и увидите последний день для каждого документа."],
+      ["Посмотрите сроки подачи", "Последний день подачи на факультеты, которые мы проверили, — от ближайшего."],
+      ["Сохраните маршрут в «Моём маршруте»", "Отмечайте сделанные шаги: отметки одинаковы на всех устройствах."],
     ],
-    cta: "Открыть DocRoute",
-    beta: "DocRoute — бесплатная бета. Если правило кажется неверным или что-то непонятно, просто ответьте на это письмо — оно придёт прямо к нам.",
+    cta: "Составить моё расписание",
+    beta: "DocRoute — бесплатная бета. Если правило кажется неверным или что-то непонятно, ответьте на это письмо: оно придёт прямо к нам.",
     sign: ["Удачи с переездом!", "Команда DocRoute"],
     disclaimer: "DocRoute — инструмент подготовки, а не юридическая консультация. Все решения принимают университеты и ведомства.",
     why: "Это письмо пришло один раз, потому что вы создали аккаунт в DocRoute.",
     privacy: "Политика конфиденциальности",
   },
   es: {
-    subject: "Te damos la bienvenida a DocRoute: gracias por registrarte",
-    preheader: "Tu ruta a Europa, paso a paso, con fuentes oficiales.",
-    eyebrow: "Te damos la bienvenida",
+    subject: "Te damos la bienvenida a DocRoute: haz tu calendario",
+    preheader: "Pasaporte, país, fecha: y cada documento tiene su día.",
     title: "Gracias por unirte a DocRoute",
-    intro: "Creamos DocRoute porque las normas para mudarse a Europa están repartidas en decenas de sitios web, a menudo en un idioma que no hablas. Aquí se reúnen en una sola ruta, con un enlace a la fuente oficial en cada paso.",
+    intro: "Las normas para mudarse a Europa están repartidas en decenas de sitios web, a menudo en un idioma que no hablas. DocRoute las cuenta hacia atrás desde el día en que quieres llegar: cada documento tiene su fecha y un enlace a la página oficial.",
     stepsTitle: "Por dónde empezar",
     steps: [
-      ["Crea tu ruta", "Elige tu ciudadanía y tu objetivo —estudios, trabajo, familia o negocios— y ve todos los pasos en orden."],
-      ["Encuentra universidad", "2598 universidades en 46 países y un Top 100 con el último día para solicitar."],
-      ["Revisa tu perfil", "Compara tu perfil con las normas de admisión: qué cumples, qué te queda por hacer y qué falta."],
+      ["Haz tu calendario", "Elige pasaporte, país, motivo y fecha, y mira el último día para cada documento."],
+      ["Mira los plazos de solicitud", "El último día para solicitar plaza en las facultades que hemos comprobado, empezando por el más cercano."],
+      ["Guarda tu ruta en Mi ruta", "Guárdala y marca los pasos. Quedan igual en todos tus dispositivos."],
     ],
-    cta: "Abrir DocRoute",
+    cta: "Hacer mi calendario",
     beta: "DocRoute es una beta gratuita. Si una norma parece incorrecta o algo no se entiende, responde a este correo: nos llega directamente.",
     sign: ["¡Suerte con tu mudanza!", "El equipo de DocRoute"],
     disclaimer: "DocRoute es una herramienta de preparación, no asesoría legal. Las universidades y las autoridades toman todas las decisiones.",
@@ -81,18 +77,17 @@ const COPY: Record<Locale, Copy> = {
     privacy: "Política de privacidad",
   },
   zh: {
-    subject: "欢迎来到 DocRoute，感谢你的注册",
-    preheader: "你的欧洲之路：一步一步，附官方来源。",
-    eyebrow: "欢迎",
+    subject: "欢迎来到 DocRoute：制作你的时间表",
+    preheader: "护照、国家、日期：每份材料都有办理日。",
     title: "感谢你加入 DocRoute",
-    intro: "我们做 DocRoute，是因为搬到欧洲的各种规定分散在几十个网站上，而且常常是你看不懂的语言。在这里，它们汇成一条路线，每一步都附有官方来源链接。",
+    intro: "搬到欧洲的规定分散在几十个网站上，而且常常是你看不懂的语言。DocRoute 从你想到达的那一天倒推：每份材料都有日期，并附官方页面链接。",
     stepsTitle: "从这里开始",
     steps: [
-      ["建立你的路线", "选择你的国籍和目的：留学、工作、家庭或创业，按顺序查看每一步。"],
-      ["找到大学", "46 个国家的 2598 所大学，以及附申请截止日的前 100 名榜单。"],
-      ["检查你的条件", "把你的条件和招生规定对比：哪些已满足，哪些待完成，哪些还缺少。"],
+      ["制作你的时间表", "选择护照、国家、目的和日期，查看每份材料的最后一天。"],
+      ["查看申请截止日", "我们核实过的院系的申请截止日，最近的排在前面。"],
+      ["把路线保存在“我的路线”", "保存后可勾选步骤，所有设备保持一致。"],
     ],
-    cta: "打开 DocRoute",
+    cta: "制作我的时间表",
     beta: "DocRoute 目前是免费测试版。如果某条规定看起来有误或难以理解，直接回复这封邮件即可，我们会收到。",
     sign: ["祝你搬家顺利！", "DocRoute 团队"],
     disclaimer: "DocRoute 是准备工具，不是法律意见。所有决定都由大学和主管部门作出。",
@@ -100,19 +95,18 @@ const COPY: Record<Locale, Copy> = {
     privacy: "隐私政策",
   },
   hi: {
-    subject: "DocRoute में आपका स्वागत है — रजिस्टर करने के लिए धन्यवाद",
-    preheader: "यूरोप का आपका मार्ग — कदम दर कदम, आधिकारिक स्रोतों के साथ।",
-    eyebrow: "स्वागत है",
+    subject: "DocRoute में आपका स्वागत है: अपनी समय-सारिणी बनाएँ",
+    preheader: "पासपोर्ट, देश, तारीख़: हर दस्तावेज़ का दिन मिल जाता है।",
     title: "DocRoute से जुड़ने के लिए धन्यवाद",
-    intro: "हमने DocRoute इसलिए बनाया क्योंकि यूरोप जाने के नियम दर्जनों वेबसाइटों पर बिखरे होते हैं, अक्सर ऐसी भाषा में जो आप नहीं जानते। यहाँ वे एक मार्ग में जुड़ जाते हैं, और हर कदम के साथ आधिकारिक स्रोत का लिंक होता है।",
+    intro: "यूरोप जाने के नियम दर्जनों वेबसाइटों पर बिखरे होते हैं, अक्सर ऐसी भाषा में जो आप नहीं जानते। DocRoute उन्हें उस दिन से पीछे की ओर गिनता है जब आप पहुँचना चाहते हैं: हर दस्तावेज़ की तारीख़ और आधिकारिक पेज का लिंक मिलता है।",
     stepsTitle: "कहाँ से शुरू करें",
     steps: [
-      ["अपना मार्ग बनाएँ", "अपनी नागरिकता और मकसद चुनें — पढ़ाई, नौकरी, परिवार या बिज़नेस — और हर कदम क्रम से देखें।"],
-      ["यूनिवर्सिटी ढूँढें", "46 देशों की 2,598 यूनिवर्सिटी, और आवेदन की आख़िरी तारीख़ के साथ टॉप 100।"],
-      ["अपनी प्रोफ़ाइल जाँचें", "अपनी प्रोफ़ाइल को प्रवेश नियमों से मिलाएँ: क्या पूरा है, क्या अभी करना है और क्या कम है।"],
+      ["अपनी समय-सारिणी बनाएँ", "पासपोर्ट, देश, मक़सद और तारीख़ चुनें और हर दस्तावेज़ का आख़िरी दिन देखें।"],
+      ["आवेदन की अंतिम तिथियाँ देखें", "जिन फ़ैकल्टी को हमने जाँचा है, उनमें आवेदन का आख़िरी दिन, सबसे नज़दीकी पहले।"],
+      ["अपना रूट मेरा रूट में रखें", "उसे सहेजें और चरणों पर निशान लगाएँ। वे हर डिवाइस पर एक जैसे रहते हैं।"],
     ],
-    cta: "DocRoute खोलें",
-    beta: "DocRoute एक मुफ़्त बीटा है। अगर कोई नियम ग़लत लगे या कुछ समझ न आए, तो बस इस ईमेल का जवाब दें — यह सीधे हम तक पहुँचता है।",
+    cta: "मेरी समय-सारिणी बनाएँ",
+    beta: "DocRoute एक मुफ़्त बीटा है। अगर कोई नियम ग़लत लगे या कुछ समझ न आए, तो इस ईमेल का जवाब दें: यह सीधे हम तक पहुँचता है।",
     sign: ["आपके सफ़र के लिए शुभकामनाएँ,", "DocRoute टीम"],
     disclaimer: "DocRoute तैयारी का टूल है, कानूनी सलाह नहीं। हर फ़ैसला यूनिवर्सिटी और सरकारी विभाग करते हैं।",
     why: "आपको यह ईमेल एक बार मिला है क्योंकि आपने DocRoute पर खाता बनाया।",
@@ -121,7 +115,7 @@ const COPY: Record<Locale, Copy> = {
 };
 
 /** Where each step of the email leads. */
-const STEP_PATHS = ["/", "/explore/top", "/explore/profile"] as const;
+const STEP_PATHS = ["/", "/deadlines", "/my-route"] as const;
 
 export function welcomeCopy(locale: Locale): Copy {
   return COPY[locale] ?? COPY.en;
@@ -130,10 +124,8 @@ export function welcomeCopy(locale: Locale): Copy {
 const esc = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// The brand name always reads Doc + coral Route, also inside sentences.
-const brand = (value: string) =>
-  esc(value).replace(/DocRoute/g, 'Doc<span style="color:#d4502f">Route</span>');
-
+// The condensed display face of the site where a phone has a similar one.
+const SIGN_FONT = "'Sofia Sans Condensed','Avenir Next Condensed','Roboto Condensed','Arial Narrow',Inter,Arial,sans-serif";
 const FONT = "Inter,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','PingFang SC','Microsoft YaHei',Arial,sans-serif";
 
 export function welcomeEmail(locale: Locale, siteUrl: string) {
@@ -141,16 +133,18 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
   const site = siteUrl.replace(/\/$/, "");
   const lang = locale === "zh" ? "zh-Hans" : locale;
 
+  // Links open in the language of the email.
+  const link = (path: string) => `${site}${localizedPath(path, locale)}`;
+
   const steps = c.steps
-    .map(([title, text], i) => `
-        <tr>
-          <td valign="top" width="44" style="padding:0 0 18px 0">
-            <div style="width:32px;height:32px;border-radius:16px;background:#fbe9e3;color:#d4502f;font:700 15px/32px ${FONT};text-align:center">${i + 1}</div>
-          </td>
-          <td valign="top" style="padding:4px 0 18px 0;font:400 15px/1.55 ${FONT};color:#4a4650">
-            <a href="${site}${STEP_PATHS[i]}" style="font-weight:700;color:#1c1b1f;text-decoration:none">${esc(title)}</a><br>${esc(text)}
-          </td>
-        </tr>`)
+    .map(
+      ([title, text], i) => `
+              <tr>
+                <td style="padding:14px 0;border-bottom:1px solid #d9dddd;font:400 15px/1.5 ${FONT};color:#3f474b">
+                  <a href="${link(STEP_PATHS[i])}" style="font-weight:700;color:#14181b;text-decoration:underline">${esc(title)}</a><br>${esc(text)}
+                </td>
+              </tr>`,
+    )
     .join("");
 
   const html = `<!DOCTYPE html>
@@ -161,43 +155,47 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
 <meta name="color-scheme" content="light">
 <title>${esc(c.subject)}</title>
 </head>
-<body style="margin:0;padding:0;background:#f3efe8">
+<body style="margin:0;padding:0;background:#ffffff">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3efe8">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
   <tr>
-    <td align="center" style="padding:32px 16px">
+    <td align="center" style="padding:28px 16px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
         <tr>
-          <td style="padding:0 4px 20px 4px">
-            <a href="${site}/" style="text-decoration:none">
+          <td style="padding:0 0 18px 0">
+            <a href="${link("/")}" style="text-decoration:none">
               <img src="${site}/email/docroute-logo.png" width="40" height="40" alt="" style="vertical-align:middle;border:0">
-              <span style="vertical-align:middle;font:800 22px ${FONT};letter-spacing:-0.02em;color:#1c1b1f;padding-left:8px">Doc<span style="color:#d4502f">Route</span></span>
+              <span style="vertical-align:middle;font:800 22px ${FONT};letter-spacing:-0.02em;color:#14181b;padding-left:8px">Doc<span style="color:#d4502f">Route</span></span>
             </a>
           </td>
         </tr>
         <tr>
-          <td style="background:#fffdf9;border:1px solid #e6dfd4;border-radius:20px;padding:36px 32px">
-            <div style="font:700 12px ${FONT};letter-spacing:0.14em;text-transform:uppercase;color:#d4502f">${esc(c.eyebrow)}</div>
-            <h1 style="margin:10px 0 16px 0;font:800 28px/1.2 ${FONT};letter-spacing:-0.02em;color:#1c1b1f">${brand(c.title)}</h1>
-            <p style="margin:0 0 26px 0;font:400 16px/1.6 ${FONT};color:#4a4650">${esc(c.intro)}</p>
-            <div style="margin:0 0 14px 0;font:700 16px ${FONT};color:#1c1b1f">${esc(c.stepsTitle)}</div>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${steps}
-            </table>
-            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 28px 0">
+          <td style="background:#ffd43b;border-radius:3px;padding:30px 28px">
+            <h1 style="margin:0;font:800 30px/1.1 ${SIGN_FONT};color:#14181b">${esc(c.title)}</h1>
+            <div style="height:6px;margin:16px 0;background:#14181b;font-size:0;line-height:0">&nbsp;</div>
+            <p style="margin:0 0 22px 0;font:400 16px/1.55 ${FONT};color:#14181b">${esc(c.intro)}</p>
+            <table role="presentation" cellpadding="0" cellspacing="0">
               <tr>
-                <td style="border-radius:999px;background:#d4502f">
-                  <a href="${site}/" style="display:inline-block;padding:14px 30px;font:700 16px ${FONT};color:#ffffff;text-decoration:none;border-radius:999px">${esc(c.cta)} &rarr;</a>
+                <td style="border-radius:8px;background:#14181b">
+                  <a href="${link("/")}" style="display:inline-block;padding:14px 24px;font:700 16px ${FONT};color:#ffffff;text-decoration:none">${esc(c.cta)}</a>
                 </td>
               </tr>
             </table>
-            <div style="background:#fbf1ec;border-radius:14px;padding:16px 18px;font:400 14px/1.55 ${FONT};color:#4a4650">${esc(c.beta)}</div>
-            <p style="margin:26px 0 0 0;font:400 15px/1.6 ${FONT};color:#1c1b1f">${esc(c.sign[0])}<br><strong>${brand(c.sign[1])}</strong></p>
           </td>
         </tr>
         <tr>
-          <td style="padding:20px 8px 0 8px;font:400 12px/1.6 ${FONT};color:#8a8590">
+          <td style="padding:28px 0 0 0">
+            <h2 style="margin:0 0 6px 0;font:800 20px/1.2 ${SIGN_FONT};color:#14181b">${esc(c.stepsTitle)}</h2>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:3px solid #14181b">${steps}
+            </table>
+            <p style="margin:22px 0 0 0;font:400 15px/1.6 ${FONT};color:#3f474b">${esc(c.beta)}</p>
+            <p style="margin:22px 0 0 0;font:400 15px/1.6 ${FONT};color:#14181b">${esc(c.sign[0])}<br><strong>${esc(c.sign[1])}</strong></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:26px 0 0 0;font:400 12px/1.6 ${FONT};color:#5b6468">
             ${esc(c.disclaimer)}<br>${esc(c.why)}<br>
-            <a href="${site}/privacy" style="color:#8a8590">${esc(c.privacy)}</a> &middot; <a href="mailto:docroutestu@gmail.com" style="color:#8a8590">docroutestu@gmail.com</a>
+            <a href="${link("/privacy")}" style="color:#5b6468">${esc(c.privacy)}</a>, <a href="mailto:docroutestu@gmail.com" style="color:#5b6468">docroutestu@gmail.com</a>
           </td>
         </tr>
       </table>
@@ -213,9 +211,8 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
     c.intro,
     "",
     `${c.stepsTitle}:`,
-    ...c.steps.map(([title, body], i) => `${i + 1}. ${title} — ${body}\n   ${site}${STEP_PATHS[i]}`),
-    "",
-    `${c.cta}: ${site}/`,
+    ...c.steps.map(([title, body], i) => `${title}. ${body}\n${link(STEP_PATHS[i])}\n`),
+    `${c.cta}: ${link("/")}`,
     "",
     c.beta,
     "",
@@ -225,7 +222,7 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
     "—",
     c.disclaimer,
     c.why,
-    `${c.privacy}: ${site}/privacy`,
+    `${c.privacy}: ${link("/privacy")}`,
   ].join("\n");
 
   return { subject: c.subject, html, text };

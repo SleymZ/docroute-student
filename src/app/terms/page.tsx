@@ -190,9 +190,11 @@ export default function TermsPage() {
       <h2>5. Your account</h2>
       <ul>
         <li>
-          You may browse universities and stories without an account. Building
-          a route needs a free account; Plus adds the features listed on the
-          Plans page (/plus).
+          You may use timetables, routes and every other page without an
+          account. An account stores things for you: a route in My route,
+          saved universities, the steps you tick off on every device, your
+          stories and comments. The page <Link href="/plus">What is free</Link>{" "}
+          lists both.
         </li>
         <li>
           You must be at least {minimumAccountAge} years old to create an

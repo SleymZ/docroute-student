@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarPlus, ListChecks, TriangleAlert } from "lucide-react";
+import { CalendarPlus, ImageDown, ListChecks, TriangleAlert } from "lucide-react";
 
 import type { MovePurpose } from "@/data/move-purposes";
 import type { RestrictionNote } from "@/data/russia-belarus";
@@ -70,6 +70,8 @@ export function TimetableSheet({
   };
   const calendar = new URLSearchParams(params);
   calendar.set("lang", locale);
+  // A poster for a phone story, with the visitor's own dates.
+  const poster = new URLSearchParams([...params, ["size", "story"], ["lang", locale]]);
   const blocked = kind === "blocked";
 
   return (
@@ -165,6 +167,12 @@ export function TimetableSheet({
             <CalendarPlus size={18} aria-hidden="true" />
             Add to my calendar
           </a>
+          {kind === "dated" || kind === "steps" ? (
+            <a href={`/api/timetable-image?${poster.toString()}`} download="docroute-timetable.png" className={styles.secondary}>
+              <ImageDown size={18} aria-hidden="true" />
+              Save as picture
+            </a>
+          ) : null}
           <ShareTimetable
             path={`${localizedPath(basePath, locale)}?${params.toString()}`}
             title="My timetable for moving to Europe"

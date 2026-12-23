@@ -1,3 +1,6 @@
+/** @jsxImportSource react */
+// Plain React here: the site's own JSX runtime (@/i18n) wraps text in a
+// client component, which the image renderer cannot draw.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -28,7 +31,9 @@ const purposeNames = { study: "Study", work: "Work", family: "Family", business:
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const lang = params.get("lang");
-  const locale: Locale = isLocale(lang) ? lang : "en";
+  // The renderer does not shape Devanagari, so Hindi gets the English
+  // picture. Chinese characters come from the renderer's own fallback font.
+  const locale: Locale = isLocale(lang) && lang !== "hi" ? lang : "en";
   const catalog = catalogFor(locale);
   const t = (text: string) => translateText(catalog, text);
   const story = params.get("size") === "story";
@@ -49,7 +54,8 @@ export async function GET(request: NextRequest) {
           flexDirection: "column",
           width: "100%",
           height: "100%",
-          padding: story ? "110px 72px 100px" : "46px 60px 40px",
+          // A story keeps its first and last tenth for the app's own buttons.
+          padding: story ? "210px 72px 230px" : "46px 60px 40px",
           background: YELLOW,
           color: INK,
           fontFamily: "Sofia, SofiaCyrillic",
@@ -108,13 +114,35 @@ function pickStops(stops: readonly Stop[], room: number): Stop[] {
   return [...before.slice(0, room - 1 - tail), stops[arrival], ...after.slice(0, tail)];
 }
 
+/** The largest size at which both names fit on one line, or, for long
+ *  names, a size at which they wrap onto two. */
+function titleSize(names: string, room: number, largest: number): number {
+  // Average advance of the bold condensed letters; Chinese ones are square.
+  const wide = [...names].reduce((sum, letter) => sum + (/[\u3000-\u9fff]/.test(letter) ? 1 : 0.44), 0);
+  const oneLine = Math.floor(room / wide);
+  return oneLine >= largest * 0.72 ? Math.min(largest, oneLine) : Math.round(largest * 0.9);
+}
+
 function Sheet({ timetable, t, locale, story }: { timetable: Timetable; t: Translate; locale: Locale; story: boolean }) {
   const { query } = timetable;
   const stops = pickStops(timetable.stops, story ? 9 : 5);
-  const size = story ? { title: 104, sub: 46, row: 54, date: 54, gap: 26, when: 330 } : { title: 84, sub: 36, row: 38, date: 38, gap: 11, when: 290 };
+  const size = story
+    ? // Fewer steps get taller rows, so the poster is always full.
+      { title: 112, sub: 50, row: 56, date: 56, gap: Math.max(24, Math.min(54, Math.round((1050 / stops.length - 62) / 2))), when: 340 }
+    : { title: 84, sub: 36, row: 38, date: 38, gap: 10, when: 290 };
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", fontSize: size.title, fontWeight: 800, lineHeight: 1 }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          // The arrow and its margins take 136 and 118 pixels.
+          fontSize: titleSize(`${t(timetable.fromName)}${t(timetable.toName)}`, story ? 936 - 136 : 1080 - 118, size.title),
+          fontWeight: 800,
+          lineHeight: 1,
+        }}
+      >
         <span style={{ marginRight: 26 }}>{t(timetable.fromName)}</span>
         <svg width={story ? 84 : 66} height={story ? 50 : 40} viewBox="0 0 66 40" style={{ marginRight: 26 }}>
           <path d="M0 20H58M40 4L58 20L40 36" fill="none" stroke={LINE} strokeWidth="9" />

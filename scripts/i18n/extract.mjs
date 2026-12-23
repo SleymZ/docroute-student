@@ -7,7 +7,7 @@ import path from "node:path";
 import ts from "typescript";
 
 const root = process.env.REPO_ROOT ?? process.cwd();
-const skipFiles = [/src\/data\/universities\.json$/, /src\/i18n\//, /\.test\.ts$/, /src\/app\/api\//, /src\/lib\/supabase\//];
+const skipFiles = [/src\/data\/universities\.json$/, /src\/i18n\//, /\.test\.ts$/, /src\/app\/api\/(?!timetable-image)/, /src\/lib\/supabase\//];
 // Properties whose values are names, identifiers or citations, not prose.
 const skipProps = new Set([
   "id", "key", "href", "url", "src", "slug", "className", "class", "style", "type", "name", "rel", "target", "method",

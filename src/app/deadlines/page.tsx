@@ -125,8 +125,11 @@ export default async function DeadlinesPage({ searchParams }: PageProps) {
   const rows = filterDeadlines(all, country, field ? FIELD_SLUGS[field] : null);
   const programmeCount = all.reduce((sum, row) => sum + row.programmes.length, 0);
   const months = [...new Set(rows.map((row) => monthKey(row.deadline)))];
+  // Russian adds "г." to a year; dates on the site go without it.
   const monthName = (month: string) =>
-    new Intl.DateTimeFormat(tag, { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00Z`));
+    new Intl.DateTimeFormat(tag, { timeZone: "UTC", month: "long", year: "numeric" })
+      .format(new Date(`${month}-01T00:00:00Z`))
+      .replace(/\s?г\.$/, "");
 
   return (
     <main>

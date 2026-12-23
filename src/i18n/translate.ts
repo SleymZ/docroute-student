@@ -82,6 +82,10 @@ export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
 const DATE_DMY = /^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)( \d{4})?$/;
 const DATE_MY = /^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/;
 
+/** Intl writes "1 сентября 2027 г."; the site writes dates without the
+ *  abbreviation, which would also double the full stop of a sentence. */
+const plainDate = (text: string) => text.replace(/\s?г\.$/, "");
+
 function translateDate(catalog: Catalog, text: string): string | null {
   let match = DATE_DMY.exec(text);
   if (match) {
@@ -89,17 +93,19 @@ function translateDate(catalog: Catalog, text: string): string | null {
     const month = catalog.months.get(match[2])!;
     const year = match[3] ? Number(match[3]) : 2000;
     const date = new Date(Date.UTC(year, month, day));
-    return new Intl.DateTimeFormat(catalog.dateTag, {
-      day: "numeric",
-      month: "long",
-      ...(match[3] ? { year: "numeric" } : {}),
-      timeZone: "UTC",
-    }).format(date);
+    return plainDate(
+      new Intl.DateTimeFormat(catalog.dateTag, {
+        day: "numeric",
+        month: "long",
+        ...(match[3] ? { year: "numeric" } : {}),
+        timeZone: "UTC",
+      }).format(date),
+    );
   }
   match = DATE_MY.exec(text);
   if (match) {
     const date = new Date(Date.UTC(Number(match[2]), catalog.months.get(match[1])!, 1));
-    return new Intl.DateTimeFormat(catalog.dateTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+    return plainDate(new Intl.DateTimeFormat(catalog.dateTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(date));
   }
   return null;
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { LOCALES } from "@/i18n/config";
+import { LOCALES, localizedPath } from "@/i18n/config";
 import { sendWelcomeIfNew, WELCOME_WINDOW_MS, type WelcomeMail } from "@/lib/welcome";
 import { welcomeCopy, welcomeEmail } from "@/lib/welcome-email";
 
@@ -13,9 +13,11 @@ test("the welcome email exists in every site language with working links", () =>
     const copy = welcomeCopy(locale);
     assert.ok(mail.subject.length > 10, locale);
     assert.equal(copy.steps.length, 3, locale);
-    for (const path of ["/", "/explore/top", "/explore/profile", "/privacy", "/email/docroute-logo.png"]) {
-      assert.ok(mail.html.includes(SITE + path), `${locale}: ${path}`);
+    for (const path of ["/", "/deadlines", "/my-route", "/privacy"]) {
+      // Links open in the language of the email.
+      assert.ok(mail.html.includes(`href="${SITE}${localizedPath(path, locale)}"`), `${locale}: ${path}`);
     }
+    assert.ok(mail.html.includes(`${SITE}/email/docroute-logo.png`), locale);
     assert.ok(!mail.html.includes(SITE + "//"), `${locale}: double slash`);
     assert.ok(mail.text.includes(SITE), locale);
     assert.ok(mail.html.includes("docroutestu@gmail.com"), locale);

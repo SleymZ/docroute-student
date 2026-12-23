@@ -56,7 +56,7 @@ const dataRows = [
     kept: "Until you delete it or your account. Stories and comments we decline or hide stay visible only to you until you delete them. Comments you wrote on a story are removed when its author deletes the story.",
   },
   {
-    what: "Answers to route questions and your move date while you build a route. These live in the page address (URL) and on your device; we save them in our database only when you confirm the route as My route (see above).",
+    what: "Answers to route questions and your move date while you build a route. These live in the page address (URL) and on your device; we save them in our database only when you confirm the route as My route (see above). On the home page a passport is preselected from the country of your internet connection, which our host adds to the request; it is not stored and you can change it.",
     why: "So the route can be built, reopened and shared as a link.",
     basis: "Contract (Art. 6(1)(b)).",
     kept: "Not stored by us, apart from technical logs below.",
