@@ -95,6 +95,11 @@ function Row({ row, locale }: { row: FacultyDeadline; locale: Locale }) {
             </li>
           ) : null}
           {row.laterRound ? <li>Later round</li> : null}
+          {row.nextRound ? (
+            <li>
+              Next round until <span translate="no">{shortDay(row.nextRound, locale)}</span>
+            </li>
+          ) : null}
         </ul>
       </div>
       <div className={styles.links}>

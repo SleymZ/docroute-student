@@ -2732,14 +2732,12 @@
 "Timetables, steps, deadlines and files work without one. <0/>": "Расписания, шаги, сроки и файлы работают и без него. <0/>",
 "Trade office": "Ремесленное управление",
 "Universities in Europe": "Университеты Европы",
-"Universities that close first": "Университеты, которые закрываются первыми",
 "Universities:": "Университетов:",
 "University": "Университет",
 "until applications close": "до конца приёма заявлений",
 "until the business papers must be ready": "до готовности бизнес-документов",
 "until the contract must be signed": "до подписания договора",
 "until the family papers must be ready": "до готовности семейных документов",
-"until the first faculty closes": "до закрытия первого факультета",
 "until the last day to apply for residence": "до последнего дня подачи на ВНЖ",
 "until the last entrance date": "до последнего вступительного экзамена",
 "until the next step": "до следующего шага",
@@ -5020,5 +5018,8 @@
 "Verified for 2027/28: build the route from the home page.": "Проверено на 2027/28: постройте маршрут на главной.",
 "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.": "Правила приёма на следующий год ещё не вышли. Откройте университет, чтобы для ориентира посмотреть правила прошлого года.",
 "DocRoute has checked programmes here. Build a route to see the requirements for your profile.": "Здесь есть программы, которые проверил DocRoute. Постройте маршрут, чтобы увидеть требования для вашего профиля.",
-"Rules not published yet": "Правила ещё не опубликованы"
+"Rules not published yet": "Правила ещё не опубликованы",
+"Nearest application deadlines": "Ближайшие сроки подачи",
+"Next round until <0/>": "Следующий тур до <0/>",
+"until the first application deadline": "до первого срока подачи"
 }

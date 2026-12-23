@@ -24,7 +24,7 @@ export function HomeDeadlines({ today, locale }: { today: string; locale: Locale
   return (
     <section className={styles.section} aria-labelledby="home-deadlines">
       <div className={styles.heading}>
-        <h2 id="home-deadlines">Universities that close first</h2>
+        <h2 id="home-deadlines">Nearest application deadlines</h2>
         <p>
           {all.length} application deadlines are still open for autumn 2027. We read each one on the faculty&apos;s own
           page.
@@ -50,8 +50,13 @@ export function HomeDeadlines({ today, locale }: { today: string; locale: Locale
                   <Image src={flagSrc(row.countryCode)} alt="" width={20} height={15} unoptimized />
                   <span>{row.category}</span>, <span>{row.city}</span>
                 </span>
-                <span className={styles.left} translate="no">
-                  {daysText(row.daysLeft, locale)}
+                <span className={styles.left}>
+                  <span translate="no">{daysText(row.daysLeft, locale)}</span>
+                  {row.nextRound ? (
+                    <small>
+                      Next round until <span translate="no">{shortDay(row.nextRound, locale)}</span>
+                    </small>
+                  ) : null}
                 </span>
               </Link>
               {/* The licences ask for the author, the licence and a link. */}

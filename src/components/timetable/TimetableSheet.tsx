@@ -31,7 +31,7 @@ const purposeNames: Record<MovePurpose, string> = {
 /** What the big number in the corner counts down to. */
 const nextTexts: Record<string, string> = {
   apply: "until applications close",
-  "apply-first": "until the first faculty closes",
+  "apply-first": "until the first application deadline",
   entrance: "until the last entrance date",
   "record-opens": "until you can order the criminal record",
   vacancy: "until your employer must report the job",

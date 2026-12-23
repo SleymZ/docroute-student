@@ -2732,14 +2732,12 @@
 "Timetables, steps, deadlines and files work without one. <0/>": "Los calendarios, pasos, plazos y archivos funcionan sin ella. <0/>",
 "Trade office": "Oficina de licencias",
 "Universities in Europe": "Universidades de Europa",
-"Universities that close first": "Universidades que cierran primero",
 "Universities:": "Universidades:",
 "University": "Universidad",
 "until applications close": "hasta que cierren las solicitudes",
 "until the business papers must be ready": "hasta que deban estar listos los papeles del negocio",
 "until the contract must be signed": "hasta que haya que firmar el contrato",
 "until the family papers must be ready": "hasta que deban estar listos los papeles de familia",
-"until the first faculty closes": "hasta que cierre la primera facultad",
 "until the last day to apply for residence": "hasta el último día para solicitar la residencia",
 "until the last entrance date": "hasta la última prueba de acceso",
 "until the next step": "hasta el siguiente paso",
@@ -3226,5 +3224,8 @@
 "Verified for 2027/28: build the route from the home page.": "Comprobado para 2027/28: crea la ruta en la página de inicio.",
 "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.": "Las reglas de admisión para el próximo curso aún no se han publicado. Abre la universidad para ver las del año pasado como orientación.",
 "DocRoute has checked programmes here. Build a route to see the requirements for your profile.": "DocRoute ha comprobado programas aquí. Crea una ruta para ver los requisitos según tu perfil.",
-"Rules not published yet": "Reglas aún no publicadas"
+"Rules not published yet": "Reglas aún no publicadas",
+"Nearest application deadlines": "Próximos plazos de solicitud",
+"Next round until <0/>": "Siguiente ronda hasta el <0/>",
+"until the first application deadline": "hasta el primer plazo de solicitud"
 }

@@ -2732,14 +2732,12 @@
 "Timetables, steps, deadlines and files work without one. <0/>": "समय-सारिणी, चरण, अंतिम तिथियाँ और फ़ाइलें बिना खाते के चलती हैं। <0/>",
 "Trade office": "ट्रेड कार्यालय",
 "Universities in Europe": "यूरोप की यूनिवर्सिटी",
-"Universities that close first": "सबसे पहले बंद होने वाली यूनिवर्सिटी",
 "Universities:": "यूनिवर्सिटी:",
 "University": "यूनिवर्सिटी",
 "until applications close": "आवेदन बंद होने तक",
 "until the business papers must be ready": "व्यवसाय के कागज़ तैयार होने तक",
 "until the contract must be signed": "अनुबंध पर हस्ताक्षर होने तक",
 "until the family papers must be ready": "परिवार के कागज़ तैयार होने तक",
-"until the first faculty closes": "पहली फ़ैकल्टी के बंद होने तक",
 "until the last day to apply for residence": "निवास के आवेदन के आख़िरी दिन तक",
 "until the last entrance date": "आख़िरी प्रवेश परीक्षा तक",
 "until the next step": "अगले चरण तक",
@@ -3226,5 +3224,8 @@
 "Verified for 2027/28: build the route from the home page.": "2027/28 के लिए जाँचा हुआ: होम पेज से रूट बनाएँ।",
 "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation.": "अगले सत्र के प्रवेश नियम अभी नहीं आए हैं। अंदाज़े के लिए पिछले साल के नियम देखने को यूनिवर्सिटी खोलें।",
 "DocRoute has checked programmes here. Build a route to see the requirements for your profile.": "यहाँ के कुछ कोर्स DocRoute ने जाँचे हैं। अपनी प्रोफ़ाइल की शर्तें देखने के लिए रूट बनाएँ।",
-"Rules not published yet": "नियम अभी प्रकाशित नहीं"
+"Rules not published yet": "नियम अभी प्रकाशित नहीं",
+"Nearest application deadlines": "आवेदन की नज़दीकी अंतिम तिथियाँ",
+"Next round until <0/>": "अगला चरण <0/> तक",
+"until the first application deadline": "पहली आवेदन तिथि तक"
 }

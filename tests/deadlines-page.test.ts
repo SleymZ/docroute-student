@@ -48,12 +48,14 @@ test("only verified programmes are listed, never coming-soon ones", () => {
 
 test("a closed deadline drops out, or moves to a later round", () => {
   const program = verifiedPrograms[0];
-  assert.deepEqual(openDeadline(program, "2026-11-16"), { deadline: program.application.deadline, laterRound: false });
+  assert.deepEqual(openDeadline(program, "2026-11-16"), { deadline: program.application.deadline, laterRound: false, nextRound: null });
   const withRound = {
     ...program,
     application: { ...program.application, deadline: "2027-03-31", laterRounds: [{ deadline: "2027-06-30", admissionDate: "2027-07-10" }] },
   };
-  assert.deepEqual(openDeadline(withRound, "2027-04-01"), { deadline: "2027-06-30", laterRound: true });
+  assert.deepEqual(openDeadline(withRound, "2027-04-01"), { deadline: "2027-06-30", laterRound: true, nextRound: null });
+  // While the first round is open, the next one is named: it is not the last chance.
+  assert.equal(openDeadline(withRound, "2026-12-01")?.nextRound, "2027-06-30");
   assert.equal(openDeadline(withRound, "2027-07-01"), null);
   assert.equal(upcomingFacultyDeadlines(verifiedPrograms, "2030-01-01").length, 0);
 });
