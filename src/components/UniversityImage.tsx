@@ -310,11 +310,6 @@ export function UniversityImage({
         />
       )}
 
-      <div
-        className={styles.overlay}
-        aria-hidden="true"
-      />
-
       {isCountryFallback && (
         <span className={styles.visualLabel}>
           {activeMedia?.label ??
