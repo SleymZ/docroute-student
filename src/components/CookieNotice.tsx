@@ -26,29 +26,12 @@ export function CookieNotice() {
   if (chosen) return null;
 
   return (
-    <aside
-      className={styles.notice}
-      aria-labelledby="cookie-notice-title"
-      role="region"
-    >
-      <div className={styles.text}>
-        <p id="cookie-notice-title" className={styles.title}>
-          Cookies on DocRoute
-        </p>
-        <p className={styles.long}>
-          We use only necessary cookies, to keep you signed in and remember
-          your progress. To improve the site we count visits with anonymous
-          statistics that use no cookies (Vercel Web Analytics); choose
-          &ldquo;Necessary only&rdquo; to turn them off. No ads, no tracking
-          across sites. <Link href="/cookies">Details and settings</Link>
-        </p>
-        {/* Phones: the same facts in one line, so the banner does not cover
-            a third of the screen. */}
-        <p className={styles.short}>
-          Necessary cookies only, plus anonymous statistics without cookies.
-          No ads. <Link href="/cookies">Details</Link>
-        </p>
-      </div>
+    <aside className={styles.notice} aria-label="Cookies on DocRoute" role="region">
+      {/* One line, so it does not cover the timetable. The Cookies page
+          explains both choices and lets people change them. */}
+      <p className={styles.text}>
+        Necessary cookies only, plus anonymous statistics without cookies. No ads. <Link href="/cookies">Details</Link>
+      </p>
       <div className={styles.buttons}>
         <button type="button" onClick={() => saveCookieConsent("necessary")}>
           Necessary only

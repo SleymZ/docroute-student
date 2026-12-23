@@ -104,12 +104,12 @@ test("people reach the operator by the private mailbox, not public GitHub issues
   assert.ok(contact.isEmail);
 });
 
-test("on phones the cookie banner is one short line with the same facts and equal buttons", () => {
+test("the cookie banner is one short line with equal buttons on every screen", () => {
   const notice = readFileSync(join(root, "src/components/CookieNotice.tsx"), "utf8");
-  assert.match(notice, /className=\{styles\.short\}[\s\S]*Necessary cookies only, plus anonymous statistics without cookies\.\s+No ads\./);
+  assert.match(notice, /Necessary cookies only, plus anonymous statistics without cookies\. No ads\. <Link href="\/cookies">Details<\/Link>/);
   assert.match(notice, /Necessary only[\s\S]*Accept all/);
   const css = readFileSync(join(root, "src/components/CookieNotice.module.css"), "utf8");
-  assert.match(css, /@media \(max-width: 520px\)[\s\S]*\.text \.long \{\s*display: none;/);
+  assert.match(css, /\.buttons \{[^}]*grid-template-columns: 1fr 1fr;/);
 });
 
 test("on phones the sign-up form comes before what an account is for", () => {
@@ -125,7 +125,7 @@ test("the sign-up page says that the plan itself needs no account", () => {
   assert.doesNotMatch(screen, /needs a free account/);
 });
 
-test("the short phone cookie text is translated in every site language", async () => {
+test("the cookie text is translated in every site language", async () => {
   const key = "Necessary cookies only, plus anonymous statistics without cookies. No ads. <0/>";
   for (const lang of ["ru", "es", "zh", "hi"]) {
     const catalog = JSON.parse(readFileSync(join(root, `src/i18n/catalogs/${lang}.json`), "utf8"));

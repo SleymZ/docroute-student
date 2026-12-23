@@ -1,28 +1,23 @@
 .notice {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 60;
-  display: grid;
-  gap: 12px;
-  max-width: min(460px, calc(100vw - 32px));
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 10px max(var(--page-gutter), calc((100vw - var(--page-width)) / 2));
+  border-top: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
 }
 
-.text p {
+.text {
   margin: 0;
   font-size: 14.5px;
-  line-height: 1.5;
-}
-
-.text .title {
-  margin-bottom: 4px;
-  font-size: 15.5px;
-  font-weight: 700;
+  line-height: 1.45;
 }
 
 .text a {
@@ -32,6 +27,7 @@
 
 .buttons {
   display: grid;
+  flex: none;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
@@ -39,7 +35,7 @@
 /* Equal size and weight: refusing must be as easy as accepting. */
 .buttons button {
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: transparent;
@@ -54,35 +50,15 @@
   background: var(--panel-light);
 }
 
-.text .short {
-  display: none;
-}
-
-@media (max-width: 520px) {
+@media (max-width: 760px) {
   .notice {
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
+    display: grid;
     gap: 8px;
-    max-width: none;
-    padding: 12px;
-  }
-
-  .text .title {
-    display: none;
-  }
-
-  .text .long {
-    display: none;
-  }
-
-  .text .short {
-    display: block;
-    font-size: 14.5px;
+    padding: 10px var(--page-gutter) 12px;
   }
 
   .buttons button {
-    min-height: 38px;
+    padding: 0 6px;
   }
 }
 
