@@ -104,7 +104,8 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
   // is kept for a retry and the block says so).
   const saveChain = useRef<Promise<boolean>>(Promise.resolve(true));
   const [syncFailed, setSyncFailed] = useState(false);
-  // Saving to My route is a Plus feature (the database refuses it otherwise).
+  // Open to every account during the open beta (src/lib/access.ts); the
+  // database checks the same with has_plus().
   const needsSync =
     access.plus &&
     state.kind === "ready" &&
@@ -216,7 +217,7 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
         </span>
         <div className={styles.copy}>
           <strong>Is this your route?</strong>
-          <p>Confirm it to keep it in My route and come back to it any time. Confirming needs an account with Plus.</p>
+          <p>Confirm it to keep it in My route and come back to it any time. It needs a free account.</p>
         </div>
         <Link href={myRouteLoginHref(routePath)} className={styles.primary}>
           <LogIn size={15} aria-hidden="true" />
