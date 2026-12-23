@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
@@ -270,4 +272,21 @@ test("dates read naturally in every site language", () => {
   assert.equal(daysText(22, "ru"), "22 дня");
   assert.equal(daysText(25, "ru"), "25 дней");
   assert.equal(daysText(1, "en"), "1 day");
+});
+
+test("a university that decides within some weeks has no decision date", () => {
+  // Germany: Constructor, Saarland and Frankfurt School name no day, their
+  // data repeats the deadline.
+  const german = stop(plan("from=IN&to=DE&for=study&on=2027-09-01"), "entrance");
+  assert.equal(german.from ?? german.to ?? null, null);
+  assert.equal(german.when, "Some weeks after you apply");
+  // The Netherlands: only the faculties with a real date count.
+  const dutch = studyWindow("NL", null, today)!;
+  assert.ok(dutch.entranceDates.length > 0 && dutch.entranceDates.length < dutch.faculties);
+  assert.ok(dutch.entranceDates.every((date) => date > dutch.first));
+});
+
+test("the arrival day is sent with the form when scripts are off", () => {
+  const planner = readFileSync(join(process.env.REPO_ROOT ?? process.cwd(), "src/components/timetable/TimetablePlanner.tsx"), "utf8");
+  for (const name of ['name="on"', 'name="for"', 'name="to"', 'name="field"']) assert.ok(planner.includes(name), name);
 });

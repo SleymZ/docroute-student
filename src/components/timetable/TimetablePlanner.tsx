@@ -161,6 +161,7 @@ export function TimetablePlanner({
             <label htmlFor={`${id}-on`}>I want to be there on</label>
             <DateInput
               id={`${id}-on`}
+              name="on"
               className={styles.date}
               value={shown.on}
               min={minDate}

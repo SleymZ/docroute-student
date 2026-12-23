@@ -225,9 +225,7 @@ export type StudyWindow = {
   faculties: number;
   first: string;
   last: string;
-  /** Entrance exam or decision days of those faculties. */
-  entranceFirst: string;
-  entranceLast: string;
+  /** Entrance exam or decision days of the faculties that name one. */
   entranceDates: string[];
 };
 
@@ -238,7 +236,7 @@ export function studyWindow(
   today: string,
   programs: readonly AdmissionProgram[] = verifiedPrograms,
 ): StudyWindow | null {
-  const faculties = new Map<string, { deadline: string; entrance: string }>();
+  const faculties = new Map<string, { deadline: string; entrance: string | null }>();
   for (const program of programs) {
     if (program.countryCode !== to || (field && program.category !== field)) continue;
     const open = openDeadline(program, today);
@@ -249,22 +247,19 @@ export function studyWindow(
     const key = [program.universityId, program.faculty, program.category].join("|");
     const known = faculties.get(key);
     if (known && known.deadline <= open.deadline) continue;
-    faculties.set(key, {
-      deadline: open.deadline,
-      entrance: round?.admissionDate ?? program.application.admissionDate,
-    });
+    // Universities that decide "within some weeks" have no day of their own:
+    // their data repeats the deadline, which is not a decision date.
+    const entrance = round?.admissionDate ?? program.application.admissionDate;
+    faculties.set(key, { deadline: open.deadline, entrance: entrance > open.deadline ? entrance : null });
   }
   if (!faculties.size) return null;
   const rows = [...faculties.values()];
   const deadlines = rows.map((row) => row.deadline).sort();
-  const entrance = rows.map((row) => row.entrance).sort();
   return {
     faculties: rows.length,
     first: deadlines[0],
     last: deadlines[deadlines.length - 1],
-    entranceFirst: entrance[0],
-    entranceLast: entrance[entrance.length - 1],
-    entranceDates: entrance,
+    entranceDates: rows.flatMap((row) => row.entrance ?? []).sort(),
   };
 }
 
@@ -385,6 +380,8 @@ function studyStops(query: TimetableQuery, window: StudyWindow | null, toName: s
   const fieldKey = query.field ? fieldParams[query.field] : null;
   if (fieldKey) params.set("field", fieldKey);
   const one = window.faculties === 1;
+  const dates = window.entranceDates;
+  const last = dates.at(-1);
   return [
     {
       id: "apply",
@@ -402,9 +399,7 @@ function studyStops(query: TimetableQuery, window: StudyWindow | null, toName: s
       title: "Entrance exam or decision",
       detail: "The admission letter comes after it. You need the letter to apply for residence.",
       where: "University",
-      ...(window.entranceFirst === window.entranceLast
-        ? { to: window.entranceLast }
-        : { from: window.entranceFirst, to: window.entranceLast }),
+      ...(!last ? { when: "Some weeks after you apply" } : dates[0] === last ? { to: last } : { from: dates[0], to: last }),
       kind: "step",
     },
   ];
@@ -820,7 +815,7 @@ export function buildTimetable(query: TimetableQuery, today: string): Timetable 
       const after = window.entranceDates.filter((date) => date > fileBy).length;
       if (after > 0 && !late) {
         notices.push(
-          after === window.faculties
+          after === window.entranceDates.length
             ? `The entrance dates are after ${longDate(fileBy)}. The decision on your residence may then come after ${longDate(query.on)}: ask the faculty how soon it sends the letter.`
             : `At ${after} of ${window.faculties} faculties the entrance date is after ${longDate(fileBy)}. There the decision on your residence may come after ${longDate(query.on)}.`,
         );
