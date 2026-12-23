@@ -99,6 +99,8 @@ export function AuthNavigation() {
         ref={buttonRef}
         type="button"
         className={styles.menuButton}
+        // The word is hidden on narrow phones, so the button is also named.
+        aria-label="Menu"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
