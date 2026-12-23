@@ -19,7 +19,7 @@ counted back from that day by the official rules. No account.
 **Home (`/`)** is the timetable itself (`src/app/page.tsx`,
 `src/components/timetable/*`, engine `src/lib/timetable.ts`). `/home`
 redirects to `/`. The old entry page, its map and the `docroute-visited`
-cookie are gone. Below it: universities that close first, decision times,
+cookie are gone. Below it: the nearest application deadlines, decision times,
 country quiz, what we have checked, questions.
 
 - Kinds of timetable: `dated` (Slovakia, Czechia: every paper has a date),
@@ -31,6 +31,13 @@ country quiz, what we have checked, questions.
   both (`tests/timetable.test.ts`).
 - The passport is preselected from the country of the connection
   (`x-vercel-ip-country`), never stored (`src/lib/visitor.ts`).
+- A deadline is never shown as "the faculty closes" when a later round
+  follows: `openDeadline()` returns `nextRound`, and the home page and
+  `/deadlines` say "Next round until 31 Jul".
+- EU citizens in Czechia report their stay to the Foreign Police, everybody
+  else to the Ministry of the Interior (`freeMovementStops`).
+- Without JavaScript the form still works: the passport list is in
+  `<noscript>`.
 - Calendar file `/timetable.ics`, share picture `/api/timetable-image`
   (1200×630; `size=story` 1080×1920, button "Save as picture"), share link.
 
@@ -58,12 +65,34 @@ pages: `src/components/page/Page.module.css`.
 Austria and Germany verified; the "newly verified" strip itself was dropped), #124 (statistics without cookies), #125 (home
 fixes), #126 (quick study check), #127 (profile page).
 
-**Languages**: all new texts, the timetable and the plans listed for search
-in five languages; every plan in Russian. Facts of single programmes and the
-legal pages stay in English.
+**Pages that need an answer first** (route, guide, country facts opened
+without a country) show what to choose instead of an error
+(`src/components/page/EmptyPage.tsx`). `/explore/universities` without a
+known country and field goes to `/explore` and is not indexed.
+
+**Fixed on the way**: university photos were covered by a solid layer since
+the recolouring (removed, tested); photos load at 960 px instead of 1920;
+the cookie notice is one line at the bottom with two equal buttons; Hindi
+and Chinese headings have their own line height (`--lead`).
+
+**Languages**: the site itself, the timetable and the plans listed for
+search in five languages. Russian also has the detailed routes, the country
+guides and the requirements of all 78 checked programmes. Still in English
+for Russian readers: Top-100 facts, descriptions of "coming soon"
+programmes, legal pages, names of official pages. In Spanish, Chinese and
+Hindi the country guides and programme requirements are in English too; the
+footer says so.
+
+**Ads**: `marketing/station/` (sources of six films and 24 pictures, README
+with the facts behind each). The posting plan and the captions are in the
+owner's Claude document "Реклама DocRoute, 30 декабря – 20 января". Nothing
+is posted without the owner's yes.
 
 **Checked**: `npm test`, `npm run test:ssr`, `next build`; every page looked
-at in both themes at 1440 and 390 px; migration on local Postgres 16.
+at in both themes at 1440 and 390 px; migration on local Postgres 16;
+246 pages of a Preview answer 200 with the right language and canonical
+address. Codex reviewed the commits up to 2889ab0 (both findings fixed);
+its review limit was used up after that.
 
 ## What the product is
 

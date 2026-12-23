@@ -38,7 +38,6 @@ import styles from "./WorkRouteScreen.module.css";
 import { PassportWarning } from "@/components/PassportWarning";
 import { PassportBadge } from "@/components/PassportBadge";
 
-// "EU, EEA or Swiss passport" keeps its capitals; "Temporary residence…" does not.
 function isActionableTask(status: RouteTaskStatus) {
   return status === "action" || status === "attention";
 }
