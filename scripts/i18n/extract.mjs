@@ -123,6 +123,16 @@ function childrenKey(children) {
   return { text, pieces };
 }
 
+const CITATION_PROPS = new Set(["title", "label", "publisher", "authority", "url", "href", "id", "key", "checkedAt", "language", "country", "code", "official"]);
+function isCitation(object) {
+  if (!ts.isObjectLiteralExpression(object)) return false;
+  const props = object.properties.filter((p) => p.name).map((p) => [p.name.getText(), p.initializer]);
+  const link = props.find(([name]) => name === "url" || name === "href");
+  if (!link) return false;
+  if (link[1] && ts.isStringLiteral(link[1]) && link[1].text.startsWith("/")) return false;
+  return props.some(([name]) => name === "publisher") || props.every(([name]) => CITATION_PROPS.has(name));
+}
+
 function visit(node, file) {
   if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node) && !ts.isTypeLiteralNode(node)) return;
   if (ts.isLiteralTypeNode(node)) return;
@@ -149,9 +159,10 @@ function visit(node, file) {
   if (ts.isPropertyAssignment(node)) {
     const name = node.name.getText().replace(/^["']|["']$/g, "");
     if (skipProps.has(name)) return;
-    // A citation object ({ title, url, publisher }) keeps its own words.
-    if (ts.isObjectLiteralExpression(node.parent) && node.parent.properties.some((p) => p.name && /^(url|href)$/.test(p.name.getText()))
-      && /^(title|publisher|label)$/.test(name)) return;
+    // A citation object ({ title, url, publisher }) keeps its own words. A
+    // link to our own page and an object that carries more than a citation
+    // (a step of the timetable) are ours to translate.
+    if (/^(title|publisher|label)$/.test(name) && isCitation(node.parent)) return;
   }
 
   if (ts.isCallExpression(node)) {

@@ -9,6 +9,7 @@ import { tierFromPlan } from "@/lib/access";
 import { RemoveMyRoute } from "@/components/RemoveMyRoute";
 import storyStyles from "@/components/Stories.module.css";
 import { normaliseRoutePath, purposeLabels } from "@/lib/confirmed-route";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { formatPlanDate } from "@/lib/residence/deadlines";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { countCompletedSteps, loadConfirmedRoute } from "@/lib/supabase/confirmed-route";
@@ -18,10 +19,14 @@ import styles from "./MyRoute.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "My route",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 

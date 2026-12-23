@@ -136,13 +136,21 @@ function looksLikeProse(part: string) {
   });
 }
 
+/** The text of one variable. Countries are listed without an article, but
+ *  a sentence may need one ("Citizens of the Philippines"). */
+function translateSlot(catalog: Catalog, part: string, depth: number): string | null {
+  const hit = translateNormalised(catalog, part, depth);
+  if (hit !== null || !/^the /i.test(part)) return hit;
+  return catalog.exact.get(part.slice(4)) ?? null;
+}
+
 function matchTemplate(catalog: Catalog, text: string, depth: number): string | null {
   const candidates = [...(catalog.patterns.get(firstWord(text)) ?? []), ...(catalog.patterns.get("") ?? [])];
   for (const pattern of candidates) {
     const match = pattern.regex.exec(text);
     if (!match) continue;
     const parts = match.slice(1);
-    const translated = parts.map((part) => translateNormalised(catalog, part, depth + 1));
+    const translated = parts.map((part) => translateSlot(catalog, part, depth + 1));
     // A variable holds a name, a number or a short phrase. If it swallowed
     // whole English sentences that have no translation, this template is
     // the wrong one ("Citizens of {0} need a visa to enter {1}" must not

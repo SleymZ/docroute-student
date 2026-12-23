@@ -10,6 +10,7 @@ import { Header } from "@/components/Header";
 import catalog from "@/data/universities.json";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { getLocale } from "@/i18n/server";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { ordersUrl, whopConfig } from "@/lib/whop";
 import { loadApplicantProfile } from "@/lib/supabase/applicant-profile";
 import { loadMoveProfile, type SavedMoveProfile } from "@/lib/supabase/move-profile";
@@ -21,7 +22,7 @@ import type { ApplicantProfile } from "@/types/admission";
 
 import styles from "./AccountPage.module.css";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "My profile",
   description: "Your profile, your move plans and your saved universities.",
   robots: {
@@ -29,6 +30,10 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 
 async function loadWorkspaceMemory(

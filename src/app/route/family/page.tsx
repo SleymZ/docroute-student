@@ -5,14 +5,19 @@ import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { PurposeRouteScreen } from "@/components/PurposeRouteScreen";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Family route in Slovakia",
   description:
     "Family-reunification residence in Slovakia for relatives of non-EU residents: eligibility, documents, where to apply and duties after arrival.",
   // Answers live in the URL.
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 export default async function FamilyRoutePage() {
   await connection();

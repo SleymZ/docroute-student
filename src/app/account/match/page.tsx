@@ -9,6 +9,7 @@ import { CountryMatchResults } from "@/components/match/CountryMatchResults";
 import { signUpHref } from "@/lib/access";
 import { educationFromStudyProfile, levelFromCefr, matchLanguages, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { loadApplicantProfile } from "@/lib/supabase/applicant-profile";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { loadMoveProfile, type SavedMoveProfile } from "@/lib/supabase/move-profile";
@@ -17,11 +18,15 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import accountStyles from "../AccountPage.module.css";
 import styles from "@/components/match/CountryMatch.module.css";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Find your EU country",
   description: "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 type MatchPageProps = {
   searchParams: Promise<{ edit?: string | string[]; purpose?: string | string[] }>;

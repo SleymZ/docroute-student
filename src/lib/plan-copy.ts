@@ -41,20 +41,27 @@ const own: Record<string, Copy> = {
   },
 };
 
-const words: Record<MovePurpose, string> = {
-  study: "studying",
-  work: "working",
-  family: "joining family",
-  business: "doing business",
+const general: Record<MovePurpose, (country: string) => Copy> = {
+  study: (country) => ({
+    heading: `${country}: steps for studying`,
+    title: `${country}: student residence permit, documents and steps`,
+  }),
+  work: (country) => ({
+    heading: `${country}: steps for working`,
+    title: `${country}: work permit, documents and steps`,
+  }),
+  family: (country) => ({
+    heading: `${country}: steps for joining family`,
+    title: `${country}: family reunification, documents and steps`,
+  }),
+  business: (country) => ({
+    heading: `${country}: steps for doing business`,
+    title: `${country}: business residence permit, documents and steps`,
+  }),
 };
 
 export function planCopy(to: string, countryName: string, purpose: MovePurpose): Copy {
-  return (
-    own[`${to}-${purpose}`] ?? {
-      heading: `${countryName}: steps for ${words[purpose]}`,
-      title: `${countryName}: residence permit for ${words[purpose]}, documents and steps`,
-    }
-  );
+  return own[`${to}-${purpose}`] ?? general[purpose](countryName);
 }
 
 /** Passports with a page of their own in search results: the large groups

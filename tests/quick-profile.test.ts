@@ -28,7 +28,7 @@ test("quick check derives the residence status from citizenship, keeping a saved
 test("study profile opens as a quick check unless the full form is asked for or a profile is edited", () => {
   const form = read("src/components/ApplicantProfileForm.tsx");
   assert.match(form, /searchParams\.get\("full"\) === "1" \|\| parseApplicantProfile\(searchParams\) \? "full" : "quick"/);
-  assert.match(form, /QUICK CHECK · ABOUT A MINUTE/);
+  assert.match(form, /A few questions, then your/);
   assert.match(form, /if \(quick\) profileParams\.set\("quick", "1"\)/);
   assert.match(form, /setMode\("full"\)/);
   const results = read("src/components/UniversityResults.tsx");

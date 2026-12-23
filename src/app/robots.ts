@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
         "/auth/",
         "/my-route",
         "/route/",
+        // A calendar file, not a page.
+        "/timetable.ics",
       ],
     },
     sitemap: `${siteUrl}/sitemap.xml`,

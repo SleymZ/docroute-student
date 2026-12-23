@@ -5,22 +5,27 @@ import { Check, Minus, Sparkles } from "lucide-react";
 import { Header } from "@/components/Header";
 import { PlusCheckout } from "@/components/PlusCheckout";
 import { OPEN_BETA } from "@/lib/access";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getPlusPrice, ordersUrl, whopConfig } from "@/lib/whop";
 import storyStyles from "@/components/Stories.module.css";
 
 import styles from "./Plus.module.css";
 
-export const metadata: Metadata = OPEN_BETA
-  ? {
-      title: "What is free",
-      description: "Everything on DocRoute is free during the beta, and most of it works without an account.",
-      alternates: { canonical: "/plus" },
-    }
-  : {
-      title: "Plans",
-      description: "What you can do on DocRoute without an account, with a free account and with Plus.",
-      alternates: { canonical: "/plus" },
-    };
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(
+    OPEN_BETA
+      ? {
+          path: "/plus",
+          title: "What is free",
+          description: "Everything on DocRoute is free during the beta, and most of it works without an account.",
+        }
+      : {
+          path: "/plus",
+          title: "Plans",
+          description: "What you can do on DocRoute without an account, with a free account and with Plus.",
+        },
+  );
+}
 
 type Cell = boolean | string;
 

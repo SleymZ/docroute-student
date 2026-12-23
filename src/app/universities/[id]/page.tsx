@@ -48,6 +48,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import styles from "./UniversityPage.module.css";
+import { getT } from "@/i18n/server";
 import { flagSrc } from "@/lib/flags";
 import { displayCountryName } from "@/lib/country-name";
 
@@ -107,9 +108,11 @@ export async function generateMetadata({
   const query = await searchParams;
   const university = findUniversity(id);
 
+  const t = await getT();
+
   if (!university) {
     return {
-      title: "University not found",
+      title: t("University not found"),
     };
   }
 
@@ -125,9 +128,17 @@ export async function generateMetadata({
       ?.universityName ??
     university.name;
 
+  // The deadline is what people search for; it is only promised where the
+  // rules of this intake were read.
+  const verified = verifiedPrograms.some((program) => program.universityId === university.id);
+
   return {
-    title: name,
-    description: `Explore admission information and document requirements for ${name}.`,
+    title: t(verified ? `${name}: application deadline and documents for 2027/28` : `${name}: admission and documents`),
+    description: t(
+      verified
+        ? `Application deadline, documents, entrance exam and fee at ${name}, read on the faculty's own pages.`
+        : `Where to read the admission rules, fees and dates of ${name}, with links to the official pages.`,
+    ),
     alternates: {
       canonical: `/universities/${encodeURIComponent(university.id)}`,
     },

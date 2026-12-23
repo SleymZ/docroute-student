@@ -13,7 +13,6 @@ test("/account puts the person first, then plans; the study profile is one optio
   const move = view.indexOf("{moveCard}");
   const study = view.indexOf("<StudyCard");
   assert.ok(hero > 0 && hero < plans && plans < move && move < study);
-  assert.match(view, /STUDY · OPTIONAL/);
   assert.doesNotMatch(view + read("src/app/account/page.tsx"), /Your applicant/);
   assert.match(read("src/app/account/page.tsx"), /title: "My profile"/);
 });

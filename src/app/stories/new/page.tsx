@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { PublicProfileEditor } from "@/components/PublicProfileEditor";
 import { OwnStory, StoryForm } from "@/components/StoryForm";
 import styles from "@/components/Stories.module.css";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { StoryPhoto } from "@/lib/stories";
@@ -13,10 +14,14 @@ import { loadOwnStories, loadPublicProfile, loadStoryPhotos } from "@/lib/supaba
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Share your story",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 export default async function NewStoryPage() {
   if (!isSupabaseConfigured()) redirect("/stories");

@@ -4,9 +4,10 @@ import { cookies } from "next/headers";
 import { AuthScreen } from "@/components/AuthScreen";
 import { linkErrorMessage } from "@/lib/auth-errors";
 import { chooseAuthMode } from "@/lib/auth-mode";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { hasAuthCookie, HAS_ACCOUNT_COOKIE } from "@/lib/visited";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Account",
   description:
     "Create your DocRoute account or return to your saved university application routes.",
@@ -15,6 +16,10 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 type AuthPageProps = {
   searchParams: Promise<{

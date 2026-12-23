@@ -68,8 +68,8 @@ test("filters by country and field", () => {
 
 test("guests can open the deadlines page, it is indexable and linked", () => {
   assert.equal(needsAccount("/deadlines"), false);
-  assert.match(read("src/app/sitemap.ts"), /\/deadlines`/);
-  assert.match(read("src/app/deadlines/page.tsx"), /canonical: "\/deadlines"/);
+  assert.match(read("src/app/sitemap.ts"), /inEveryLanguage\("\/deadlines"/);
+  assert.match(read("src/app/deadlines/page.tsx"), /path: "\/deadlines"/);
   assert.match(read("src/components/SiteFooter.tsx"), /href: "\/deadlines"/);
   assert.match(read("src/components/home/HomeSections.tsx"), /href="\/deadlines"/);
 });

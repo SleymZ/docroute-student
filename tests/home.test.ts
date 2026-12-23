@@ -96,12 +96,12 @@ test("the header has four links and one menu button, no wall in front of the sit
 
 test("the logo stays as it is, everywhere the brand is shown", () => {
   for (const file of [
-    "src/components/Header.tsx",
     "src/components/AuthScreen.tsx",
     "src/components/UpdatePasswordScreen.tsx",
   ]) {
-    assert.match(read(file), /<LogoMark /, file);
+    assert.match(read(file), /<Header \/>/, file);
   }
+  assert.match(read("src/components/Header.tsx"), /<LogoMark /);
   const logo = read("src/components/Logo.tsx");
   assert.match(logo, /export const BRAND_COLOR = "var\(--coral\)";/);
   for (const part of ["logoRingPath", "logoEuropePath", "logoPlanePath", "logoSwooshPath"]) {
@@ -125,8 +125,8 @@ test("home shows the soonest verified deadlines, one card per university, with p
   assert.match(sections, /!seen\.has\(row\.universityId\)/);
   assert.match(sections, /href=\{photo\.page\}/);
   // Countries and their depth come from the data, never a hand-written list.
-  assert.match(sections, /timetableDestinations\(\)/);
-  assert.match(sections, /purposeRoute\(item\.code, purpose\)\.coverage === "verified"/);
+  assert.match(sections, /checkedCoverage\(/);
+  assert.match(read("src/lib/coverage.ts"), /timetableDestinations\(\)/);
 });
 
 test("every university with a verified route has a free-licence photo with its credit", async () => {

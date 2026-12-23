@@ -56,3 +56,14 @@ export async function pageMetadata({
     ...(index ? {} : { robots: { index: false, follow: true } }),
   };
 }
+
+/** Title and description of a page that search engines should not list, in
+ *  the visitor's language. Everything else stays as written. */
+export async function translatedMetadata(metadata: Metadata): Promise<Metadata> {
+  const t = await getT();
+  return {
+    ...metadata,
+    ...(typeof metadata.title === "string" ? { title: t(metadata.title) } : {}),
+    ...(metadata.description ? { description: t(metadata.description) } : {}),
+  };
+}

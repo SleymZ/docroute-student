@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 
 import { StatusPage } from "@/components/StatusPage";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Page not found",
   // Replaces the site-wide "index, follow" so the page does not send two
   // opposite robots tags.
   robots: { index: false, follow: true },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 export default function NotFound() {
   return (

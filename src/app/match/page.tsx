@@ -9,6 +9,7 @@ import { CountryMatchResults } from "@/components/match/CountryMatchResults";
 import { signUpHref } from "@/lib/access";
 import { decodeMatchAnswers, encodeMatchAnswers, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
+import { pageMetadata } from "@/lib/page-metadata";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -23,11 +24,17 @@ import styles from "@/components/match/CountryMatch.module.css";
 // stored until the person chooses "Save my countries", which goes through
 // sign-up and back here with save=1. Signed-in people keep /account/match.
 
-export const metadata: Metadata = {
-  title: "Find your EU country",
-  description: "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
-  robots: { index: false, follow: false },
-};
+/** Only the empty quiz can be listed by search engines: answers live in
+ *  the address. */
+export async function generateMetadata({ searchParams }: MatchPageProps): Promise<Metadata> {
+  return pageMetadata({
+    path: "/match",
+    title: "Which EU country should you move to? A five-question quiz",
+    description:
+      "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
+    index: Object.keys(await searchParams).length === 0,
+  });
+}
 
 type MatchPageProps = {
   searchParams: Promise<{
