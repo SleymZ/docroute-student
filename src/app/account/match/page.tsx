@@ -6,6 +6,7 @@ import { ArrowLeft, Cloud, RotateCcw } from "lucide-react";
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz, type MatchPrefill } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
+import { prepareServerLocale } from "@/i18n/server";
 import { signUpHref } from "@/lib/access";
 import { educationFromStudyProfile, levelFromCefr, matchLanguages, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
@@ -33,6 +34,7 @@ type MatchPageProps = {
 };
 
 export default async function CountryMatchPage({ searchParams }: MatchPageProps) {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) {
     return (
       <main>

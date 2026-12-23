@@ -48,7 +48,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import styles from "./UniversityPage.module.css";
-import { getT } from "@/i18n/server";
+import { getT, prepareServerLocale } from "@/i18n/server";
 import { flagSrc } from "@/lib/flags";
 import { displayCountryName } from "@/lib/country-name";
 
@@ -152,6 +152,7 @@ export default async function UniversityPage({
   params,
   searchParams,
 }: UniversityPageProps) {
+  await prepareServerLocale();
   const { id } = await params;
   const query = await searchParams;
   const queryParams = toUrlSearchParams(query);

@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { PublicProfileEditor } from "@/components/PublicProfileEditor";
 import { OwnStory, StoryForm } from "@/components/StoryForm";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ export function generateMetadata() {
 }
 
 export default async function NewStoryPage() {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) redirect("/stories");
 
   const supabase = await createSupabaseServerClient();

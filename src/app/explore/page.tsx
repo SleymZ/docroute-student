@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Header } from "@/components/Header";
 import { ExploreCatalog } from "@/components/ExploreCatalog";
+import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -13,7 +14,8 @@ export function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function ExplorePage() {
+export default async function ExplorePage() {
+  await prepareServerLocale();
   return (
     <main>
       <Header />

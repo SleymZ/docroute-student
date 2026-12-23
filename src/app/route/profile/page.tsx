@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { ApplicantProfileForm } from "@/components/ApplicantProfileForm";
 import { Header } from "@/components/Header";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 
 const metadata: Metadata = {
@@ -17,7 +18,8 @@ export function generateMetadata() {
   return translatedMetadata(metadata);
 }
 
-export default function RouteProfilePage() {
+export default async function RouteProfilePage() {
+  await prepareServerLocale();
   return (
     <main>
       <Header />

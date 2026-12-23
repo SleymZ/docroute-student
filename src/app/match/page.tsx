@@ -6,6 +6,7 @@ import { ArrowLeft, Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
+import { prepareServerLocale } from "@/i18n/server";
 import { signUpHref } from "@/lib/access";
 import { decodeMatchAnswers, encodeMatchAnswers, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
@@ -49,6 +50,7 @@ type MatchPageProps = {
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default async function PublicMatchPage({ searchParams }: MatchPageProps) {
+  await prepareServerLocale();
   const query = await searchParams;
   const answers = decodeMatchAnswers(first(query.a));
   const editing = decodeMatchAnswers(first(query.edit));

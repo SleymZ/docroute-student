@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { UpdatePasswordScreen } from "@/components/UpdatePasswordScreen";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 
 const metadata: Metadata = {
@@ -15,6 +16,7 @@ export function generateMetadata() {
   return translatedMetadata(metadata);
 }
 
-export default function UpdatePasswordPage() {
+export default async function UpdatePasswordPage() {
+  await prepareServerLocale();
   return <UpdatePasswordScreen />;
 }

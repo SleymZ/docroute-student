@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { CookieSettings } from "@/components/CookieSettings";
 import { LegalPage } from "@/components/LegalPage";
+import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/LegalPage.module.css";
 import { browserStorageItems, contact, legalInfo } from "@/data/legal";
@@ -16,7 +17,8 @@ export function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function CookiesPage() {
+export default async function CookiesPage() {
+  await prepareServerLocale();
   return (
     <LegalPage
       title="Cookies and browser storage"

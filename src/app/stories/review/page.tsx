@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { StoryCard } from "@/components/StoryCard";
 import { StoryModerationActions } from "@/components/StoryModeration";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 import type { PublicProfile, StoryPhoto, StoryStatus, SuccessStory } from "@/lib/stories";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -43,6 +44,7 @@ export default async function ReviewStoriesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) notFound();
 
   const supabase = await createSupabaseServerClient();

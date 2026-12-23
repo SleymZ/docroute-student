@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { Header } from "@/components/Header";
 import { CommentModerationActions } from "@/components/StoryEngagement";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 import type { PublicProfile, StoryComment, StoryStatus } from "@/lib/stories";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -42,6 +43,7 @@ export default async function ReviewCommentsPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) notFound();
 
   const supabase = await createSupabaseServerClient();

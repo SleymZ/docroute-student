@@ -5,6 +5,7 @@ import { ArrowRight, CalendarCheck2, Compass, ListChecks, MapPinned } from "luci
 
 import { Header } from "@/components/Header";
 import { PlusFeature } from "@/components/Plus";
+import { prepareServerLocale } from "@/i18n/server";
 import { tierFromPlan } from "@/lib/access";
 import { RemoveMyRoute } from "@/components/RemoveMyRoute";
 import storyStyles from "@/components/Stories.module.css";
@@ -31,6 +32,7 @@ export function generateMetadata() {
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 export default async function MyRoutePage() {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) redirect("/");
 
   const supabase = await createSupabaseServerClient();

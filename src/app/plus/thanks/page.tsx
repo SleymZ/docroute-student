@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import storyStyles from "@/components/Stories.module.css";
 
 import { PlusThanks } from "./PlusThanks";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 
 const metadata: Metadata = {
@@ -17,7 +18,8 @@ export function generateMetadata() {
 
 // Whop sends the buyer here after checkout. Plus is switched on by Whop's
 // webhook, not by this page; the page only waits for it to arrive.
-export default function PlusThanksPage() {
+export default async function PlusThanksPage() {
+  await prepareServerLocale();
   return (
     <main>
       <Header />

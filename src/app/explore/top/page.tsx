@@ -9,6 +9,7 @@ import {
   topRankingSource,
   topUniversities,
 } from "@/data/top-universities";
+import { prepareServerLocale } from "@/i18n/server";
 import { formatPlanDate } from "@/lib/residence/deadlines";
 import { topComputerScience } from "@/data/top-computer-science";
 import { topFieldRequirements } from "@/data/top-field-requirements";
@@ -26,7 +27,8 @@ export function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function TopUniversitiesPage() {
+export default async function TopUniversitiesPage() {
+  await prepareServerLocale();
   const entries = topUniversities.map((university) => ({
     university,
     admissions: resolveTopAdmissions(university),

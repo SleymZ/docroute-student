@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import { contact, socialLinks } from "@/data/legal";
 
+import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
 import styles from "./Contact.module.css";
 
@@ -18,7 +19,8 @@ export function generateMetadata(): Promise<Metadata> {
 
 // Owner request 2026-11-18: one place with the email (first) and the
 // Instagram and TikTok accounts. The operator is not named.
-export default function ContactPage() {
+export default async function ContactPage() {
+  await prepareServerLocale();
   return (
     <LegalPage
       title="Contact DocRoute"

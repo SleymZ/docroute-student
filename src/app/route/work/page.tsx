@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { Header } from "@/components/Header";
 import { WorkRouteScreen } from "@/components/WorkRouteScreen";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { translatedMetadata } from "@/lib/page-metadata";
 
@@ -23,6 +24,7 @@ export function generateMetadata() {
 }
 
 export default async function WorkRoutePage() {
+  await prepareServerLocale();
   await connection();
 
   return (

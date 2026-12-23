@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { CountryGuideScreen } from "@/components/CountryGuideScreen";
 import { Header } from "@/components/Header";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { translatedMetadata } from "@/lib/page-metadata";
 
@@ -20,6 +21,7 @@ export function generateMetadata() {
 }
 
 export default async function CountryGuidePage() {
+  await prepareServerLocale();
   await connection();
   return (
     <main>

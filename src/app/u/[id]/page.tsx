@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { Header } from "@/components/Header";
 import { StoryCard } from "@/components/StoryCard";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
 import { isUuid } from "@/lib/stories";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PublicProfilePage({ params }: Props) {
+  await prepareServerLocale();
   const { id } = await params;
   const data = await load(id);
   if (!data) notFound();

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { translatedMetadata } from "@/lib/page-metadata";
 
@@ -20,6 +21,7 @@ export function generateMetadata() {
 }
 
 export default async function RouteUniversityResultsPage() {
+  await prepareServerLocale();
   await connection();
   return (
     <main>

@@ -85,6 +85,26 @@ export function planSteps(from: string, to: string, purpose: MovePurpose, today:
   return { stages, sources: sources.filter((source) => used.has(source.id)) };
 }
 
+/** The same steps in the visitor's language. The list that can be ticked off
+ *  runs in the browser, which does not carry these texts itself. */
+export function translatedSteps({ stages, sources }: PlanSteps, t: (text: string) => string): PlanSteps {
+  return {
+    stages: stages.map((stage) => ({
+      ...stage,
+      title: t(stage.title),
+      description: t(stage.description),
+      timing: t(stage.timing),
+      tasks: stage.tasks.map((task) => ({
+        ...task,
+        title: t(task.title),
+        description: t(task.description),
+        ...(task.dueLabel ? { dueLabel: t(task.dueLabel) } : {}),
+      })),
+    })),
+    sources: sources.map((source) => ({ ...source, title: t(source.title), publisher: t(source.publisher) })),
+  };
+}
+
 /** A country and purpose with checked steps (and so a page of its own). */
 export function hasPlanPage(to: string, purpose: MovePurpose): boolean {
   return core("ZZ", to, purpose) !== null;

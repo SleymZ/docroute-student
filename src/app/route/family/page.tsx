@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { Header } from "@/components/Header";
 import { PurposeRouteScreen } from "@/components/PurposeRouteScreen";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { translatedMetadata } from "@/lib/page-metadata";
 
@@ -20,6 +21,7 @@ export function generateMetadata() {
 }
 
 export default async function FamilyRoutePage() {
+  await prepareServerLocale();
   await connection();
   return (
     <main>

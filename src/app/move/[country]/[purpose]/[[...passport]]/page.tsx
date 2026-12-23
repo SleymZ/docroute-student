@@ -13,7 +13,7 @@ import { citizenshipCountryOptions } from "@/data/applicant-countries";
 import type { MovePurpose } from "@/data/move-purposes";
 import { isCitizenshipCode } from "@/data/region-names";
 import { verifiedPrograms } from "@/data/verified-programs";
-import { getLocale, getT } from "@/i18n/server";
+import { getLocale, getT, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { countryHref, findCountryPage } from "@/lib/country-list";
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
@@ -21,7 +21,7 @@ import { flagSrc } from "@/lib/flags";
 import { pageMetadata } from "@/lib/page-metadata";
 import { isListedPassport, LISTED_PASSPORTS, LISTED_PLANS, planCopy } from "@/lib/plan-copy";
 import { countryFromSlug, passportFromSlug, planPagePath, purposeFromSlug } from "@/lib/plan-pages";
-import { hasPlanPage, planSteps } from "@/lib/plan-steps";
+import { hasPlanPage, planSteps, translatedSteps } from "@/lib/plan-steps";
 import { buildTimetable, detailedRouteHref, parseTimetableQuery, passportName } from "@/lib/timetable";
 import { daysText, shortDay } from "@/lib/timetable-format";
 
@@ -63,6 +63,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function PlanPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  await prepareServerLocale();
   const plan = readPlan(await params);
   if (!plan) notFound();
   const { to, purpose, from } = plan;
@@ -81,8 +82,9 @@ export default async function PlanPage({ params, searchParams }: { params: Param
   const timetable = buildTimetable(query, today);
   const name = findCountryPage(to)!.name;
   const copy = planCopy(to, name, purpose);
-  const steps =
+  const checked =
     timetable.kind === "dated" || timetable.kind === "steps" ? planSteps(query.from, to, purpose, today) : null;
+  const steps = checked ? translatedSteps(checked, await getT()) : null;
   const path = planPagePath(to, purpose, from);
   const detailed = from ? detailedRouteHref(query) : null;
   const deadlines =

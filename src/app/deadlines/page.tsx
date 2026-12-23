@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import page from "@/components/page/Page.module.css";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { LOCALE_TAGS, type Locale } from "@/i18n/config";
-import { getLocale } from "@/i18n/server";
+import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import {
   DEADLINE_FIELDS,
@@ -111,6 +111,7 @@ function Row({ row, locale }: { row: FacultyDeadline; locale: Locale }) {
 }
 
 export default async function DeadlinesPage({ searchParams }: PageProps) {
+  await prepareServerLocale();
   const query = await searchParams;
   const countryParam = one(query.country)?.toUpperCase() ?? null;
   const country = countryParam && COUNTRY_NAMES[countryParam] ? countryParam : null;

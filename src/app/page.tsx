@@ -12,7 +12,7 @@ import styles from "@/components/home/HomeHero.module.css";
 import { TimetablePlanner } from "@/components/timetable/TimetablePlanner";
 import { TimetableSheet } from "@/components/timetable/TimetableSheet";
 import { citizenshipCountryOptions } from "@/data/applicant-countries";
-import { getLocale } from "@/i18n/server";
+import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { pageMetadata } from "@/lib/page-metadata";
 import {
@@ -55,6 +55,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 }
 
 export default async function HomePage({ searchParams }: { searchParams: Search }) {
+  await prepareServerLocale();
   const params = toParams(await searchParams);
   const locale = await getLocale();
   const today = getAdmissionDate();

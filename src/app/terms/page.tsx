@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { LegalPage } from "@/components/LegalPage";
 import { contact, legalInfo } from "@/data/legal";
+import { prepareServerLocale } from "@/i18n/server";
 import { ordersUrl, whopConfig } from "@/lib/whop";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -15,7 +16,8 @@ export function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  await prepareServerLocale();
   const { operatorDescription, minimumAccountAge } = legalInfo;
   // Plus terms appear only while Plus is on sale (PAYMENTS_ENABLED).
   const whop = whopConfig();

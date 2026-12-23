@@ -4,6 +4,7 @@ import { Check, Minus, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { PlusCheckout } from "@/components/PlusCheckout";
+import { prepareServerLocale } from "@/i18n/server";
 import { OPEN_BETA } from "@/lib/access";
 import { pageMetadata } from "@/lib/page-metadata";
 import { getPlusPrice, ordersUrl, whopConfig } from "@/lib/whop";
@@ -68,6 +69,7 @@ function Value({ value }: { value: Cell }) {
 export const revalidate = 3600;
 
 export default async function PlansPage() {
+  await prepareServerLocale();
   return OPEN_BETA ? <OpenBeta /> : <Plans />;
 }
 

@@ -6,7 +6,7 @@ import { CookieNotice } from "@/components/CookieNotice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALE_TAGS } from "@/i18n/config";
-import { dictionaryFor, prepareServerLocale } from "@/i18n/server";
+import { browserDictionaryFor, prepareServerLocale } from "@/i18n/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { themeInitScript } from "@/lib/theme";
 
@@ -77,7 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <LocaleProvider locale={locale} dictionary={dictionaryFor(locale)}>
+        <LocaleProvider locale={locale} dictionary={browserDictionaryFor(locale)}>
           {children}
           <SiteFooter />
           <CookieNotice />

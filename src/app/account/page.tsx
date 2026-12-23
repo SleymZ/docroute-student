@@ -9,7 +9,7 @@ import { MoveProfileCard } from "@/components/match/MoveProfileCard";
 import { Header } from "@/components/Header";
 import catalog from "@/data/universities.json";
 import { verifiedPrograms } from "@/data/verified-programs";
-import { getLocale } from "@/i18n/server";
+import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 import { ordersUrl, whopConfig } from "@/lib/whop";
 import { loadApplicantProfile } from "@/lib/supabase/applicant-profile";
@@ -118,6 +118,7 @@ function renderPlanLine(plan: PlanRow | null, locale: string) {
 }
 
 export default async function AccountPage() {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) {
     return (
       <main>

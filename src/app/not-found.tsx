@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { StatusPage } from "@/components/StatusPage";
+import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
 
 const metadata: Metadata = {
@@ -14,7 +15,8 @@ export function generateMetadata() {
   return translatedMetadata(metadata);
 }
 
-export default function NotFound() {
+export default async function NotFound() {
+  await prepareServerLocale();
   return (
     <StatusPage title="Page not found">
       <p>

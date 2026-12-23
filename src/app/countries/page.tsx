@@ -6,6 +6,7 @@ import { CoverageTable } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
 import page from "@/components/page/Page.module.css";
 import catalog from "@/data/universities.json";
+import { prepareServerLocale } from "@/i18n/server";
 import { coverageRows } from "@/lib/coverage";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -25,7 +26,8 @@ const universities = catalog.universities.reduce<Record<string, number>>((counts
   return counts;
 }, {});
 
-export default function CountriesPage() {
+export default async function CountriesPage() {
+  await prepareServerLocale();
   const rows = coverageRows();
   return (
     <main>

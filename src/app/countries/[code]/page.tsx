@@ -10,7 +10,7 @@ import page from "@/components/page/Page.module.css";
 import { PassportTrackBlock } from "@/components/PassportTrackBlock";
 import { thirdCountryStudySource } from "@/data/study-residence-links";
 import { verifiedPrograms } from "@/data/verified-programs";
-import { getLocale } from "@/i18n/server";
+import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { countryPages, countryStudy, findCountryPage, purposeRoute } from "@/lib/countries";
 import { coverageRows, coveragePurposes, type CoveragePurpose } from "@/lib/coverage";
@@ -57,6 +57,7 @@ function purposeHref(code: string, purpose: CoveragePurpose, name: string) {
 }
 
 export default async function CountryPage({ params }: Props) {
+  await prepareServerLocale();
   const { code } = await params;
   const country = findCountryPage(code);
   if (!country) notFound();

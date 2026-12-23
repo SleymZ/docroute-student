@@ -14,6 +14,7 @@ import {
 } from "@/components/StoryEngagement";
 import { DeleteStoryButton } from "@/components/StoryForm";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
 import {
   isUuid,
   storyExcerpt,
@@ -72,6 +73,7 @@ const statusNotes = {
 } as const;
 
 export default async function StoryPage({ params, searchParams }: Props) {
+  await prepareServerLocale();
   const { id } = await params;
   const raw = (await searchParams) ?? {};
   const pageParam = Number(Array.isArray(raw.comments) ? raw.comments[0] : raw.comments);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CoverageSign } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
 import page from "@/components/page/Page.module.css";
-import { getLocale } from "@/i18n/server";
+import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { matchStatusLabels } from "@/lib/match-programs";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -76,6 +76,7 @@ const programmeLabels = [
 ];
 
 export default async function HowItWorksPage() {
+  await prepareServerLocale();
   const locale = await getLocale();
   const today = getAdmissionDate();
   // A real timetable, so the example can never disagree with the product.

@@ -4,6 +4,7 @@ import { PenLine } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { StoryCard, storyCountryName } from "@/components/StoryCard";
+import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/Stories.module.css";
 import {
@@ -48,6 +49,7 @@ export default async function StoriesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   const raw = await searchParams;
   const purposeParam = first(raw.purpose);
   const purpose = storyPurposes.find((item) => item === purposeParam);

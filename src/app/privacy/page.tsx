@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/LegalPage";
+import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/LegalPage.module.css";
 import { WaitlistLeave } from "@/components/WaitlistLeave";
@@ -127,7 +128,8 @@ const processors = [
   },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  await prepareServerLocale();
   const {
     operatorDescription,
     minimumAccountAge,

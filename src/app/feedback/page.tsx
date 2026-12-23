@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { LegalPage } from "@/components/LegalPage";
+import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -13,7 +14,8 @@ export function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function FeedbackPage() {
+export default async function FeedbackPage() {
+  await prepareServerLocale();
   return (
     <LegalPage
       title="Help improve DocRoute"
