@@ -74,12 +74,13 @@ export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
     locale,
     exact,
     patterns,
-    months: new Map(MONTHS.map((name, index) => [name, index])),
+    // Full names and the short ones of "3 Jul 2027".
+    months: new Map([...MONTHS.flatMap((name, index) => [[name, index], [name.slice(0, 3), index]] as const), ["Sept", 8]]),
     dateTag: LOCALE_TAGS[locale],
   };
 }
 
-const DATE_DMY = /^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)( \d{4})?$/;
+const DATE_DMY = /^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)( \d{4})?$/;
 const DATE_MY = /^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/;
 
 /** Intl writes "1 сентября 2027 г."; the site writes dates without the
@@ -106,6 +107,12 @@ function translateDate(catalog: Catalog, text: string): string | null {
   if (match) {
     const date = new Date(Date.UTC(Number(match[2]), catalog.months.get(match[1])!, 1));
     return plainDate(new Intl.DateTimeFormat(catalog.dateTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(date));
+  }
+  // "4 Apr 2027 – 3 Jul 2027"
+  const range = text.split(" – ");
+  if (range.length === 2) {
+    const [from, to] = range.map((part) => translateDate(catalog, part));
+    if (from && to) return `${from} – ${to}`;
   }
   return null;
 }

@@ -6,7 +6,7 @@ import { CookieNotice } from "@/components/CookieNotice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALE_TAGS } from "@/i18n/config";
-import { browserDictionaryFor, prepareServerLocale } from "@/i18n/server";
+import { browserDictionaryFor, getT, prepareServerLocale } from "@/i18n/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { themeInitScript } from "@/lib/theme";
 
@@ -25,32 +25,26 @@ const sofia = Sofia_Sans_Condensed({
   subsets: ["latin", "latin-ext", "cyrillic"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: "Move to Europe on time | DocRoute",
-    template: "%s | DocRoute",
-  },
-  description:
-    "Choose your passport, country and date and see the day for every document: application, criminal record, apostille, embassy, residence permit. Free, no account.",
-  applicationName: "DocRoute",
-  openGraph: {
-    type: "website",
-    siteName: "DocRoute",
-    title: "Move to Europe on time",
-    description: "Your passport, your country, your date: the day for every document, counted from official rules.",
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Move to Europe on time",
-    description: "Your passport, your country, your date: the day for every document, counted from official rules.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+// For pages without words of their own; most pages set theirs
+// (src/lib/page-metadata.ts).
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  const title = t("Move to Europe on time");
+  const description = t(
+    "Your passport, your country, your date: the day for every document, counted from official rules.",
+  );
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: `${title} | DocRoute`, template: "%s | DocRoute" },
+    description: t(
+      "Choose your passport, country and date and see the day for every document: application, criminal record, apostille, embassy, residence permit. Free, no account.",
+    ),
+    applicationName: "DocRoute",
+    openGraph: { type: "website", siteName: "DocRoute", title, description, url: "/" },
+    twitter: { card: "summary_large_image", title, description },
+    robots: { index: true, follow: true },
+  };
+}
 
 export const viewport: Viewport = {
   colorScheme: "light dark",

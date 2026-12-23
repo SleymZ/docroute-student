@@ -625,29 +625,9 @@
 }
 
 .invalidPage {
-  display: grid;
-  place-items: center;
-  min-height: 66vh;
-  color: var(--text);
-  text-align: center;
-}
-
-.invalidPage h1 {
-  margin: 15px 0 0;
-  color: var(--text);
-}
-
-.invalidPage p {
-  max-width: 520px;
-  margin: 8px 0 20px;
+  min-height: 60vh;
+  padding-block: 48px;
   color: var(--muted);
-}
-
-.invalidPage a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
 }
 
 @media (hover: hover) {

@@ -112,7 +112,7 @@ export function TopUniversitiesList({
         </label>
 
         <p className={styles.count} aria-live="polite">
-          {visible.length} of {entries.length}
+          {visible.length} / {entries.length}
         </p>
       </div>
 

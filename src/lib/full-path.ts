@@ -152,7 +152,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
   const choose: RouteStage = {
     id: "choose",
     number: "01",
-    eyebrow: "CHOOSE AND CHECK",
+    eyebrow: "Choose and check",
     title: `Check ${group.universityName} for ${group.intake}`,
     description: `${group.faculty}: ${programmeList}. ${group.statusNote}`,
     timing: "Now",
@@ -194,7 +194,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
     {
       id: "apply",
       number: "02",
-      eyebrow: "APPLICATION",
+      eyebrow: "Application",
       title: "Prepare and submit the application",
       description: "Documents and steps the faculty lists for the application.",
       timing: isCurrentReference(group) ? `${rules.intake} rules` : `Based on ${rules.intake} rules`,
@@ -203,7 +203,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
     {
       id: "entrance",
       number: "03",
-      eyebrow: "ENTRANCE REQUIREMENTS",
+      eyebrow: "Entrance requirements",
       title: "Meet the entrance requirements",
       description: "Exams, tests, grades or selection the faculty uses.",
       timing: isCurrentReference(group) ? `${rules.intake} rules` : `Based on ${rules.intake} rules`,
@@ -212,7 +212,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
     {
       id: "enrol",
       number: "04",
-      eyebrow: "ADMISSION → ENROLMENT",
+      eyebrow: "Admission → enrolment",
       title: "Accept the offer and enrol",
       description: "What happens after the decision. The admission or enrolment confirmation is the proof of purpose for a student residence permit.",
       timing: "After the decision",
@@ -271,7 +271,7 @@ function linkedResidenceStages(
         {
           id: "residence",
           number: "05",
-          eyebrow: "RESIDENCE",
+          eyebrow: "Residence",
           title: "No residence permit needed",
           description: `You reported citizenship of ${country}, so there is no foreign student residence step.`,
           timing: "—",
@@ -293,7 +293,7 @@ function linkedResidenceStages(
         {
           id: "residence",
           number: "05",
-          eyebrow: "REGISTRATION (EU/EFTA)",
+          eyebrow: "Registration (EU/EFTA)",
           title: "Register as an EU/EFTA student in Switzerland",
           description:
             "EU/EFTA students do not apply for a visa. For a stay longer than 90 days in six months you register with the cantonal immigration and employment market authority.",
@@ -322,7 +322,7 @@ function linkedResidenceStages(
         {
           id: "residence",
           number: "05",
-          eyebrow: "REGISTRATION (EU)",
+          eyebrow: "Registration (EU)",
           title: `Live in ${country} as an EU student`,
           description: eu
             ? "EU citizens need no visa or residence permit to study in another EU country. After 3 months the country may ask you to register."
@@ -421,7 +421,7 @@ function linkedResidenceStages(
       {
         id: "residence",
         number: "05",
-        eyebrow: "VISA AND RESIDENCE",
+        eyebrow: "Visa and residence",
         title: `Student residence in ${country}`,
         description: `Not verified by DocRoute yet: follow the official page. A source-checked residence route for ${country} is coming.`,
         timing: "Start right after admission",

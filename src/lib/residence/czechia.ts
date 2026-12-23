@@ -222,7 +222,7 @@ function notApplicableStage(purpose: "study" | "work"): RouteStage {
   return {
     id: "residence",
     number: "01",
-    eyebrow: "ARRIVAL STATUS",
+    eyebrow: "Arrival status",
     title: "No foreign residence permit route",
     description:
       purpose === "work"
@@ -245,7 +245,7 @@ function conflictStage(message: string): RouteStage {
   return {
     id: "residence",
     number: "01",
-    eyebrow: "RESIDENCE STATUS",
+    eyebrow: "Residence status",
     title: "Check your citizenship and current status",
     description:
       "Your answers contain a citizenship and residence status that contradict each other, so DocRoute does not choose a residence route for you.",
@@ -266,7 +266,7 @@ function euStage(purpose: "study" | "work"): RouteStage {
   return {
     id: "residence",
     number: "01",
-    eyebrow: "EU / EEA / SWISS REGISTRATION",
+    eyebrow: "EU, EEA and Swiss registration",
     title: "Register your stay as an EU, EEA or Swiss citizen",
     description:
       purpose === "work"
@@ -304,7 +304,7 @@ function permanentStage(purpose: "study" | "work"): RouteStage {
   return {
     id: "residence",
     number: "01",
-    eyebrow: "RESIDENCE STATUS",
+    eyebrow: "Residence status",
     title: "You already hold permanent residence",
     description:
       "Permanent residents have free access to the Czech labour market, so no new residence application is listed for you.",
@@ -364,7 +364,7 @@ function studyStages(
   const admission: RouteStage = {
     id: "admission",
     number: "01",
-    eyebrow: "ADMISSION",
+    eyebrow: "Admission",
     title: "Get admitted and obtain the confirmation of studies",
     description:
       "The residence application needs the school's original confirmation of studies or enrolment. DocRoute has verified Charles University MFF Informatika and ČVUT FIT Informatika (2027/28) so far; build those routes from the home page.",
@@ -388,7 +388,7 @@ function studyStages(
       {
         id: "residence-application",
         number: "02",
-        eyebrow: "STUDENT RESIDENCE",
+        eyebrow: "Student residence",
         title: "Extend your residence permit for study",
         description:
           "You already hold a Czech long-term residence permit for study. For the new studies you apply for an extension with the new confirmation of studies.",
@@ -496,7 +496,7 @@ function studyStages(
     {
       id: "residence-application",
       number: "02",
-      eyebrow: "STUDENT RESIDENCE",
+      eyebrow: "Student residence",
       title: "Apply for a long-term residence permit for study",
       description:
         "For a stay longer than 90 days. A long-term visa for study exists too, but it is valid for at most one year; the permit is the usual choice for a full degree.",
@@ -506,7 +506,7 @@ function studyStages(
     {
       id: "after-arrival",
       number: "03",
-      eyebrow: "AFTER APPROVAL",
+      eyebrow: "After approval",
       title: filing === "in-country" ? "Biometrics and residence card" : "Arrive, register and collect the card",
       description:
         filing === "in-country"
@@ -666,7 +666,7 @@ function workStages(
     {
       id: "job",
       number: "01",
-      eyebrow: "JOB OFFER",
+      eyebrow: "Job offer",
       title: "Secure the job",
       description: "The residence application is tied to a specific job.",
       timing: profile.jobOffer === "yes" ? "Now" : "Before applying",
@@ -675,7 +675,7 @@ function workStages(
     {
       id: "residence-application",
       number: "02",
-      eyebrow: "RESIDENCE APPLICATION",
+      eyebrow: "Residence application",
       title: blueCard ? "Apply for the EU Blue Card" : "Apply for the employee card",
       description: blueCard
         ? `Processing takes up to ${w.blueCardProcessingDays} days.`
@@ -686,7 +686,7 @@ function workStages(
     {
       id: "after-arrival",
       number: "03",
-      eyebrow: "AFTER APPROVAL",
+      eyebrow: "After approval",
       title: "Register, give biometrics and start work",
       description: "After a positive assessment you collect a D/VR visa (if you need one), register in Czechia and collect the card.",
       timing: "After the decision",
@@ -695,7 +695,7 @@ function workStages(
     {
       id: "duties",
       number: "04",
-      eyebrow: "DUTIES",
+      eyebrow: "Duties",
       title: "Keep your status valid",
       description: "Duties while you work in Czechia.",
       timing: "While employed",

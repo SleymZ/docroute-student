@@ -468,14 +468,9 @@
 }
 
 .invalidPage {
-  display: grid;
-  place-items: center;
-  min-height: calc(100vh - 92px);
-  padding: 48px 0;
-  color: var(--text);
-  text-align: center;
-  background: none;
-  background-size: 48px 48px, 48px 48px, auto;
+  min-height: 60vh;
+  padding-block: 48px;
+  color: var(--muted);
 }
 
 @media (hover: hover) {

@@ -423,6 +423,33 @@
 
 /* Sources */
 
+/* Countries to choose from, with their flags. */
+.guideList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--rule);
+  list-style: none;
+}
+
+.guideList a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.guideList a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .sourceList {
   margin-top: 30px;
   padding-top: 24px;

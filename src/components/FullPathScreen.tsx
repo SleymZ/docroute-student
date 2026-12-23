@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ExternalLink, Info, Pencil } from "lucide-react";
 
+import { RouteFor } from "@/components/RouteFor";
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
@@ -29,7 +31,6 @@ import {
 } from "@/lib/full-path";
 import { getResidenceStatusLabel } from "@/lib/profile-options";
 import { programmeHref } from "@/lib/deadline-list";
-import { formatPlanDate } from "@/lib/residence/deadlines";
 import { currentResidenceStatuses, type CurrentResidenceStatus } from "@/types/admission";
 import type { RouteTaskStatus } from "@/types/route-preview";
 
@@ -38,10 +39,6 @@ import { PassportWarning } from "@/components/PassportWarning";
 import { PassportBadge } from "@/components/PassportBadge";
 
 // "EU, EEA or Swiss passport" keeps its capitals; "Temporary residence…" does not.
-function lowerFirst(value: string) {
-  return /^[A-Z][a-z]/.test(value) ? value.charAt(0).toLowerCase() + value.slice(1) : value;
-}
-
 function isActionableTask(status: RouteTaskStatus) {
   return status === "action" || status === "attention";
 }
@@ -219,8 +216,14 @@ export function FullPathScreen({ asOfDate }: { asOfDate: string }) {
             <strong>
               {group.faculty} · {formatPendingDegree(group.degreeLevel, group.category)} · {group.intake}.
             </strong>{" "}
-            {pendingStatusLabel(group.status)}. Citizenship {path.answers.citizenshipCountryCode},{" "}
-            {lowerFirst(getResidenceStatusLabel(path.answers.currentResidenceStatus, countryLabel(group)))}.{" "}
+            <span>{pendingStatusLabel(group.status)}.</span>{" "}
+            <RouteFor
+              passport={
+                citizenshipCountryOptions.find((country) => country.code === path.answers.citizenshipCountryCode)?.name ??
+                path.answers.citizenshipCountryCode
+              }
+              status={getResidenceStatusLabel(path.answers.currentResidenceStatus, countryLabel(group))}
+            />{" "}
             <Link
               href={`/route/full?${editParams.toString()}`}
               style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}
@@ -249,7 +252,7 @@ export function FullPathScreen({ asOfDate }: { asOfDate: string }) {
                 <span className={styles.stop} aria-hidden="true">
                   {complete ? <Check size={13} /> : index + 1}
                 </span>
-                <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
+                <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
                 <span className={styles.when}>{stage.timing}</span>
                 {tasks.length > 0 && (
                   <small>
@@ -342,10 +345,7 @@ export function FullPathScreen({ asOfDate }: { asOfDate: string }) {
                     {source.title}
                     <ExternalLink size={13} aria-hidden="true" />
                   </a>
-                  <span>
-                    {source.publisher}
-                    {source.authority === "official" ? " (official)" : ""}, checked {formatPlanDate(source.checkedAt)}
-                  </span>
+                  <SourceNote source={source} />
                 </li>
               ))}
             </ul>

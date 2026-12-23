@@ -15,6 +15,8 @@ import {
   Info,
 } from "lucide-react";
 
+import { RouteFor, RouteProcedure } from "@/components/RouteFor";
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
 import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
@@ -405,15 +407,11 @@ export function WorkRouteScreen({ asOfDate }: { asOfDate: string }) {
           <h1>Working in Slovakia</h1>
           <p className={styles.summary}>
             {procedure ? (
-              <>
-                <strong>{procedure}</strong>
-                {route.processingDays ? `, decided within ${route.processingDays} days. ` : ". "}
-              </>
+              <RouteProcedure name={procedure} days={route.processingDays} />
             ) : (
-              "The non-EU work residence procedure does not apply to you. "
-            )}
-            For a citizen of {citizenshipName} with{" "}
-            {statusPhrases[profile.currentResidenceStatus]}.
+              <span>The non-EU work residence procedure does not apply to you.</span>
+            )}{" "}
+            <RouteFor passport={citizenshipName} status={statusPhrases[profile.currentResidenceStatus]} />
           </p>
         </div>
         <div className={styles.headActions}>
@@ -440,7 +438,7 @@ export function WorkRouteScreen({ asOfDate }: { asOfDate: string }) {
                   <span className={styles.stop} aria-hidden="true">
                     {complete ? <Check size={13} /> : index + 1}
                   </span>
-                  <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
+                  <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
                   <span className={styles.when} data-tone={when.tone}>
                     {when.label}
                   </span>
@@ -556,11 +554,7 @@ export function WorkRouteScreen({ asOfDate }: { asOfDate: string }) {
                     {source.title}
                     <ExternalLink size={13} aria-hidden="true" />
                   </a>
-                  <span>
-                    {source.publisher}
-                    {source.authority === "official" ? " (official)" : ""}, checked{" "}
-                    {formatPlanDate(source.checkedAt)}
-                  </span>
+                  <SourceNote source={source} />
                 </li>
               ))}
             </ul>

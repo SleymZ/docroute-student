@@ -110,7 +110,7 @@ export function buildRoutePreview(
     {
       id: "university-application",
       number: "01",
-      eyebrow: "UNIVERSITY APPLICATION",
+      eyebrow: "University application",
       title: `Submit the ${program.programName} application`,
       description:
         "Prepare only the documents that apply to your profile and submit the electronic application before the faculty deadline.",
@@ -127,7 +127,7 @@ export function buildRoutePreview(
     {
       id: "admission-conditions",
       number: "02",
-      eyebrow: "ADMISSION CONDITIONS",
+      eyebrow: "Admission conditions",
       title: "Complete language and entrance requirements",
       description:
         "This stage changes directly with the languages and evidence in your applicant profile.",
@@ -198,7 +198,7 @@ export function buildRoutePreview(
     {
       id: "admission-enrolment",
       number: "03",
-      eyebrow: "ADMISSION → ENROLMENT",
+      eyebrow: "Admission → enrolment",
       title: "Turn the admission decision into enrolment",
       description:
         "Finish qualification recognition and provide documents that can legally be supplied after the application.",

@@ -129,7 +129,7 @@ const czAfterArrival = (prefix: string, permitSource: string) =>
   stage(
     `${prefix}-after`,
     "03",
-    "AFTER APPROVAL",
+    "After approval",
     "Arrival, card and duties",
     "Steps after the Ministry approves the application.",
     "After approval",
@@ -181,7 +181,7 @@ const czFamily: CountryGuide = {
         stage(
           "cz-family-eligibility",
           "01",
-          "ELIGIBILITY",
+          "Eligibility",
           "Check your relative and your family link",
           "The sponsor's status decides whether you can apply now.",
           "Before you plan",
@@ -203,7 +203,7 @@ const czFamily: CountryGuide = {
         stage(
           "cz-family-application",
           "02",
-          "APPLICATION",
+          "Application",
           "Collect the documents and file",
           "Documents must be originals or certified copies, not older than 180 days, with a Czech translation unless in Czech or Slovak.",
           "Before you file",
@@ -275,7 +275,7 @@ const czBusiness: CountryGuide = {
         stage(
           "cz-business-register",
           "01",
-          "BUSINESS REGISTRATION",
+          "Business registration",
           "Register the business",
           "Both the visa and the permit need proof that you are entered in a register.",
           "Before you file",
@@ -291,7 +291,7 @@ const czBusiness: CountryGuide = {
         stage(
           "cz-business-visa",
           "02",
-          "LONG-TERM VISA",
+          "Long-term visa",
           "Long-term visa for business",
           "The ipc page gives both in-person filing at an embassy and filing at a Ministry office; confirm where to file before you go.",
           "Before you move",
@@ -325,7 +325,7 @@ const czBusiness: CountryGuide = {
         stage(
           "cz-business-permit",
           "03",
-          "RESIDENCE PERMIT",
+          "Residence permit",
           "Long-term residence permit for business",
           "Filed in person at a Ministry of the Interior office in Czechia while you hold the business visa (or after 5+ years on a long-term permit).",
           "Before the visa expires",
@@ -370,7 +370,7 @@ const atAfterArrival = (prefix: string, sourceId: string) =>
   stage(
     `${prefix}-after`,
     "03",
-    "AFTER APPROVAL",
+    "After approval",
     "Entry, card and registration",
     "Steps after the residence authority approves the application.",
     "After approval",
@@ -412,7 +412,7 @@ const atWork: CountryGuide = {
         { label: "Validity", value: "24 months, specific employer" },
       ],
       stages: [
-        stage("at-bc-eligibility", "01", "ELIGIBILITY", "Degree, job offer and salary", "The AMS also checks whether an equally qualified jobseeker is available.", "Before you plan", [
+        stage("at-bc-eligibility", "01", "Eligibility", "Degree, job offer and salary", "The AMS also checks whether an equally qualified jobseeker is available.", "Before you plan", [
           task(
             "at-bc-degree",
             "Degree of at least three years",
@@ -421,7 +421,7 @@ const atWork: CountryGuide = {
           ),
           task("at-bc-salary", "Job offer at €55,678+ a year", "A binding job offer matching your education, paying at least €55,678 gross a year including special payments (2026).", ["at-mig-blue-card"]),
         ]),
-        stage("at-bc-application", "02", "APPLICATION", "File with the employer's declaration", "The employer's declaration (Arbeitgebererklärung) goes with the application.", "Before you move", [
+        stage("at-bc-application", "02", "Application", "File with the employer's declaration", "The employer's declaration (Arbeitgebererklärung) goes with the application.", "Before you move", [
           atApplyTask("at-bc", "at-mig-blue-card"),
           task("at-bc-fee", atFee, "Paid when you apply; the card itself may carry further charges.", ["at-mig-blue-card"]),
         ]),
@@ -439,7 +439,7 @@ const atWork: CountryGuide = {
         { label: "Fee", value: "€218; card valid 24 months" },
       ],
       stages: [
-        stage("at-vhq-eligibility", "01", "ELIGIBILITY", "Reach 70 points", "Points: special qualifications up to 40, experience up to 20, German/English up to 10, age up to 20 (under 35: 20), studies in Austria up to 10.", "Before you plan", [
+        stage("at-vhq-eligibility", "01", "Eligibility", "Reach 70 points", "Points: special qualifications up to 40, experience up to 20, German/English up to 10, age up to 20 (under 35: 20), studies in Austria up to 10.", "Before you plan", [
           task("at-vhq-points", "Count your points", "Collect proof for each criterion (degree, experience references, language certificates, PhD or awards).", ["at-mig-very-highly-qualified"]),
           task(
             "at-vhq-jobseeker",
@@ -448,7 +448,7 @@ const atWork: CountryGuide = {
             ["at-mig-very-highly-qualified"],
           ),
         ]),
-        stage("at-vhq-application", "02", "APPLICATION", "Apply for the card with a job", "Once you have a job matching your qualification.", "When you have an offer", [
+        stage("at-vhq-application", "02", "Application", "Apply for the card with a job", "Once you have a job matching your qualification.", "When you have an offer", [
           atApplyTask("at-vhq", "at-mig-very-highly-qualified"),
           task("at-vhq-fee", atFee, "The card is generally issued for 24 months.", ["at-mig-very-highly-qualified"]),
         ]),
@@ -466,11 +466,11 @@ const atWork: CountryGuide = {
         { label: "Validity", value: "24 months, named employer" },
       ],
       stages: [
-        stage("at-short-eligibility", "01", "ELIGIBILITY", "Occupation, offer and points", "Points: training 30, experience up to 20 (double in Austria), languages up to 25 (German B1: 15), age up to 15 (under 30: 15).", "Before you plan", [
+        stage("at-short-eligibility", "01", "Eligibility", "Occupation, offer and points", "Points: training 30, experience up to 20 (double in Austria), languages up to 25 (German B1: 15), age up to 15 (under 30: 15).", "Before you plan", [
           task("at-short-occupation", "Training in a shortage occupation", "Check the current shortage-occupation list (federal and regional) and your completed training.", ["at-mig-shortage"]),
           task("at-short-offer", "Binding job offer at the minimum wage or more", "At least the legal or collective-agreement minimum, plus any customary company overpay.", ["at-mig-shortage"]),
         ]),
-        stage("at-short-application", "02", "APPLICATION", "File with evidence for each point", "Certificates, references, language certificates no older than 5 years; a criminal-record extract may be required.", "Before you move", [
+        stage("at-short-application", "02", "Application", "File with evidence for each point", "Certificates, references, language certificates no older than 5 years; a criminal-record extract may be required.", "Before you move", [
           atApplyTask("at-short", "at-mig-shortage"),
           task("at-short-fee", atFee, "The AMS checks points, training and pay before the authority issues the card.", ["at-mig-shortage"]),
         ]),
@@ -488,10 +488,10 @@ const atWork: CountryGuide = {
         { label: "Fee", value: "€218; 24 months" },
       ],
       stages: [
-        stage("at-key-eligibility", "01", "ELIGIBILITY", "Points, salary and labour-market test", "The AMS performs the labour-market test.", "Before you plan", [
+        stage("at-key-eligibility", "01", "Eligibility", "Points, salary and labour-market test", "The AMS performs the labour-market test.", "Before you plan", [
           task("at-key-points", "55 points and €3,465 a month", "Collect proof for each points criterion and a job offer paying at least €3,465 gross a month (2026).", ["at-mig-other-key"]),
         ]),
-        stage("at-key-application", "02", "APPLICATION", "File with the employer's declaration", "Where you file is the same as for other Red-White-Red Cards.", "Before you move", [
+        stage("at-key-application", "02", "Application", "File with the employer's declaration", "Where you file is the same as for other Red-White-Red Cards.", "Before you move", [
           atApplyTask("at-key", "at-mig-other-key"),
           task("at-key-fee", atFee, "The card is generally issued for 24 months.", ["at-mig-other-key"]),
         ]),
@@ -529,7 +529,7 @@ const atFamily: CountryGuide = {
         { label: "Income", value: atIncomeFact },
       ],
       stages: [
-        stage("at-fam-rwr-eligibility", "01", "ELIGIBILITY", "Family link and general requirements", "Spouses and registered partners must be 21 or older when applying; children under 18 at application.", "Before you plan", [
+        stage("at-fam-rwr-eligibility", "01", "Eligibility", "Family link and general requirements", "Spouses and registered partners must be 21 or older when applying; children under 18 at application.", "Before you plan", [
           task("at-fam-rwr-income", "Regular income at the standard rate", atIncomeFact + ".", ["at-mig-family"]),
           task("at-fam-rwr-housing", "Adequate accommodation and health insurance", "A legal right to housing adequate for the family size, and health insurance covering all risks in Austria (family members are often co-insured).", ["at-mig-family"]),
           task(
@@ -540,7 +540,7 @@ const atFamily: CountryGuide = {
             "attention",
           ),
         ]),
-        stage("at-fam-rwr-application", "02", "APPLICATION", "File the first application", "First applications are generally filed at the Austrian embassy or consulate abroad.", "Before you move", [
+        stage("at-fam-rwr-application", "02", "Application", "File the first application", "First applications are generally filed at the Austrian embassy or consulate abroad.", "Before you move", [
           task("at-fam-rwr-where", "Apply at the Austrian representation", "Usually abroad; the competent authority in Austria depends on the federal state (MA 35 in Vienna).", ["at-mig-family"]),
           task("at-fam-rwr-fee", atFee, "Bring marriage or birth certificates and the documents for each requirement.", ["at-mig-family", "at-mig-rwr-plus"]),
         ]),
@@ -559,11 +559,11 @@ const atFamily: CountryGuide = {
         { label: "Income", value: atIncomeFact },
       ],
       stages: [
-        stage("at-fam-set-eligibility", "01", "ELIGIBILITY", "Quota, German A1 and general requirements", "A quota place must be available.", "Before you plan", [
+        stage("at-fam-set-eligibility", "01", "Eligibility", "Quota, German A1 and general requirements", "A quota place must be available.", "Before you plan", [
           task("at-fam-set-german", "German A1 certificate", "A recognised A1 diploma (not older than one year) or Integration Agreement module 1 or 2; children under 14 are exempt.", ["at-mig-family"]),
           task("at-fam-set-income", "Regular income, housing and insurance", atIncomeFact + "; adequate accommodation; health insurance.", ["at-mig-family"]),
         ]),
-        stage("at-fam-set-application", "02", "APPLICATION", "File the first application", "Generally at the Austrian representation abroad.", "Before you move", [
+        stage("at-fam-set-application", "02", "Application", "File the first application", "Generally at the Austrian representation abroad.", "Before you move", [
           task("at-fam-set-where", "Apply at the Austrian representation", "The authority in Austria depends on the federal state.", ["at-mig-family"]),
           task("at-fam-set-fee", atFee, "Quota availability can delay the decision.", ["at-mig-family"], "attention"),
         ]),
@@ -596,7 +596,7 @@ const atBusiness: CountryGuide = {
         { label: "Fee", value: "€218; card 24 months" },
       ],
       stages: [
-        stage("at-se-plan", "01", "BUSINESS CASE", "Show the macroeconomic benefit", "The AMS assesses the benefit for Austria.", "Before you plan", [
+        stage("at-se-plan", "01", "Business case", "Show the macroeconomic benefit", "The AMS assesses the benefit for Austria.", "Before you plan", [
           task(
             "at-se-documents",
             "Business plan and evidence",
@@ -604,7 +604,7 @@ const atBusiness: CountryGuide = {
             ["at-mig-self-employed"],
           ),
         ]),
-        stage("at-se-application", "02", "APPLICATION", "File the application", "Abroad at the embassy, or in Austria during a lawful stay.", "Before you move", [
+        stage("at-se-application", "02", "Application", "File the application", "Abroad at the embassy, or in Austria during a lawful stay.", "Before you move", [
           atApplyTask("at-se", "at-mig-self-employed", "Applying in person in Austria lets you stay while the application is pending."),
           task("at-se-fee", atFee, "After 24 months a settlement permit may follow if the requirements are met.", ["at-mig-self-employed"]),
         ]),
@@ -622,10 +622,10 @@ const atBusiness: CountryGuide = {
         { label: "Fee", value: "€218; card up to 24 months" },
       ],
       stages: [
-        stage("at-su-plan", "01", "BUSINESS CASE", "Innovation, capital and points", "Points come from qualifications, experience, languages and bonuses (extra capital, incubator, age up to 35).", "Before you plan", [
+        stage("at-su-plan", "01", "Business case", "Innovation, capital and points", "Points come from qualifications, experience, languages and bonuses (extra capital, incubator, age up to 35).", "Before you plan", [
           task("at-su-documents", "Business plan and capital", "Business plan, proof of €30,000+ capital with at least 50% equity, and proof for each points criterion.", ["at-mig-startup"]),
         ]),
-        stage("at-su-application", "02", "APPLICATION", "File the application", "Abroad at the embassy, or in Austria during a lawful stay.", "Before you move", [
+        stage("at-su-application", "02", "Application", "File the application", "Abroad at the embassy, or in Austria during a lawful stay.", "Before you move", [
           atApplyTask("at-su", "at-mig-startup"),
           task("at-su-fee", atFee, "After two years a Red-White-Red Card plus can follow if the requirements are still met.", ["at-mig-startup"]),
         ]),
@@ -702,7 +702,7 @@ const deVisaFreeTask = (prefix: string, work: boolean) =>
   );
 
 const deVisaStage = (prefix: string, sourceId: string, documents: string, work = true) =>
-  stage(`${prefix}-visa`, "02", "VISA", "National visa from the German mission", "Apply before you travel; waiting and processing times vary by mission.", "Before you move", [
+  stage(`${prefix}-visa`, "02", "Visa", "National visa from the German mission", "Apply before you travel; waiting and processing times vary by mission.", "Before you move", [
     task(
       `${prefix}-portal`,
       "Apply online and book the embassy appointment",
@@ -714,7 +714,7 @@ const deVisaStage = (prefix: string, sourceId: string, documents: string, work =
   ]);
 
 const deAfterArrival = (prefix: string, sourceId: string, permit: string) =>
-  stage(`${prefix}-after`, "03", "AFTER ARRIVAL", "Registration and residence permit", "The entry visa is followed by a residence permit from the local foreigners authority.", "After arrival", [
+  stage(`${prefix}-after`, "03", "After arrival", "Registration and residence permit", "The entry visa is followed by a residence permit from the local foreigners authority.", "After arrival", [
     task(`${prefix}-register`, "Register your address", "Register your home address at the Residents' Registration Office after you move in.", [sourceId]),
     task(`${prefix}-insurance`, "Take out German health insurance", "Take out new health insurance after you arrive in Germany.", [sourceId]),
     task(
@@ -749,7 +749,7 @@ const deWork: CountryGuide = {
         { label: "Fees", value: "Visa €75; residence permit up to €100" },
       ],
       stages: [
-        stage("de-bc-eligibility", "01", "ELIGIBILITY", "Degree, job offer and salary", "Passport, means of support and no reason for expulsion are general conditions for every permit.", "Before you plan", [
+        stage("de-bc-eligibility", "01", "Eligibility", "Degree, job offer and salary", "Passport, means of support and no reason for expulsion are general conditions for every permit.", "Before you plan", [
           task(
             "de-bc-degree",
             "Recognised or comparable university degree",
@@ -785,7 +785,7 @@ const deWork: CountryGuide = {
         { label: "Fees", value: "Visa €75; residence permit up to €100" },
       ],
       stages: [
-        stage("de-sw-eligibility", "01", "ELIGIBILITY", "Recognition and a job offer", "The Federal Employment Agency's approval is usually obtained during the visa procedure.", "Before you plan", [
+        stage("de-sw-eligibility", "01", "Eligibility", "Recognition and a job offer", "The Federal Employment Agency's approval is usually obtained during the visa procedure.", "Before you plan", [
           task(
             "de-sw-recognition",
             "Get your qualification recognised",
@@ -828,7 +828,7 @@ const deWork: CountryGuide = {
         { label: "Validity", value: "Up to 1 year; part-time work up to 20 h a week" },
       ],
       stages: [
-        stage("de-oc-eligibility", "01", "ELIGIBILITY", "Qualify in one of two ways", "For people from outside the EU/EEA and Switzerland.", "Before you plan", [
+        stage("de-oc-eligibility", "01", "Eligibility", "Qualify in one of two ways", "For people from outside the EU/EEA and Switzerland.", "Before you plan", [
           task(
             "de-oc-ways",
             "Recognised qualification, or 6 points with A1/B2",
@@ -848,7 +848,7 @@ const deWork: CountryGuide = {
             ["de-miig-opportunity"],
           ),
         ]),
-        stage("de-oc-application", "02", "APPLICATION", "Apply for the card", "Abroad through the Consular Services Portal or your German mission.", "Before you move", [
+        stage("de-oc-application", "02", "Application", "Apply for the card", "Abroad through the Consular Services Portal or your German mission.", "Before you move", [
           task(
             "de-oc-where",
             "Where to apply",
@@ -857,7 +857,7 @@ const deWork: CountryGuide = {
           ),
           deVisaFreeTask("de-oc", true),
         ]),
-        stage("de-oc-after", "03", "IN GERMANY", "Search, try out and switch", "The card is valid for up to one year.", "After arrival", [
+        stage("de-oc-after", "03", "In Germany", "Search, try out and switch", "The card is valid for up to one year.", "After arrival", [
           task("de-oc-register", "Register your address", "Register your home address at the Residents' Registration Office after you move in.", ["de-miig-skilled"]),
           task(
             "de-oc-work",
@@ -910,7 +910,7 @@ const deFamily: CountryGuide = {
         { label: "Fees", value: "Visa €75; residence permit up to €100" },
       ],
       stages: [
-        stage("de-fam-sk-eligibility", "01", "ELIGIBILITY", "Family link and livelihood", "Both spouses must be at least 18.", "Before you plan", [
+        stage("de-fam-sk-eligibility", "01", "Eligibility", "Family link and livelihood", "Both spouses must be at least 18.", "Before you plan", [
           task(
             "de-fam-sk-livelihood",
             "Secured livelihood",
@@ -934,7 +934,7 @@ const deFamily: CountryGuide = {
         { label: "Fees", value: "Visa €75; residence permit up to €100" },
       ],
       stages: [
-        stage("de-fam-gen-eligibility", "01", "ELIGIBILITY", "German, housing and livelihood", "Your relative needs a valid residence title that allows family reunification.", "Before you plan", [
+        stage("de-fam-gen-eligibility", "01", "Eligibility", "German, housing and livelihood", "Your relative needs a valid residence title that allows family reunification.", "Before you plan", [
           task(
             "de-fam-gen-german",
             "Basic German certificate",
@@ -982,7 +982,7 @@ const deBusiness: CountryGuide = {
         { label: "Residence permit", value: "Up to €100" },
       ],
       stages: [
-        stage("de-se-case", "01", "BUSINESS CASE", "Interest, effect and financing", "The authorities assess your business concept.", "Before you plan", [
+        stage("de-se-case", "01", "Business case", "Interest, effect and financing", "The authorities assess your business concept.", "Before you plan", [
           task(
             "de-se-interest",
             "Economic interest and a positive effect",
@@ -992,7 +992,7 @@ const deBusiness: CountryGuide = {
           task("de-se-financing", "Financing secured", "Finance the business concept with your own capital or a loan commitment.", ["de-miig-self-employment"]),
           task("de-se-pension", "Over 45: pension provision", "If you are over 45, prove adequate old-age pension provision.", ["de-miig-self-employment"], "information"),
         ]),
-        stage("de-se-application", "02", "APPLICATION", "Visa and documents", "The German mission abroad issues the visa.", "Before you move", [
+        stage("de-se-application", "02", "Application", "Visa and documents", "The German mission abroad issues the visa.", "Before you move", [
           task(
             "de-se-documents",
             "Application, business plan and insurance",
@@ -1001,7 +1001,7 @@ const deBusiness: CountryGuide = {
           ),
           deVisaFreeTask("de-se", true),
         ]),
-        stage("de-se-after", "03", "AFTER ARRIVAL", "Permit and later steps", "The local foreigners authority issues the residence permit.", "After arrival", [
+        stage("de-se-after", "03", "After arrival", "Permit and later steps", "The local foreigners authority issues the residence permit.", "After arrival", [
           task("de-se-register", "Register your address", "Register your home address at the Residents' Registration Office after you move in.", ["de-miig-skilled"]),
           task(
             "de-se-permit",
@@ -1023,12 +1023,12 @@ const deBusiness: CountryGuide = {
         { label: "From age 45", value: "Pension provision" },
       ],
       stages: [
-        stage("de-fl-case", "01", "BUSINESS CASE", "Funding, income and licence", "Advisory services can assess whether you qualify.", "Before you plan", [
+        stage("de-fl-case", "01", "Business case", "Funding, income and licence", "Advisory services can assess whether you qualify.", "Before you plan", [
           task("de-fl-funds", "Funding and a living from it", "Show that you can finance your business and make a living from it.", ["de-miig-freelance", "de-miig-self-employment"]),
           task("de-fl-licence", "Permission to practise", "Hold permission to practise your profession where one is required.", ["de-miig-freelance"]),
           task("de-fl-pension", "Over 45: pension provision", "If you are over 45, provide adequate pension provision.", ["de-miig-freelance"], "information"),
         ]),
-        stage("de-fl-application", "02", "APPLICATION", "Visa and documents", "The German mission abroad issues the visa.", "Before you move", [
+        stage("de-fl-application", "02", "Application", "Visa and documents", "The German mission abroad issues the visa.", "Before you move", [
           task(
             "de-fl-documents",
             "Application, business plan and insurance",
@@ -1037,7 +1037,7 @@ const deBusiness: CountryGuide = {
           ),
           deVisaFreeTask("de-fl", true),
         ]),
-        stage("de-fl-after", "03", "AFTER ARRIVAL", "Permit and later steps", "The local foreigners authority issues the residence permit.", "After arrival", [
+        stage("de-fl-after", "03", "After arrival", "Permit and later steps", "The local foreigners authority issues the residence permit.", "After arrival", [
           task("de-fl-register", "Register your address", "Register your home address at the Residents' Registration Office after you move in.", ["de-miig-skilled"]),
           task(
             "de-fl-permit",
@@ -1087,7 +1087,7 @@ const chSources: RouteSource[] = [
 ];
 
 const chArrival = (prefix: string, selfEmployed: boolean) =>
-  stage(`${prefix}-arrival`, "03", "ARRIVAL", "Visa, registration and insurance", "SEM's decision alone does not let you enter Switzerland.", "After approval", [
+  stage(`${prefix}-arrival`, "03", "Arrival", "Visa, registration and insurance", "SEM's decision alone does not let you enter Switzerland.", "After approval", [
     task(
       `${prefix}-visa`,
       "Collect the visa if you need one",
@@ -1134,7 +1134,7 @@ const chWork: CountryGuide = {
         { label: "Processing", value: "About 6–8 weeks (SEM)" },
       ],
       stages: [
-        stage("ch-wk-eligibility", "01", "ELIGIBILITY", "Qualification, priority and quota", "Admission must serve Switzerland's overall economic interest.", "Before you plan", [
+        stage("ch-wk-eligibility", "01", "Eligibility", "Qualification, priority and quota", "Admission must serve Switzerland's overall economic interest.", "Before you plan", [
           task(
             "ch-wk-qualification",
             "Degree and several years of experience",
@@ -1162,7 +1162,7 @@ const chWork: CountryGuide = {
             "information",
           ),
         ]),
-        stage("ch-wk-application", "02", "APPLICATION", "The employer applies", "The canton decides first, then SEM gives the final decision.", "Before you move", [
+        stage("ch-wk-application", "02", "Application", "The employer applies", "The canton decides first, then SEM gives the final decision.", "Before you move", [
           task(
             "ch-wk-employer",
             "Employer files with the cantonal authority",
@@ -1191,7 +1191,7 @@ const chWork: CountryGuide = {
         { label: "Processing", value: "About 6–8 weeks (SEM)" },
       ],
       stages: [
-        stage("ch-gr-search", "01", "JOB SEARCH", "Six months to find a job", "Counted from the end of your course in Switzerland.", "After graduating", [
+        stage("ch-gr-search", "01", "Job search", "Six months to find a job", "Counted from the end of your course in Switzerland.", "After graduating", [
           task(
             "ch-gr-six-months",
             "Find a job that matches your degree",
@@ -1207,7 +1207,7 @@ const chWork: CountryGuide = {
             ["ch-sem-work-faq", "ch-sem-admission"],
           ),
         ]),
-        stage("ch-gr-application", "02", "APPLICATION", "The employer applies", "The same cantonal procedure as for other work permits.", "When you have an offer", [
+        stage("ch-gr-application", "02", "Application", "The employer applies", "The same cantonal procedure as for other work permits.", "When you have an offer", [
           task(
             "ch-gr-employer",
             "Employer files with the cantonal authority",
@@ -1215,7 +1215,7 @@ const chWork: CountryGuide = {
             ["ch-sem-procedure", "ch-sem-admission"],
           ),
         ]),
-        stage("ch-gr-after", "03", "AFTER APPROVAL", "Start work", "SEM sends its decision to you, your employer and the canton.", "After approval", [
+        stage("ch-gr-after", "03", "After approval", "Start work", "SEM sends its decision to you, your employer and the canton.", "After approval", [
           task("ch-gr-start", "Start only after the permit", "Working without a permit is not allowed; your employer receives the decision.", ["ch-sem-procedure", "ch-chch-working"]),
         ]),
       ],
@@ -1247,7 +1247,7 @@ const chFamily: CountryGuide = {
         { label: "Work", value: "Family members generally may work" },
       ],
       stages: [
-        stage("ch-fam-eligibility", "01", "ELIGIBILITY", "Housing, money and language", "Whether reunification is a right or at the authorities' discretion depends on your relative's nationality and permit.", "Before you plan", [
+        stage("ch-fam-eligibility", "01", "Eligibility", "Housing, money and language", "Whether reunification is a right or at the authorities' discretion depends on your relative's nationality and permit.", "Before you plan", [
           task(
             "ch-fam-permit",
             "Check your relative's permit",
@@ -1275,7 +1275,7 @@ const chFamily: CountryGuide = {
             "information",
           ),
         ]),
-        stage("ch-fam-application", "02", "APPLICATION", "Apply to the canton", "The cantonal immigration authority handles family reunification.", "Before you move", [
+        stage("ch-fam-application", "02", "Application", "Apply to the canton", "The cantonal immigration authority handles family reunification.", "Before you move", [
           task(
             "ch-fam-documents",
             "Documents for each family member",
@@ -1284,7 +1284,7 @@ const chFamily: CountryGuide = {
           ),
           task("ch-fam-where", "Contact the cantonal immigration authority", "Your relative's canton of residence tells you how and where to file.", ["ch-chch-family"]),
         ]),
-        stage("ch-fam-after", "03", "AFTER ARRIVAL", "Insurance, work and school", "Steps once the family is in Switzerland.", "After arrival", [
+        stage("ch-fam-after", "03", "After arrival", "Insurance, work and school", "Steps once the family is in Switzerland.", "After arrival", [
           task("ch-fam-insurance", "Health insurance for each person", "Health insurance is compulsory and private: every family member needs their own contract.", ["ch-chch-family"]),
           task(
             "ch-fam-work",
@@ -1321,7 +1321,7 @@ const chBusiness: CountryGuide = {
         { label: "Processing", value: "6–8 weeks, longer for new businesses" },
       ],
       stages: [
-        stage("ch-se-case", "01", "BUSINESS CASE", "Show the lasting benefit", "Admission follows a labour-market review (Art. 19 FNIA).", "Before you plan", [
+        stage("ch-se-case", "01", "Business case", "Show the lasting benefit", "Admission follows a labour-market review (Art. 19 FNIA).", "Before you plan", [
           task(
             "ch-se-interest",
             "Lasting positive effect on the economy",
@@ -1341,7 +1341,7 @@ const chBusiness: CountryGuide = {
             ["ch-sem-work-faq"],
           ),
         ]),
-        stage("ch-se-application", "02", "APPLICATION", "Apply to the canton yourself", "Self-employed people apply in person through the cantonal authorities.", "Before you move", [
+        stage("ch-se-application", "02", "Application", "Apply to the canton yourself", "Self-employed people apply in person through the cantonal authorities.", "Before you move", [
           task(
             "ch-se-where",
             "File with the cantonal authority",

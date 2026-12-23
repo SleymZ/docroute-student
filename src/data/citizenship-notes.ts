@@ -520,7 +520,7 @@ export function citizenshipStage(
     stage: {
       id: `citizenship-${code.toLowerCase()}`,
       number: "00",
-      eyebrow: label.toUpperCase(),
+      eyebrow: label,
       stripLabel: label,
       title: `What applies to a passport of ${name}`,
       description: options.existingResident

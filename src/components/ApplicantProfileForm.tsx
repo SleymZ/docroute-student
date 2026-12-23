@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { CountryPicker } from "@/components/CountryPicker";
+import { EmptyPage } from "@/components/page/EmptyPage";
 import { useApplicantProfile } from "@/hooks/useApplicantProfile";
 import { applicantCountryOptions, citizenshipCountryOptions } from "@/data/applicant-countries";
 import { programOptions } from "@/data/demo-destinations";
@@ -254,7 +255,11 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
   const destination = getCountry(countryCode);
   const validProgram = programOptions.includes(selectedProgram);
 
-  const [citizenship, setCitizenship] = useState(initialProfile?.citizenshipCountryCode ?? "");
+  // The timetable passes the passport it was made for.
+  const requestedCitizenship = searchParams.get("citizenship")?.toUpperCase() ?? "";
+  const [citizenship, setCitizenship] = useState(
+    initialProfile?.citizenshipCountryCode ?? (getCountry(requestedCitizenship) ? requestedCitizenship : ""),
+  );
   // The home page route form passes "Documents issued in" as educationCountry;
   // use it when there is no saved profile yet.
   const requestedEducationCountry = searchParams.get("educationCountry")?.toUpperCase() ?? "";
@@ -313,15 +318,12 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
 
   if (!destination || !validProgram) {
     return (
-      <div className={styles.invalidPage}>
-        <GraduationCap size={34} aria-hidden="true" />
-        <h1>Choose your route first</h1>
-        <p>Select a destination and study field before building your profile.</p>
-        <Link href="/explore">
-          <ArrowLeft size={17} aria-hidden="true" />
-          Back to Explore
-        </Link>
-      </div>
+      <EmptyPage
+        title="Choose a country and a field first"
+        text="The questions depend on where and what you want to study."
+        href="/explore"
+        action="Choose"
+      />
     );
   }
 

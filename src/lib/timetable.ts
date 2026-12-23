@@ -943,7 +943,7 @@ export function detailedRouteHref(query: TimetableQuery): string | null {
   if (isEuEeaSwiss(from) || from === to) return purpose === "study" ? null : countryHref(to);
   if (purpose === "study") {
     if (!studyWindowHas(to)) return null;
-    return `/route/profile?${new URLSearchParams({ country: to, program: field ?? "Computer Science", educationCountry: from }).toString()}`;
+    return `/route/profile?${new URLSearchParams({ country: to, program: field ?? "Computer Science", citizenship: from, educationCountry: from }).toString()}`;
   }
   if (to === "SK") {
     const params = new URLSearchParams({ country: "SK", citizenship: from, residenceStatus: ABROAD, move: on });

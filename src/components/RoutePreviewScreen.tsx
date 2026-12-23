@@ -21,12 +21,12 @@ import {
   GraduationCap,
   Info,
   MapPin,
-  Route,
   ShieldCheck,
 } from "lucide-react";
 
 import { findVerifiedProgram } from "@/data/verified-programs";
 import { AdmissionSources } from "@/components/AdmissionSources";
+import { EmptyPage } from "@/components/page/EmptyPage";
 import { MovePlanner } from "@/components/MovePlanner";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
 import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
@@ -192,18 +192,12 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
 
   if (!profile || !program || !route) {
     return (
-      <div className={styles.invalidPage}>
-        <Route size={36} aria-hidden="true" />
-        <h1>Your route needs a compatible, current program</h1>
-        <p>
-          Select a verified program for your exact destination, subject, degree and intake.
-          A closed deadline or a different intake cannot be used to build an active route.
-        </p>
-        <Link href={profile ? `/route/universities?${createProfileSearchParams(profile).toString()}` : "/explore"}>
-          <ArrowLeft size={17} aria-hidden="true" />
-          {profile ? "Return to your options" : "Return to Explore"}
-        </Link>
-      </div>
+      <EmptyPage
+        title="Choose a programme that is still open"
+        text="A route needs a checked programme for your country, field, degree and intake. After its last day to apply, or for another intake, it cannot be used."
+        href={profile ? `/route/universities?${createProfileSearchParams(profile).toString()}` : "/explore"}
+        action={profile ? "Return to your options" : "Choose a university"}
+      />
     );
   }
 

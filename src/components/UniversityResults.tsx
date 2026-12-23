@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bookmark,
-  Building2,
   CalendarDays,
   CheckCircle2,
   CircleDashed,
@@ -20,6 +19,7 @@ import {
   Route as RouteIcon,
 } from "lucide-react";
 
+import { EmptyPage } from "@/components/page/EmptyPage";
 import { PendingPrograms } from "./PendingPrograms";
 import { UniversityImage } from "./UniversityImage";
 import catalog from "@/data/universities.json";
@@ -376,18 +376,12 @@ export function UniversityResults({
       : "/route/profile";
 
     return (
-      <div className={styles.invalidPage}>
-        <FileText size={34} aria-hidden="true" />
-        <h1>Complete your applicant profile</h1>
-        <p>
-          Add your education, residence status, and languages to see
-          personalised university matches.
-        </p>
-        <Link href={profileHref}>
-          Continue to profile
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
+      <EmptyPage
+        title="Complete your applicant profile"
+        text="Add your education, residence status, and languages to see personalised university matches."
+        href={profileHref}
+        action="Continue to profile"
+      />
     );
   }
 
@@ -398,21 +392,12 @@ export function UniversityResults({
 
   if (missingFilters || !validProgram || !countryName) {
     return (
-      <div className={styles.invalidPage}>
-        <Building2 size={34} aria-hidden="true" />
-
-        <h1>Choose your filters first</h1>
-
-        <p>
-          Return to Explore and select a country, a study field, or
-          both.
-        </p>
-
-        <Link href="/explore">
-          <ArrowLeft size={17} aria-hidden="true" />
-          Back to Explore
-        </Link>
-      </div>
+      <EmptyPage
+        title="Choose a country or a field"
+        text="Then the list shows the universities there, the ones with checked admission rules first."
+        href="/explore"
+        action="Choose"
+      />
     );
   }
 
@@ -431,7 +416,6 @@ export function UniversityResults({
 
     return (
       <div className={styles.invalidPage}>
-        <CircleDashed size={34} aria-hidden="true" />
         <h1>No verified route matches this profile yet</h1>
         <p>
           Your profile is valid and remains saved. DocRoute only presents a

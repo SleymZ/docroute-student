@@ -15,6 +15,8 @@ import {
   Info,
 } from "lucide-react";
 
+import { RouteFor } from "@/components/RouteFor";
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
 import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
@@ -30,7 +32,6 @@ import { useRouteProgress } from "@/hooks/useRouteProgress";
 import { getResidenceStatusLabel } from "@/lib/profile-options";
 import {
   addDays,
-  formatPlanDate,
   isIsoDate,
   planPurposeResidenceDeadlines,
 } from "@/lib/residence/deadlines";
@@ -370,7 +371,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
         <div>
           <h1>{text.title}</h1>
           <p className={styles.summary}>
-            <strong>{route.headline}</strong> For a citizen of {citizenshipName}.
+            <strong>{route.headline}</strong> <RouteFor passport={citizenshipName} />
           </p>
         </div>
         <div className={styles.headActions}>
@@ -397,7 +398,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
                   <span className={styles.stop} aria-hidden="true">
                     {complete ? <Check size={13} /> : index + 1}
                   </span>
-                  <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
+                  <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
                   <span className={styles.when} data-tone={filingItem?.tone}>
                     {filingItem ? `File ${filingItem.dateLabel.replace(/^By /, "by ")}` : stage.timing}
                   </span>
@@ -508,10 +509,7 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
                       {source.title}
                       <ExternalLink size={13} aria-hidden="true" />
                     </a>
-                    <span>
-                      {source.publisher}
-                      {source.authority === "official" ? " (official)" : ""}, checked {formatPlanDate(source.checkedAt)}
-                    </span>
+                    <SourceNote source={source} />
                   </li>
                 ))}
             </ul>

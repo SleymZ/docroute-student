@@ -90,7 +90,7 @@ function jobStage(profile: WorkProfile, route: WorkAuthorisationRoute): RouteSta
   return {
     id: "job",
     number: "01",
-    eyebrow: "JOB OFFER",
+    eyebrow: "Job offer",
     title: offer ? "Confirm your job offer" : "Find a job offer",
     description: offer
       ? "The employer's paperwork starts the work route, so the job itself has to be settled first."
@@ -119,7 +119,7 @@ function authorisationStage(
     return {
       id: "authorisation",
       number: "02",
-      eyebrow: "WORK AUTHORISATION",
+      eyebrow: "Work authorisation",
       title: "No work permit or vacancy confirmation",
       description:
         "Graduates of a Slovak secondary school or university can be employed without a work permit or a Labour Office vacancy confirmation.",
@@ -149,7 +149,7 @@ function authorisationStage(
     return {
       id: "authorisation",
       number: "02",
-      eyebrow: "WORK AUTHORISATION",
+      eyebrow: "Work authorisation",
       title: "EU Blue Card: Labour Office confirmation",
       description:
         "The Blue Card is for highly qualified work. The Labour Office first confirms that the vacancy can be filled by a highly qualified worker.",
@@ -223,7 +223,7 @@ function authorisationStage(
   return {
     id: "authorisation",
     number: "02",
-    eyebrow: "WORK AUTHORISATION",
+    eyebrow: "Work authorisation",
     title: "Single permit: Labour Office confirmation",
     description:
       "The single permit is residence for employment based on the Labour Office's confirmation that the vacancy can be filled. Your employer handles this part.",
@@ -342,7 +342,7 @@ function applicationStage(
   return {
     id: "residence-application",
     number: "03",
-    eyebrow: "RESIDENCE APPLICATION",
+    eyebrow: "Residence application",
     title: "Apply for temporary residence for employment",
     description:
       route === "slovak-graduate"
@@ -371,7 +371,7 @@ function afterApprovalStage(route: WorkAuthorisationRoute): RouteStage {
   return {
     id: "after-approval",
     number: "04",
-    eyebrow: "AFTER APPROVAL",
+    eyebrow: "After approval",
     title: "Arrive, register and keep the permit valid",
     description: maxYears,
     timing: "After the decision",

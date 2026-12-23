@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Check, ExternalLink, Info } from "lucide-react";
 
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { citizenshipCountryOptions } from "@/data/applicant-countries";
@@ -17,13 +18,17 @@ import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
 import { useRouteProgress } from "@/hooks/useRouteProgress";
-import { formatPlanDate } from "@/lib/residence/deadlines";
 import { findCountryGuide, pickVariant } from "@/lib/residence/country-guides";
 import type { RouteSource, RouteTaskStatus } from "@/types/route-preview";
+
+import page from "@/components/page/Page.module.css";
+import { flagSrc } from "@/lib/flags";
 
 import styles from "./WorkRouteScreen.module.css";
 import { PassportWarning } from "@/components/PassportWarning";
 import { PassportBadge } from "@/components/PassportBadge";
+
+const PURPOSE_NAMES = { work: "Work", family: "Family", business: "Business" };
 
 function isActionableTask(status: RouteTaskStatus) {
   return status === "action" || status === "attention";
@@ -46,12 +51,20 @@ export function CountryGuideScreen({ asOfDate }: { asOfDate: string }) {
         Home
       </Link>
       <span aria-hidden="true">/</span>
-      <span>{guide ? `${guide.countryName}: ${guide.purpose}` : "Residence guide"}</span>
+      {guide ? (
+        <>
+          <span>{guide.countryName}</span>
+          <span aria-hidden="true">/</span>
+          <span>{PURPOSE_NAMES[guide.purpose]}</span>
+        </>
+      ) : (
+        <span>Residence guide</span>
+      )}
     </nav>
   );
 
   if (!guide || !variant) {
-    return <GuideChooser breadcrumb={breadcrumb} purpose={searchParams.get("purpose")} />;
+    return <GuideChooser purpose={searchParams.get("purpose")} />;
   }
 
   const citizenship = (searchParams.get("citizenship") ?? "").toUpperCase();
@@ -149,7 +162,7 @@ export function CountryGuideScreen({ asOfDate }: { asOfDate: string }) {
                 <span className={styles.stop} aria-hidden="true">
                   {complete ? <Check size={13} /> : index + 1}
                 </span>
-                <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
+                <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
                 <span className={styles.when}>{stage.timing}</span>
                 {tasks.length > 0 && (
                   <small>
@@ -248,10 +261,7 @@ export function CountryGuideScreen({ asOfDate }: { asOfDate: string }) {
                     {source.title}
                     <ExternalLink size={13} aria-hidden="true" />
                   </a>
-                  <span>
-                    {source.publisher}
-                    {source.authority === "official" ? " (official)" : ""}, checked {formatPlanDate(source.checkedAt)}
-                  </span>
+                  <SourceNote source={source} />
                 </li>
               ))}
             </ul>
@@ -297,7 +307,7 @@ export function CountryGuideScreen({ asOfDate }: { asOfDate: string }) {
 
 // /route/guide without a valid country: every country with a work, family
 // or business guide, verified ones first.
-function GuideChooser({ breadcrumb, purpose }: { breadcrumb: ReactNode; purpose: string | null }) {
+function GuideChooser({ purpose }: { purpose: string | null }) {
   const chosen = purpose === "business" ? "business" : purpose === "work" ? "work" : "family";
   const verified: Record<string, string> =
     chosen === "work"
@@ -307,51 +317,60 @@ function GuideChooser({ breadcrumb, purpose }: { breadcrumb: ReactNode; purpose:
           CZ: `/route/guide?country=CZ&purpose=${chosen}`,
           AT: `/route/guide?country=AT&purpose=${chosen}`,
         };
-  const names: Record<string, string> = { SK: "Slovakia", CZ: "Czechia", AT: "Austria" };
+  const countries = (list: Array<{ code: string; name: string; href: string }>) => (
+    <ul className={styles.guideList}>
+      {list.map(({ code, name, href }) => (
+        <li key={code}>
+          <Link href={href}>
+            <Image src={flagSrc(code)} alt="" width={24} height={18} unoptimized />
+            <span>{name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <div className={styles.page}>
-      {breadcrumb}
-      <section className={styles.intro}>
+    <div className={`page-container ${page.page}`}>
+      <header className={page.head}>
         <h1>
           {chosen === "family" ? "Joining family in Europe" : chosen === "work" ? "Working in Europe" : "Doing business in Europe"}
         </h1>
-        <p>
+        <p className={page.lead}>
           Slovakia, Czechia and Austria have checklists verified by DocRoute. For the other EU countries and
           Switzerland, the checklist links each step to the official page. Choose a country.
         </p>
-        <p>
-          <Link href="/route/guide?purpose=work" aria-current={chosen === "work" ? "page" : undefined}>
-            Work
-          </Link>{" "}
-          ·{" "}
-          <Link href="/route/guide?purpose=family" aria-current={chosen === "family" ? "page" : undefined}>
-            Family
-          </Link>{" "}
-          ·{" "}
-          <Link href="/route/guide?purpose=business" aria-current={chosen === "business" ? "page" : undefined}>
-            Business
-          </Link>
-        </p>
+      </header>
+      <nav className={page.filters} aria-label="Purpose">
+        <div>
+          {(["work", "family", "business"] as const).map((item) => (
+            <Link
+              key={item}
+              href={`/route/guide?purpose=${item}`}
+              aria-current={chosen === item ? "page" : undefined}
+              scroll={false}
+            >
+              {PURPOSE_NAMES[item]}
+            </Link>
+          ))}
+        </div>
+      </nav>
+      <section className={page.section} aria-labelledby="guide-verified">
+        <h2 id="guide-verified">Verified by DocRoute</h2>
+        {countries([
+          { code: "SK", name: "Slovakia", href: verified.SK },
+          { code: "CZ", name: "Czechia", href: verified.CZ },
+          { code: "AT", name: "Austria", href: verified.AT },
+        ])}
       </section>
-      <section className={styles.sourceList} aria-labelledby="guide-countries">
-        <h2 id="guide-countries">Verified by DocRoute</h2>
-        <ul>
-          {Object.entries(verified).map(([code, href]) => (
-            <li key={code}>
-              <Link href={href}>{names[code]}</Link>
-            </li>
-          ))}
-        </ul>
-        <h2>Official links</h2>
-        <ul>
-          {linkedGuideCountries.map((code) => (
-            <li key={code}>
-              <Link href={`/route/guide?country=${code}&purpose=${chosen}`}>
-                {linkedCountryName(code).replace(/^the /, "").replace(/^./, (letter) => letter.toUpperCase())}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <section className={page.section} aria-labelledby="guide-links">
+        <h2 id="guide-links">Official links</h2>
+        {countries(
+          linkedGuideCountries.map((code) => ({
+            code,
+            name: linkedCountryName(code).replace(/^the /, "").replace(/^./, (letter) => letter.toUpperCase()),
+            href: `/route/guide?country=${code}&purpose=${chosen}`,
+          })),
+        )}
       </section>
     </div>
   );

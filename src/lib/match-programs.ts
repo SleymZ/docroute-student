@@ -219,16 +219,14 @@ function matchCharlesMff(
       ? "Your self-reported evidence matches a published waiver ground. Request the waiver in the e-application by its deadline; the faculty decides from April 2027."
       : entranceRoute === "needs-information"
         ? "The maturita-based waivers apply only to a maturita taken in 2025/26 or 2026/27 at the matching school (the maths-average ground also accepts European schools). Your profile does not confirm this, so ask the faculty and prepare for the exam."
-        : "No waiver ground is established. Take the written exam on " +
-          admissionDate +
-          " (substitute date 22 June 2027 on request): 10 tasks in 75 minutes, at least 40 of 100 points passes.",
+        : `No waiver ground is established. Take the written exam on ${admissionDate} (substitute date 22 June 2027 on request): 10 tasks in 75 minutes, at least 40 of 100 points passes.`,
   );
   nextActions.push(
     entranceRoute === "waived"
       ? "Request the exam waiver in the e-application with signed proof by its deadline."
       : entranceRoute === "needs-information"
-        ? "Confirm with the faculty that your maturita qualifies for a waiver; keep the exam on " + admissionDate + " as a fallback."
-        : "Prepare for the entrance exam on " + admissionDate + ".",
+        ? `Confirm with the faculty that your maturita qualifies for a waiver; keep the exam on ${admissionDate} as a fallback.`
+        : `Prepare for the entrance exam on ${admissionDate}.`,
   );
 
   const requiredDocuments = program.documents
@@ -264,9 +262,7 @@ function matchCharlesMff(
     });
 
   nextActions.push(
-    "Submit the e-application by " +
-      formatDate(program.application.deadline) +
-      " and pay the fee on time.",
+    `Submit the e-application by ${formatDate(program.application.deadline)} and pay the fee on time.`,
   );
   return { requiredDocuments, entranceRoute };
 }
@@ -417,9 +413,7 @@ function matchCvutFit(
     });
 
   nextActions.push(
-    "Submit the online application and pay CZK 1,050 by " +
-      formatDate(program.application.deadline) +
-      ".",
+    `Submit the online application and pay CZK 1,050 by ${formatDate(program.application.deadline)}.`,
   );
   return { requiredDocuments, entranceRoute };
 }
@@ -502,7 +496,7 @@ function matchGeneric(
   if (foreignEducation) nextActions.push("Start the recognition of your school certificate early.");
 
   push("entrance-route", rules.entrance.label, "action", rules.entrance.text, rules.entrance.sourceIds);
-  nextActions.push(rules.entrance.label + ": plan the dates now.");
+  nextActions.push(`${rules.entrance.label}: plan the dates now.`);
 
   const requiredDocuments = program.documents
     .flatMap((document) => {
@@ -539,7 +533,7 @@ function matchGeneric(
       return order[a.due] - order[b.due];
     });
 
-  nextActions.push("Submit the application by " + formatDate(program.application.deadline) + ".");
+  nextActions.push(`Submit the application by ${formatDate(program.application.deadline)}.`);
   return { requiredDocuments, entranceRoute: "exam" };
 }
 
@@ -629,9 +623,7 @@ export function matchProgram(
       "deadline",
       "Application deadline",
       "missing",
-      "The published deadline was " +
-        formatDate(program.application.deadline) +
-        ". No later round has been verified.",
+      `The published deadline was ${formatDate(program.application.deadline)}. No later round has been verified.`,
     );
     return unavailable(
       "The verified application deadline has passed. Check an officially announced later round or another intake.",
@@ -642,9 +634,7 @@ export function matchProgram(
     "deadline",
     "Application deadline",
     "met",
-    "The published deadline is " +
-      formatDate(program.application.deadline) +
-      ". Check the official portal for application opening and submission instructions.",
+    `The published deadline is ${formatDate(program.application.deadline)}. Check the official portal for application opening and submission instructions.`,
   );
 
   const mffPolicy =
@@ -711,9 +701,7 @@ export function matchProgram(
       "Your profile does not establish that you can finish secondary school for this intake. Confirm your graduation date before applying.",
     );
     nextActions.push(
-      "Confirm that you can finish secondary school for the " +
-        program.intake +
-        " intake.",
+      `Confirm that you can finish secondary school for the ${program.intake} intake.`,
     );
   }
 
@@ -734,23 +722,13 @@ export function matchProgram(
     studyLanguage ? "met" : "missing",
     program.allInstructionLanguagesRequired
       ? studyLanguage
-        ? "You are willing to study in " + program.instructionLanguages.map((item) => item.name).join(", ") + ", as this programme requires."
-        : "This programme is taught in " +
-          program.instructionLanguages.map((item) => item.name).join(", ") +
-          " and requires all of them. Not marked as a study language: " +
-          missingLanguages.map((item) => item.name).join(", ") +
-          "."
+        ? `You are willing to study in ${program.instructionLanguages.map((item) => item.name).join(", ")}, as this programme requires.`
+        : `This programme is taught in ${program.instructionLanguages.map((item) => item.name).join(", ")} and requires all of them. Not marked as a study language: ${missingLanguages.map((item) => item.name).join(", ")}.`
       : studyLanguage
-        ? "You are willing to study in " + studyLanguage.name + "."
+        ? `You are willing to study in ${studyLanguage.name}.`
         : program.instructionLanguages.length === 1
-          ? "This verified program is taught in " +
-            program.instructionLanguages[0].name +
-            ". You have not marked " +
-            program.instructionLanguages[0].name +
-            " as a language you would study in."
-          : "This verified program is taught in " +
-            program.instructionLanguages.map((item) => item.name).join(", ") +
-            ". None of these languages is marked as a language you would study in.",
+          ? `This verified program is taught in ${program.instructionLanguages[0].name}. You have not marked ${program.instructionLanguages[0].name} as a language you would study in.`
+          : `This verified program is taught in ${program.instructionLanguages.map((item) => item.name).join(", ")}. None of these languages is marked as a language you would study in.`,
   );
   if (!studyLanguage)
     nextActions.push(
@@ -787,39 +765,24 @@ export function matchProgram(
       "Slovak level and required UNIZA test",
       !enoughLevel ? "missing" : qualifyingTest ? "met" : "action",
       !enoughLevel
-        ? "You have not reported Slovak " +
-            languageTest.minimumLevel +
-            " or higher. English and other languages cannot substitute for this rule. Pass the UNIZA Slovak test at B1 or higher with grade A, B or C by " +
-            languageDeadline +
-            "."
+        ? `You have not reported Slovak ${languageTest.minimumLevel} or higher. English and other languages cannot substitute for this rule. Pass the UNIZA Slovak test at B1 or higher with grade A, B or C by ${languageDeadline}.`
         : qualifyingTest
           ? "You report a qualifying UNIZA Slovak test at B1 or higher, with grade A, B or C. Bring the result; the faculty must verify it."
-          : "Your reported Slovak reaches B1, but a school record or unrelated certificate does not replace the required UNIZA test. Pass it at B1 or higher with grade A, B or C by " +
-            languageDeadline +
-            "; an earlier qualifying UNIZA test is recognised.",
+          : `Your reported Slovak reaches B1, but a school record or unrelated certificate does not replace the required UNIZA test. Pass it at B1 or higher with grade A, B or C by ${languageDeadline}; an earlier qualifying UNIZA test is recognised.`,
     );
     if (!qualifyingTest)
       nextActions.push(
-        "Pass the UNIZA Slovak test at B1 or higher with grade A, B or C by " +
-          languageDeadline +
-          "; only one attempt is allowed in the admission calendar year.",
+        `Pass the UNIZA Slovak test at B1 or higher with grade A, B or C by ${languageDeadline}; only one attempt is allowed in the admission calendar year.`,
       );
   } else if (testRule === "unclear") {
     check(
       "language",
       "Slovak test exemption: ask the faculty",
       language ? "unknown" : "missing",
-      (language
-        ? ""
-        : "Written and spoken Slovak or Czech is required, and your profile lists neither. ") +
-        "The rules exempt applicants from the Czech Republic (and Slovak applicants) from the UNIZA Slovak test, but do not say whether this depends on citizenship or on where you finished school. Your citizenship and school country differ, so ask the faculty in writing. Until it confirms, plan to pass the UNIZA Slovak test at B1 or higher with grade A, B or C by " +
-        languageDeadline +
-        ".",
+      `${(language ? "" : "Written and spoken Slovak or Czech is required, and your profile lists neither. ")}The rules exempt applicants from the Czech Republic (and Slovak applicants) from the UNIZA Slovak test, but do not say whether this depends on citizenship or on where you finished school. Your citizenship and school country differ, so ask the faculty in writing. Until it confirms, plan to pass the UNIZA Slovak test at B1 or higher with grade A, B or C by ${languageDeadline}.`,
     );
     nextActions.push(
-      "Ask the faculty in writing whether the Slovak test exemption applies to you; until it confirms, plan the UNIZA Slovak test by " +
-        languageDeadline +
-        ".",
+      `Ask the faculty in writing whether the Slovak test exemption applies to you; until it confirms, plan the UNIZA Slovak test by ${languageDeadline}.`,
     );
   } else {
     // No numerical CEFR minimum is published for the Slovak/Czech exemption.
@@ -855,16 +818,14 @@ export function matchProgram(
       ? "Your self-reported evidence suggests a published waiver route. Submit it with the application; the faculty must check the exact school, qualification and result before confirming admission without an exam."
       : entranceRoute === "needs-information"
         ? "The saved evidence is not specific enough to confirm a waiver. A mathematics exam without percentile, unspecified competition, or unconfirmed foreign grade scale is not sufficient. Update the evidence; prepare for the exam until the faculty confirms otherwise."
-        : "No qualifying waiver is established. The fallback is the 120-minute mathematics and logical-thinking exam on " +
-          admissionDate +
-          ", ranked up to capacity. No guaranteed minimum passing score is published.",
+        : `No qualifying waiver is established. The fallback is the 120-minute mathematics and logical-thinking exam on ${admissionDate}, ranked up to capacity. No guaranteed minimum passing score is published.`,
   );
   nextActions.push(
     entranceRoute === "waived"
       ? "Upload the qualifying waiver evidence and obtain the faculty's confirmation."
       : entranceRoute === "needs-information"
         ? "Clarify your waiver evidence with the faculty before the application deadline; keep the exam route as a fallback."
-        : "Prepare for the entrance exam on " + admissionDate + ".",
+        : `Prepare for the entrance exam on ${admissionDate}.`,
   );
 
   const requiredDocuments = program.documents

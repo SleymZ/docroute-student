@@ -109,7 +109,7 @@ function familyStages(countryCode: string, name: string, sourceId: string): Rout
     {
       id: "family-check",
       number: "01",
-      eyebrow: "CHECK ELIGIBILITY",
+      eyebrow: "Check eligibility",
       title: "Check that your relative can bring you",
       description: `Family reunification in ${name} depends on your relative's own status in the country and on your relationship.`,
       timing: "Before anything else",
@@ -136,7 +136,7 @@ function familyStages(countryCode: string, name: string, sourceId: string): Rout
     {
       id: "family-apply",
       number: "02",
-      eyebrow: "DOCUMENTS AND APPLICATION",
+      eyebrow: "Documents and application",
       title: "Prepare documents and apply",
       description: "Where to apply and whether you need a visa first are set out on the official page.",
       timing: "After the check",
@@ -161,7 +161,7 @@ function familyStages(countryCode: string, name: string, sourceId: string): Rout
     {
       id: "family-after",
       number: "03",
-      eyebrow: "AFTER APPROVAL",
+      eyebrow: "After approval",
       title: "After approval",
       description: "Your rights as a family member.",
       timing: "After the decision",
@@ -187,7 +187,7 @@ function businessStages(countryCode: string, name: string, sourceId: string): Ro
     {
       id: "business-check",
       number: "01",
-      eyebrow: "CHECK ELIGIBILITY",
+      eyebrow: "Check eligibility",
       title: `Check the conditions for self-employment in ${name}`,
       description: swiss
         ? "Switzerland restricts permits for people from outside the EU/EFTA to a highly qualified workforce; self-employed founders from third states must meet the Swiss labour-market requirements."
@@ -216,7 +216,7 @@ function businessStages(countryCode: string, name: string, sourceId: string): Ro
     {
       id: "business-apply",
       number: "02",
-      eyebrow: "APPLICATION",
+      eyebrow: "Application",
       title: "Apply for the visa or permit",
       description: "Where to apply and whether you need a visa first are set out on the official page.",
       timing: "When the business documents are ready",
@@ -239,7 +239,7 @@ function businessStages(countryCode: string, name: string, sourceId: string): Ro
     {
       id: "business-after",
       number: "03",
-      eyebrow: "AFTER APPROVAL",
+      eyebrow: "After approval",
       title: "After approval",
       description: "What the permit allows.",
       timing: "After the decision",
@@ -292,7 +292,7 @@ function workStages(countryCode: string, name: string, sourceId: string, highlyS
     {
       id: "work-check",
       number: "01",
-      eyebrow: "JOB OFFER AND PERMIT",
+      eyebrow: "Job offer and permit",
       title: `Choose the right work permit for ${name}`,
       description: swiss
         ? "The employer must also show that no suitable person from Switzerland or the EU/EFTA could be found, and pay customary wages."
@@ -303,7 +303,7 @@ function workStages(countryCode: string, name: string, sourceId: string, highlyS
     {
       id: "work-apply",
       number: "02",
-      eyebrow: "APPLICATION",
+      eyebrow: "Application",
       title: "Apply for the visa or permit",
       description: "Who files the application (you or the employer) and whether you need a visa first are set out on the official page.",
       timing: "After the job offer",
@@ -326,7 +326,7 @@ function workStages(countryCode: string, name: string, sourceId: string, highlyS
     {
       id: "work-after",
       number: "03",
-      eyebrow: "AFTER APPROVAL",
+      eyebrow: "After approval",
       title: "After approval",
       description: "What the permit allows.",
       timing: "After the decision",
