@@ -16,7 +16,7 @@
   font-family: var(--font-sign);
   font-size: 27px;
   font-weight: 800;
-  line-height: 1.08;
+  line-height: max(1.08, var(--lead));
 }
 
 .stage header p {

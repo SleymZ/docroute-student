@@ -116,7 +116,7 @@
 .formTitle {
   margin: 0;
   font-size: clamp(30px, 4vw, 46px);
-  line-height: 1.05;
+  line-height: max(1.05, var(--lead));
   overflow-wrap: anywhere;
 }
 

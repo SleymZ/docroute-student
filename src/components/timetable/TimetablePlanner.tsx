@@ -130,7 +130,7 @@ export function TimetablePlanner({
           <div className={styles.field}>
             <label htmlFor={`${id}-to`}>Moving to</label>
             <span className={styles.select}>
-              <Image src={flagSrc(shown.to)} alt="" width={24} height={18} unoptimized />
+              <Image src={flagSrc(shown.to)} alt="" width={24} height={18} loading="eager" unoptimized />
               <select
                 id={`${id}-to`}
                 name="to"

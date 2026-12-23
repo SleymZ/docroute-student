@@ -6,7 +6,7 @@
 .intro h1 {
   margin: 0;
   font-size: clamp(54px, 6.6vw, 92px);
-  line-height: 0.9;
+  line-height: max(0.9, var(--lead));
 }
 
 .intro p {

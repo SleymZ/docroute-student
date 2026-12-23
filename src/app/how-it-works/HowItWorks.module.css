@@ -32,7 +32,7 @@
   font-family: var(--font-sign);
   font-size: 26px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: max(1.1, var(--lead));
 }
 
 .example h3 {

@@ -199,7 +199,7 @@
   gap: 0 14px;
   margin: 0;
   font-size: clamp(30px, 3.4vw, 46px);
-  line-height: 1;
+  line-height: max(1, var(--lead));
 }
 
 .arrow {
@@ -239,7 +239,7 @@
   font-family: var(--font-sign);
   font-size: clamp(30px, 3.4vw, 46px);
   font-weight: 800;
-  line-height: 1;
+  line-height: max(1, var(--lead));
   white-space: nowrap;
 }
 
@@ -299,7 +299,7 @@
   padding-right: 10px;
   font-family: var(--font-sign);
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: max(1.15, var(--lead));
 }
 
 .when b {
@@ -333,7 +333,7 @@
   font-family: var(--font-sign);
   font-size: 22px;
   font-weight: 750;
-  line-height: 1.15;
+  line-height: max(1.15, var(--lead));
 }
 
 .what h3 a {

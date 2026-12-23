@@ -14,7 +14,7 @@
   max-width: 17ch;
   margin: 0;
   font-size: clamp(42px, 6vw, 78px);
-  line-height: 0.94;
+  line-height: max(0.94, var(--lead));
 }
 
 .section {

@@ -93,7 +93,7 @@
   margin: 0;
   color: var(--text);
   font-size: clamp(42px, 5.6vw, 74px);
-  line-height: 0.95;
+  line-height: max(0.95, var(--lead));
 }
 
 .heroDescription {

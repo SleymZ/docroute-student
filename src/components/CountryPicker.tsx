@@ -155,6 +155,7 @@ export function CountryPicker({
               alt=""
               width={24}
               height={18}
+              loading="eager"
               unoptimized
               className={styles.flag}
             />

@@ -54,6 +54,8 @@
   /* Sofia Sans, drawn for the city of Sofia, its signs and public
      transport; the condensed cut sets names and dates like a timetable. */
   --font-sign: var(--font-sofia), "Arial Narrow", Arial, sans-serif;
+  /* The least room between the lines of a heading, see :lang below. */
+  --lead: 0;
 
   --page-gutter: 32px;
   --page-width: 1240px;
@@ -107,12 +109,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Tight headings are made for Latin and Cyrillic. Devanagari has signs above
+   and below the line, and Chinese characters fill their whole square. */
+:root:lang(hi) {
+  --lead: 1.25;
+}
+
+:root:lang(zh) {
+  --lead: 1.12;
+}
+
 /* Headings are set like station signs. The size comes from each page;
    tight tracking made for a wide face is undone here. */
 :where(h1, h2) {
   font-family: var(--font-sign);
   font-weight: 800;
-  line-height: 1.02;
+  line-height: max(1.02, var(--lead));
   letter-spacing: 0;
   text-wrap: balance;
 }

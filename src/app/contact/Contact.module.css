@@ -31,7 +31,7 @@ ul.list li a {
   font-family: var(--font-sign);
   font-size: clamp(24px, 3.4vw, 32px);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: max(1.1, var(--lead));
   overflow-wrap: anywhere;
 }
 
