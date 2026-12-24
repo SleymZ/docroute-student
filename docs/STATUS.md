@@ -29,7 +29,9 @@ it was made from in `PRODUCT.md`.
   where every house is a country in its own paint.
 
 **Other pages**: a painted wall with the heading and one window
-(`src/components/page/PageHead.tsx`), then plain plaster. The stages of a route
+(`src/components/page/PageHead.tsx`), then plain plaster. On the page of a
+country only the purposes with checked steps are lit, and a university without
+checked rules has dark windows. The stages of a route
 are windows whose light goes on when the steps are ticked (`StageWindow`,
 `StageMark`). Rebuilt from scratch: the personal study route
 (`RoutePreviewScreen`) and the list of universities (`UniversityResults`). The

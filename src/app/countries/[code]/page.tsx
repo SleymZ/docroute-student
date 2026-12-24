@@ -20,7 +20,7 @@ import { coverageRows, coveragePurposes, type CoveragePurpose } from "@/lib/cove
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { decisionTimes } from "@/lib/decision-times";
 import { flagSrc } from "@/lib/flags";
-import type { SillThing } from "@/lib/house";
+import { unlitAt, type SillThing } from "@/lib/house";
 import { pageMetadata } from "@/lib/page-metadata";
 import { planPagePath } from "@/lib/plan-pages";
 import { hasPlanPage } from "@/lib/plan-steps";
@@ -82,19 +82,25 @@ export default async function CountryPage({ params }: Props) {
         country={country.code}
         below={
           <ul className={styles.purposes}>
-            {coveragePurposes.map((purpose) => {
+            {coveragePurposes.map((purpose, index) => {
               const href = purposeHref(country.code, purpose, country.name);
               const info = purposeInfo[purpose];
+              const level = coverage.levels[purpose];
               const days = waits.filter((time) => time.id.startsWith(`${country.code.toLowerCase()}-`) && time.label.startsWith(info.title));
               const external = href?.startsWith("http");
               const body = (
                 <>
-                  <HouseWindow set="step" name={info.thing} sizes="(max-width: 700px) 112px, 270px" />
+                  {/* Light only where we have checked the steps ourselves. */}
+                  <HouseWindow
+                    set={level === "links" ? "closed" : "step"}
+                    name={level === "links" ? unlitAt(index) : info.thing}
+                    sizes="(max-width: 700px) 112px, 270px"
+                  />
                   <div className={styles.about}>
                     <h2 className={house.plate}>{info.title}</h2>
                     <p>{info.text}</p>
                     <span className={styles.sign}>
-                      <CoverageSign level={coverage.levels[purpose]} />
+                      <CoverageSign level={level} />
                     </span>
                     {days.length ? (
                       <span className={styles.wait}>
