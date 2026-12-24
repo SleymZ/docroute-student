@@ -205,7 +205,14 @@
     overscroll-behavior-x: contain;
     scroll-padding-inline: var(--page-gutter);
     scroll-snap-type: x proximity;
+    /* The bar comes with the mouse, in the colour of the sills. */
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .floors:hover,
+  .floors:focus-within {
+    scrollbar-color: light-dark(#f1efea, #b4958b) transparent;
   }
 
   .floors[data-floors="2"] {
