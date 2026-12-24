@@ -91,8 +91,8 @@ A window always means something. On the first floors a window is a faculty
 that still takes applications, and the enamel plate under it says the city
 and the last day. In a plan a window is a paper with its day. In a route a
 window is a stage or a step, and its light goes on when the step is ticked.
-A dark window is a page that does not exist or a house where nobody is home
-yet. Nothing in the picture is decoration without a fact behind it.
+A dark window is a page that does not exist, a university whose rules are not
+checked yet, or a page that waits for an answer. Nothing in the picture is decoration without a fact behind it.
 
 Day and night are the two themes. The switch in the header turns the sun off
 and the lamps on: walls go dark, windows glow, letters turn from ink to
@@ -210,7 +210,8 @@ three exceptions.
 
 `HouseWindow`: a day and a night picture of the same window. Sets: `house`
 (20 flats), `closed` (4 dark windows), `step` (one thing on the sill for each
-kind of paper), `balcony` (the day of arrival), `door`. `StageWindow` is a
+kind of paper), `arrive` (the balcony, the day of arrival), `gable` (the top
+of a country's house). `StageWindow` is a
 dark window whose light goes on, `StageMark` the same beside a heading,
 `OpenWindows` a floor with plates.
 
@@ -233,7 +234,7 @@ night, because they narrow a list and do not answer a question.
 
 ### Inputs
 
-52px high in the main form, 48px elsewhere, 1px border #7683a4 / #7f8cc0,
+52px high in forms, never under 44px in tools, 1px border #7683a4 / #7f8cc0,
 label above, never only a placeholder.
 
 ### Header and footer
@@ -250,8 +251,9 @@ starts with the night house (`public/email/house.jpg`).
 ### Motion
 
 One staged moment: the windows of the home page light up in the order in
-which they will close. Everything else only answers an action (a tick turns a
-light on). With reduced motion the lights are simply on.
+which they will close. It plays once, when the page opens, and not again when the
+theme changes. Everything else only answers an action (a tick turns a light
+on). With reduced motion the lights are simply on.
 
 ## Do's and Don'ts
 

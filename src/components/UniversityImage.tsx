@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { HouseWindow } from "@/components/house/HouseWindow";
 import type { UniversityPhoto } from "@/data/university-photos";
-import { flatAt, paint } from "@/lib/house";
+import { flatAt, paint, unlitAt } from "@/lib/house";
 
 import styles from "./UniversityImage.module.css";
 
@@ -16,6 +16,9 @@ type UniversityImageProps = {
   /** A photo we chose ourselves (data/university-photos.ts). Without one
    *  the site looks for a picture of the campus, then of a city there. */
   photo?: UniversityPhoto;
+  /** The rules of a faculty here are checked. Until there is a photo, only
+   *  then is there light in the windows. */
+  lit?: boolean;
   className?: string;
   showCredit?: boolean;
   creditLinks?: boolean;
@@ -59,6 +62,7 @@ export function UniversityImage({
   country,
   countryCode,
   photo,
+  lit = false,
   className = "",
   showCredit = false,
   creditLinks = true,
@@ -271,8 +275,14 @@ export function UniversityImage({
         style={paint(countryCode)}
         aria-hidden="true"
       >
-        <HouseWindow set="house" name={flatAt(seed % 100)} sizes="180px" />
-        <HouseWindow set="house" name={flatAt((seed % 100) + 1)} sizes="180px" />
+        {[seed % 100, (seed % 100) + 1].map((index) => (
+          <HouseWindow
+            key={index}
+            set={lit ? "house" : "closed"}
+            name={lit ? flatAt(index) : unlitAt(index)}
+            sizes="180px"
+          />
+        ))}
       </div>
 
       {activeImageUrl && (

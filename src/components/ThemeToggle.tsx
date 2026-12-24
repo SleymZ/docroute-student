@@ -48,7 +48,12 @@ function getServerSnapshot(): Theme | null {
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+
+  // The lights of the house go on once, when the page opens. The pictures of
+  // the other theme must not start that over (OpenWindows.module.css).
+  root.dataset.turned = "";
+  root.dataset.theme = theme;
 
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);

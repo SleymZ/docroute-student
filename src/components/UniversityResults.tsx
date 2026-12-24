@@ -409,29 +409,31 @@ export function UniversityResults({
 
     return (
       <>
-        <PageHead country={countryCode} thing="apply">
+        <PageHead country={countryCode} unlit>
           <h1>No verified route matches this profile yet</h1>
           <p>
             Your profile is valid and remains saved. DocRoute only presents a
             personalised match after the program, degree and intake have been
             checked against an official university source.
           </p>
-        </PageHead>
-        <div className={styles.page}>
-          <PendingPrograms
-            groups={pendingGroups}
-            universityHref={(group) => pendingUniversityHref(group.universityId)}
-            pathAnswers={(group) => answersFromProfile(profile, group.countryCode)}
-          />
           <div className={styles.actions}>
-            <Link href={`/route/profile?${profileParams.toString()}`} className="secondary-button">
+            <Link href={`/route/profile?${profileParams.toString()}`} className="primary-button">
               Edit route choices
             </Link>
             <Link href={`/explore/universities?${directoryParams.toString()}`} className="secondary-button">
               Browse the public directory
             </Link>
           </div>
-        </div>
+        </PageHead>
+        {pendingGroups.length > 0 ? (
+          <div className={styles.page}>
+            <PendingPrograms
+              groups={pendingGroups}
+              universityHref={(group) => pendingUniversityHref(group.universityId)}
+              pathAnswers={(group) => answersFromProfile(profile, group.countryCode)}
+            />
+          </div>
+        ) : null}
       </>
     );
   }
@@ -718,6 +720,7 @@ export function UniversityResults({
                       name={displayName}
                       country={university.country}
                       countryCode={university.countryCode}
+                      lit={university.verified}
                       photo={universityPhotos[university.id]}
                       creditLinks={false}
                     />

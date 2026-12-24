@@ -14,7 +14,7 @@ const purposeNames: Record<CoveragePurpose, string> = {
   business: "Business",
 };
 
-/** The sign of a level: a full stop, an open stop or a dash. */
+/** The sign of a level: a lit window, a dark window or a dash. */
 export function CoverageSign({ level }: { level: CoverageLevel }) {
   return (
     <span className={styles.level} data-level={level}>

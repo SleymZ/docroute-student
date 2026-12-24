@@ -372,6 +372,7 @@ export default async function UniversityPage({
               name={displayName}
               country={university.country}
               countryCode={university.countryCode}
+              lit={universityPrograms.length > 0}
               photo={universityPhotos[university.id]}
               showCredit
             />
