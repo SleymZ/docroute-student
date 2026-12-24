@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Header } from "@/components/Header";
+import { PageHead } from "@/components/page/PageHead";
 import storyStyles from "@/components/Stories.module.css";
 
 import { PlusThanks } from "./PlusThanks";
@@ -23,14 +24,12 @@ export default async function PlusThanksPage() {
   return (
     <main>
       <Header />
+      <PageHead country="CH" thing="money">
+        <h1>
+          Thank you for choosing <span>Plus.</span>
+        </h1>
+      </PageHead>
       <div className={storyStyles.page}>
-        <header className={storyStyles.hero}>
-          <div>
-            <h1>
-              Thank you for choosing <span>Plus.</span>
-            </h1>
-          </div>
-        </header>
         <PlusThanks />
       </div>
     </main>

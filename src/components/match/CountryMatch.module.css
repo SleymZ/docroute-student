@@ -1,7 +1,5 @@
-/* Country match (/account/match): the quiz and the three countries.
-   Same palette as the account page: navy panels, cyan for progress and
-   links, coral for actions and the chosen answer. Readable sizes (12px
-   minimum), weights 700 or below. */
+/* Country match (/match, /account/match): the quiz and the three countries.
+   Enamel blue marks the step you are on, lamplight the answers you gave. */
 
 .page,
 .moveCard {
@@ -18,45 +16,6 @@
   --amber: var(--warn);
   --green: light-dark(#17895a, #77e4ac);
   --late: var(--alert);
-}
-
-.breadcrumb {
-  margin-bottom: 18px;
-}
-
-.breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-size: 15.5px;
-  text-decoration: none;
-}
-
-.hero {
-  display: grid;
-  gap: 0;
-  max-width: 900px;
-  padding-bottom: 26px;
-}
-
-.hero h1 {
-  margin: 0;
-  color: var(--ink);
-  font-size: clamp(42px, 5.6vw, 74px);
-  line-height: max(0.95, var(--lead));
-}
-
-.hero h1 span {
-  color: var(--text);
-}
-
-.heroLead {
-  max-width: 700px;
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 16.5px;
-  line-height: 1.7;
 }
 
 .retake {
@@ -121,8 +80,7 @@
 
 .primary:focus-visible,
 .secondary:focus-visible,
-.retake:focus-visible,
-.breadcrumb a:focus-visible {
+.retake:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
 }
@@ -173,8 +131,8 @@
 }
 
 .rail li[data-state="current"] .railItem {
-  background: var(--coral-soft);
-  color: var(--ink);
+  background: var(--enamel);
+  color: var(--enamel-ink);
   font-weight: 600;
 }
 
@@ -191,9 +149,9 @@
 }
 
 .rail li[data-state="current"] .railMark {
-  border-color: var(--border);
-  background: var(--action);
-  color: var(--on-action);
+  border-color: transparent;
+  background: #ffffff;
+  color: #153e9e;
 }
 
 .rail li[data-state="done"] .railMark {
@@ -219,7 +177,7 @@
 .panel h2 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(24px, 2.6vw, 32px);
+  font-size: clamp(21px, 2.1vw, 26px);
 }
 
 .panel h2:focus {
@@ -279,17 +237,27 @@
   position: relative;
   display: grid;
   align-content: start;
-  gap: 8px;
-  min-height: 168px;
-  padding: 18px 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--field);
+  gap: 4px;
+  padding: 0 0 14px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line-strong);
+  overflow: hidden;
   cursor: pointer;
-  transition:
-    border-color var(--transition),
-    background var(--transition),
-    transform var(--transition);
+}
+
+.purposeView {
+  display: grid;
+  justify-items: center;
+  margin-bottom: 10px;
+  padding: 12px 0 4px;
+}
+
+.purposeView > * {
+  width: min(72%, 150px);
+}
+
+.purposeCard > :is(strong, small) {
+  margin-inline: 16px;
 }
 
 .purposeCard input,
@@ -301,29 +269,13 @@
 }
 
 .purposeCard[data-checked] {
-  border-color: var(--coral-line);
-  background: var(--coral-soft);
+  background: var(--panel-light);
+  box-shadow: 0 0 0 3px var(--enamel);
 }
 
 .purposeCard:has(input:focus-visible) {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
-}
-
-.purposeIcon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 6px;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--panel-light);
-  color: var(--text);
-}
-
-.purposeCard[data-checked] .purposeIcon {
-  background: var(--selected);
-  color: var(--text);
 }
 
 .purposeCard strong {
@@ -347,8 +299,9 @@
   height: 24px;
   place-items: center;
   border-radius: 50%;
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--enamel);
+  color: var(--enamel-ink);
+  box-shadow: 0 0 0 2px #ffffff;
 }
 
 /* Fields */
@@ -628,75 +581,55 @@
   gap: 16px;
 }
 
+/* One of the three countries: a floor of its own house. */
 .pick {
-  --accent: var(--cyan);
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding: 24px 22px 22px;
+  padding: 0 22px 22px;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
-.pick::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--accent);
-  content: "";
-}
-
-.pick[data-role="lifestyle"] {
-  --accent: var(--green);
-  background: var(--panel);
-}
-
-.pick[data-role="overall"] {
-  --accent: var(--coral);
-  border-color: var(--coral-line);
-  background: var(--panel);
-}
-
-.pickRole {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  color: var(--accent);
-  font-size: 14.5px;
-  font-weight: 700;
-}
-
-.pickNumber {
+.pickHouse {
   display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  font-size: 14.5px;
+  justify-items: start;
+  gap: 12px;
+  margin: 0 -22px 6px;
+  padding: 18px 22px 16px;
 }
 
 .pickCountry {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 4px 0 0;
-  color: var(--ink);
+  gap: 13px;
+  margin: 0;
+  color: inherit;
   font-size: clamp(28px, 2.6vw, 36px);
-  font-weight: 500;
 }
 
 .pickCountry img {
-  width: 40px;
-  height: 30px;
+  width: 36px;
+  height: 27px;
   flex-shrink: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   object-fit: cover;
+}
+
+.pickWindows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 104px));
+  justify-content: space-between;
+  width: 100%;
+}
+
+.pickRole {
+  margin: -4px 0 0;
+  font-size: 15.5px;
+  font-weight: 700;
 }
 
 .pickWhy {
@@ -727,7 +660,7 @@
 
 .reasons li > svg {
   margin-top: 3px;
-  color: var(--accent);
+  color: var(--green);
 }
 
 .reasons li[data-tone="warn"] > svg {
@@ -949,9 +882,9 @@
 .moveCard {
   margin-top: 18px;
   padding: 27px;
-  border: 1px solid var(--coral-line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--panel);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .moveCardHead {
@@ -1029,6 +962,29 @@
   outline-offset: 2px;
 }
 
+/* The four reasons to move, on a piece of wall. */
+.moveWindows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 16px clamp(10px, 3vw, 40px) 14px;
+  border-radius: 8px;
+  list-style: none;
+}
+
+.moveWindows li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+.moveWindows li > :first-child {
+  width: min(100%, 110px);
+}
+
 .purposeBadges {
   display: flex;
   flex-wrap: wrap;
@@ -1067,7 +1023,10 @@
     background: var(--panel-light);
   }
 
-  .purposeCard:hover,
+  .purposeCard:not([data-checked]):hover {
+    box-shadow: 0 0 0 2px var(--field-border);
+  }
+
   .pills label:hover {
     border-color: var(--border);
   }
@@ -1089,9 +1048,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .purposeCard {
-    min-height: 0;
-  }
 }
 
 @media (max-width: 900px) {
@@ -1146,18 +1102,32 @@
   }
 
   .purposeCard {
-    grid-template-columns: 42px minmax(0, 1fr);
-    column-gap: 14px;
-    padding: 14px;
+    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-rows: minmax(8px, 1fr) auto auto minmax(8px, 1fr);
+    padding: 0;
   }
 
-  .purposeIcon {
-    grid-row: span 2;
+  .purposeView {
+    grid-area: 1 / 1 / -1 / 2;
+    align-content: center;
     margin: 0;
+    padding: 9px 0 3px;
   }
 
-  .purposeCard strong {
-    align-self: end;
+  .purposeView > * {
+    width: 68px;
+  }
+
+  .purposeCard > strong {
+    grid-area: 2 / 2;
+  }
+
+  .purposeCard > small {
+    grid-area: 3 / 2;
+  }
+
+  .purposeCard > :is(strong, small) {
+    margin-inline: 14px 42px;
   }
 
   .languageList li {
@@ -1194,17 +1164,17 @@
   }
 
   .pick {
-    padding: 22px 18px 18px;
+    padding: 0 18px 18px;
+  }
+
+  .pickHouse {
+    margin-inline: -18px;
+    padding-inline: 18px;
   }
 }
 
 /* /match for guests: the note under the lead and the save panel above the
    results (owner decision 2026-12-06). */
-.heroNote {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 14.5px;
-}
 
 .savePanel {
   display: grid;

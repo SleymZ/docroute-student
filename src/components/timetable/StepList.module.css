@@ -54,7 +54,7 @@
   width: 24px;
   height: 24px;
   margin: 1px 0 0;
-  accent-color: var(--action);
+  accent-color: var(--green);
   cursor: pointer;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .stage li p {
-  max-width: 70ch;
+  max-width: 62ch;
   margin: 6px 0 0;
   font-size: 16px;
   line-height: 1.55;

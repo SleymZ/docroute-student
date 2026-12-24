@@ -1,51 +1,67 @@
-/* ------------------------------------------------------ all countries */
-
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-  align-items: center;
-  gap: 28px clamp(32px, 6vw, 96px);
-}
-
 /* -------------------------------------------------------- one country */
 
-.flag {
-  border: 1px solid var(--border);
-  border-radius: 3px;
+.title {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 26px);
+}
+
+.title img {
+  flex: none;
+  width: clamp(44px, 5vw, 72px);
+  height: auto;
+  border: 1px solid var(--wall-line);
+  border-radius: 4px;
+}
+
+/* Four windows, one for each reason to move. */
+.purposes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px clamp(16px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .purposes > li > * {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) 180px 200px;
-  align-items: center;
-  gap: 4px 20px;
-  min-height: 74px;
-  padding: 14px 0;
+  align-content: start;
+  height: 100%;
+  border-radius: 8px;
 }
 
-.purposes h2 {
-  margin: 0;
-  font-size: 28px;
+.about {
+  display: grid;
+  justify-items: start;
+  padding-inline: 5%;
 }
 
-.purposes p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 16.5px;
-  line-height: 1.45;
+.about h2 {
+  margin: -7% 0 12px;
+  padding: 7px 16px 9px;
+  font-size: 23px;
+  letter-spacing: -0.005em;
 }
 
-.sign {
+.about p {
+  margin: 0 0 10px;
+  color: var(--wall-soft);
+  font-size: 16px;
+  line-height: 1.42;
+}
+
+.sign,
+.wait {
   font-size: 15.5px;
 }
 
 .wait {
-  font-size: 15.5px;
-  text-align: right;
+  margin-top: 4px;
 }
 
 .wait span {
-  color: var(--muted);
+  color: var(--wall-soft);
 }
 
 .deadlines a {
@@ -58,9 +74,9 @@
 }
 
 .deadlines b {
-  font-family: var(--font-sign);
-  font-size: 25px;
-  font-weight: 800;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -90,7 +106,7 @@
 }
 
 @media (hover: hover) {
-  .purposes a:hover h2,
+  .purposes a:hover p,
   .deadlines a:hover strong {
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -197,33 +213,31 @@
 }
 
 @media (max-width: 900px) {
-  .top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .purposes > li > * {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .purposes p {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .sign {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
-  .wait {
-    grid-column: 2;
-    grid-row: 1;
+  .purposes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 700px) {
-  .purposes h2 {
-    font-size: 25px;
+  .purposes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .purposes > li > * {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .about {
+    align-content: start;
+    padding: 8px 0 0;
+  }
+
+  .about h2 {
+    margin: 0 0 10px;
+    padding: 6px 13px 7px;
+    font-size: 20px;
   }
 
   .deadlines a {

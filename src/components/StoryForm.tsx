@@ -399,7 +399,7 @@ export function StoryForm({
           maxLength={storyLimits.body.max}
         />
         <small>
-          {body.trim().length}/{storyLimits.body.max} · at least {storyLimits.body.min} characters
+          {body.trim().length}/{storyLimits.body.max}, at least {storyLimits.body.min} characters
         </small>
       </label>
 

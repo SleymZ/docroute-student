@@ -1,19 +1,20 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { Header } from "@/components/Header";
-import {
-  HomeCoverage,
-  HomeDeadlines,
-  HomeDecisionTimes,
-  HomeMatch,
-  HomeQuestions,
-} from "@/components/home/HomeSections";
+import { HomeDecisionTimes, HomeQuestions, HomeStreet } from "@/components/home/HomeSections";
 import styles from "@/components/home/HomeHero.module.css";
+import { FLOOR, OpenWindows } from "@/components/house/OpenWindows";
 import { TimetablePlanner } from "@/components/timetable/TimetablePlanner";
 import { TimetableSheet } from "@/components/timetable/TimetableSheet";
 import { citizenshipCountryOptions } from "@/data/applicant-countries";
+import { verifiedPrograms } from "@/data/verified-programs";
 import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
+import { paint } from "@/lib/house";
+import { lineWidth, windowsLine } from "@/lib/open-windows";
 import { pageMetadata } from "@/lib/page-metadata";
 import {
   buildTimetable,
@@ -24,10 +25,10 @@ import {
 } from "@/lib/timetable";
 import { startingPassport } from "@/lib/visitor";
 
-// The home page is the product: choose a passport, a country and a day, and
-// the timetable is there (relaunch, 2026-12-23). Before, the first useful
-// line came after an entry page, a form, a sign-up, an e-mail and a second
-// form.
+// The home page is one European apartment house, read from the roof to the
+// street (2026-12-24). Every lit window is a faculty that still takes
+// applications. Below them is the product: choose a passport, a country and
+// a day, and your own floor is there, one window for every paper.
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -62,37 +63,51 @@ export default async function HomePage({ searchParams }: { searchParams: Search 
   const query = parseTimetableQuery(params, today, { from: await startingPassport(locale) });
   const timetable = buildTimetable(query, today);
 
+  const open = upcomingFacultyDeadlines(verifiedPrograms, today);
+  const line = windowsLine(open.length, locale);
+
   return (
-    <main>
+    <main className={`wall ${styles.house}`} style={paint(query.to)}>
       <Header />
-      <div className="page-container">
-        <div className={styles.hero} id="timetable">
-          <TimetablePlanner
-            answers={query}
-            dateChosen={params.get("on") === query.on}
-            minDate={today}
-            passports={citizenshipCountryOptions.filter((option) => option.code !== "ZZ")}
-            destinations={timetableDestinations()}
-            fields={openStudyFields(query.to, today)}
-            intro={
-              <div className={styles.intro}>
-                <h1>Move to Europe on time</h1>
-                <p>
-                  Choose your passport, a country and a day. You get the date for every document, counted back from the
-                  official rules. Free, without an account.
-                </p>
-              </div>
-            }
-          >
-            <TimetableSheet timetable={timetable} locale={locale} />
-          </TimetablePlanner>
-        </div>
-        <HomeDeadlines today={today} locale={locale} />
-        <HomeDecisionTimes locale={locale} />
-        <HomeMatch />
-        <HomeCoverage />
-        <HomeQuestions />
+      <OpenWindows rows={open} start={0} floors={1} locale={locale} label="Faculties whose applications close first" />
+      <div className={styles.sign}>
+        <h1 translate="no" style={{ "--ems": lineWidth(line) } as CSSProperties}>
+          {line}
+        </h1>
+        <p>
+          Each window is a faculty, and the date on its plate is the last day to apply. Choose a country and the day you
+          want to be there: we count back the rest, from the criminal record to the residence permit. Free, without an
+          account.
+        </p>
       </div>
+      <TimetablePlanner
+        answers={query}
+        dateChosen={params.get("on") === query.on}
+        minDate={today}
+        passports={citizenshipCountryOptions.filter((option) => option.code !== "ZZ")}
+        destinations={timetableDestinations()}
+        fields={openStudyFields(query.to, today)}
+        between={
+          <div className={styles.more}>
+            <OpenWindows rows={open} start={FLOOR} floors={2} locale={locale} label="Faculties that close later" />
+            <Link href="/deadlines" className="secondary-button">
+              All application deadlines
+            </Link>
+          </div>
+        }
+      >
+        <div className="belt" aria-hidden="true" />
+        <div className={styles.floor}>
+          <TimetableSheet timetable={timetable} locale={locale} />
+        </div>
+      </TimetablePlanner>
+      <div className="belt" aria-hidden="true" />
+      <div className={styles.floor}>
+        <HomeDecisionTimes locale={locale} />
+      </div>
+      <div className="belt" aria-hidden="true" />
+      <HomeQuestions />
+      <HomeStreet />
     </main>
   );
 }

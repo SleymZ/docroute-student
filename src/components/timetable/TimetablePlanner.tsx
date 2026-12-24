@@ -36,9 +36,10 @@ const coverageLabels = {
 } as const;
 
 /**
- * The form of the timetable. Every answer goes into the address and the
- * server sends the new sheet back, so a timetable can be shared, reloaded
- * and opened without JavaScript (the form is a plain GET form).
+ * The form of the timetable, a white plate on the wall. Every answer goes
+ * into the address and the server sends the new plan back, so a plan can be
+ * shared, reloaded and opened without JavaScript (the form is a plain GET
+ * form). The button leads down to the plan.
  */
 export function TimetablePlanner({
   answers,
@@ -47,7 +48,7 @@ export function TimetablePlanner({
   passports,
   destinations,
   fields,
-  intro,
+  between,
   children,
 }: {
   answers: PlannerAnswers;
@@ -58,7 +59,8 @@ export function TimetablePlanner({
   destinations: readonly PlannerDestination[];
   /** Fields of study with an open deadline in the chosen country. */
   fields: readonly string[];
-  intro: ReactNode;
+  /** Floors of the house between the form and the plan. */
+  between?: ReactNode;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -94,16 +96,23 @@ export function TimetablePlanner({
       .sort((a, b) => (coverage === "links" ? collator.compare(t(a.name), t(b.name)) : 0)),
   }));
 
+  function showPlan() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("plan")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+
   return (
-    <div className={styles.planner}>
-      <div className={styles.side}>
-        {intro}
+    <>
+      <div className={styles.stand}>
         <form
-          className={styles.form}
-          action={pathname}
+          className={`desk ${styles.form}`}
+          action={`${pathname}#plan`}
           method="get"
           aria-label="Your move"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault();
+            showPlan();
+          }}
         >
           <div className={styles.passport}>
             <CountryPicker
@@ -183,7 +192,7 @@ export function TimetablePlanner({
           </div>
 
           {shown.purpose === "study" && fields.length > 1 ? (
-            <div className={styles.field}>
+            <div className={`${styles.field} ${styles.subject}`}>
               <label htmlFor={`${id}-field`}>Field of study</label>
               <span className={styles.select}>
                 <select
@@ -202,16 +211,15 @@ export function TimetablePlanner({
               </span>
             </div>
           ) : null}
-          <noscript>
-            <button type="submit" className="primary-button">
-              Show my timetable
-            </button>
-          </noscript>
+          <button type="submit" className={`primary-button ${styles.submit}`}>
+            Show my plan
+          </button>
         </form>
       </div>
-      <div className={styles.result} aria-busy={pending} data-pending={pending || undefined}>
+      {between}
+      <div className={styles.result} id="plan" aria-busy={pending} data-pending={pending || undefined}>
         {children}
       </div>
-    </div>
+    </>
   );
 }

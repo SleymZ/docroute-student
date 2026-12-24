@@ -1,8 +1,8 @@
-// Photos of the universities with a verified route, for the home page cards
-// (owner request 2026-12-06: "pictures of the universities"). All from
-// Wikimedia Commons under free licences (CC0, CC BY, CC BY-SA); each card
-// credits the author and licence and links to the file page, as the
-// licences require. Served by Wikimedia (960 px thumbnails), not copied.
+// Photos of the universities with a verified route, in the window of the
+// university page and in the lists (owner request 2026-12-06: "pictures of
+// the universities"). All from Wikimedia Commons under free licences (CC0,
+// CC BY, CC BY-SA); the university page credits the author and licence and
+// links to the file page, as the licences require. Served by Wikimedia (960 px thumbnails), not copied.
 // Checked 2026-12-06; the Dutch, German and Austrian ones 2026-12-23.
 
 export type UniversityPhoto = {

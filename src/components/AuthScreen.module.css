@@ -1,38 +1,47 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
   align-items: start;
   gap: clamp(32px, 7vw, 110px);
-  padding-top: clamp(20px, 3.4vw, 44px);
+  padding-top: clamp(22px, 3.4vw, 46px);
   padding-bottom: clamp(56px, 8vw, 96px);
 }
 
-/* The yellow sheet of the site, here with the reasons to sign up. */
+/* The reasons to sign up, beside the window with the keys. */
 .why {
-  padding: clamp(24px, 3.6vw, 44px);
-  border-radius: 3px;
-  background: var(--sheet);
-  color: var(--sheet-ink);
+  display: grid;
+  grid-template-columns: clamp(140px, 15vw, 206px) minmax(0, 1fr);
+  gap: 0 clamp(20px, 2.6vw, 40px);
+  align-items: start;
+}
+
+.why > * {
+  grid-column: 2;
+}
+
+.view {
+  grid-row: 1 / span 4;
+  grid-column: 1;
+  width: 100%;
 }
 
 .why h2 {
   max-width: 14ch;
   margin: 0;
-  padding-bottom: 18px;
-  font-size: clamp(34px, 4.4vw, 58px);
-  line-height: max(0.98, var(--lead));
+  padding-bottom: 14px;
+  font-size: clamp(28px, 3.4vw, 46px);
+  line-height: max(1, var(--lead));
 }
 
 .why ul {
   margin: 0;
   padding: 0;
-  border-top: 5px solid var(--sheet-ink);
   list-style: none;
 }
 
 .why li {
-  padding: 15px 0;
-  border-bottom: 1px solid var(--sheet-rule);
+  padding: 13px 0;
+  border-top: 1px solid var(--wall-line);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
@@ -40,29 +49,30 @@
 
 .why p {
   max-width: 46ch;
-  margin: 18px 0 0;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--wall-line);
+  color: var(--wall-soft);
   font-size: 16px;
   line-height: 1.5;
 }
 
 .why a {
+  color: var(--wall-ink);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.why :focus-visible {
-  outline-color: var(--sheet-ink);
-}
-
 .panel {
   display: grid;
   gap: 18px;
+  padding: clamp(20px, 2.4vw, 32px);
 }
 
 .panel h1 {
   margin: 0;
-  font-size: clamp(36px, 4.2vw, 52px);
+  font-size: clamp(26px, 2.7vw, 35px);
 }
 
 .modeSwitch {
@@ -83,8 +93,8 @@
 }
 
 .modeSwitch button[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--background);
+  background: var(--enamel);
+  color: var(--enamel-ink);
 }
 
 .modeSwitch button:focus-visible {
@@ -246,6 +256,15 @@
   .page {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
+    padding-top: 14px;
+  }
+
+  .page > .view {
+    display: none;
+  }
+
+  .why {
+    grid-template-columns: 104px minmax(0, 1fr);
   }
 
   .panel {

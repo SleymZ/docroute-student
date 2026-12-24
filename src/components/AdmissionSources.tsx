@@ -20,7 +20,7 @@ export function AdmissionSources({
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>{source.title}</span> · checked {formatPlanDate(source.checkedAt)}
+            <span>{source.title}</span>, checked {formatPlanDate(source.checkedAt)}
           </a>
         ))}
     </span>

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { OPEN_BETA } from "@/lib/access";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Cloud } from "lucide-react";
 
 import { AccountView } from "./AccountView";
 import { MoveProfileCard } from "@/components/match/MoveProfileCard";
 import { Header } from "@/components/Header";
+import { PageHead } from "@/components/page/PageHead";
 import catalog from "@/data/universities.json";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { getLocale, prepareServerLocale } from "@/i18n/server";
@@ -123,13 +123,10 @@ export default async function AccountPage() {
     return (
       <main>
         <Header />
-        <section className={styles.emptyState}>
-          <Cloud size={34} aria-hidden="true" />
+        <PageHead unlit>
           <h1>Connect Supabase to activate profiles</h1>
-          <p>
-            Add the project URL and publishable key to your local environment.
-          </p>
-        </section>
+          <p>Add the project URL and publishable key to your local environment.</p>
+        </PageHead>
       </main>
     );
   }

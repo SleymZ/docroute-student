@@ -50,7 +50,7 @@ export function PassportWarning({
             Official source:{" "}
             {easier.sources.map((source, index) => (
               <span key={source.id}>
-                {index > 0 && " · "}
+                {index > 0 && ", "}
                 <a href={source.url} target="_blank" rel="noreferrer" title={source.title}>
                   {source.publisher}
                 </a>
@@ -90,7 +90,7 @@ export function PassportWarning({
                 const label = same.length > 1 ? `${source.publisher} (${same.indexOf(source) + 1})` : source.publisher;
                 return (
                   <span key={source.id}>
-                    {index > 0 && " · "}
+                    {index > 0 && ", "}
                     <a href={source.url} target="_blank" rel="noreferrer" title={source.title}>
                       {label}
                     </a>

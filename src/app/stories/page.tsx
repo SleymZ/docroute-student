@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { StoryCard, storyCountryName } from "@/components/StoryCard";
 import { prepareServerLocale } from "@/i18n/server";
 import { pageMetadata } from "@/lib/page-metadata";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/Stories.module.css";
 import {
   storyPurposeLabels,
@@ -120,25 +121,23 @@ export default async function StoriesPage({
   return (
     <main>
       <Header />
+      <PageHead country="DE" thing="civil">
+        <h1>
+          People who made <span>the move.</span>
+        </h1>
+        <p>
+          Stories from DocRoute users who moved to study, work, join family
+          or start a business, with their photos. Each story and comment is
+          read before it is published.
+          Personal experience, not legal advice: rules change, so check
+          your own route.
+        </p>
+        <Link href="/stories/new" className={styles.primary}>
+          <PenLine size={16} aria-hidden="true" />
+          Share your story
+        </Link>
+      </PageHead>
       <div className={styles.page}>
-        <header className={styles.hero}>
-          <div>
-            <h1>
-              People who made <span>the move.</span>
-            </h1>
-            <p className={styles.lead}>
-              Stories from DocRoute users who moved to study, work, join family
-              or start a business, with their photos. Each story and comment is
-              read before it is published.
-              Personal experience, not legal advice: rules change, so check
-              your own route.
-            </p>
-          </div>
-          <Link href="/stories/new" className={styles.primary}>
-            <PenLine size={16} aria-hidden="true" />
-            Share your story
-          </Link>
-        </header>
 
         {reviewQueue !== null && (
           <p className={styles.notice}>
@@ -150,7 +149,7 @@ export default async function StoriesPage({
             </Link>
             {commentQueue > 0 && (
               <>
-                {" · "}
+                {", "}
                 <Link href="/stories/review/comments">
                   {commentQueue === 1
                     ? "1 comment is waiting"

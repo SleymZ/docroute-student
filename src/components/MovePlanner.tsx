@@ -1,14 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import {
-  AlertTriangle,
-  CalendarClock,
-  CheckCircle2,
-  CircleDashed,
-  Clock3,
-  Info,
-} from "lucide-react";
+import { AlertTriangle, CalendarClock, CircleDashed } from "lucide-react";
 
 import type { DeadlineTone, ResidenceDeadlinePlan } from "@/lib/residence/deadlines";
 
@@ -26,14 +19,6 @@ type MovePlannerProps = {
   unavailableReason: string | null;
   footnote?: string;
   onMoveDateChange: (value: string) => void;
-};
-
-const toneIcon: Record<DeadlineTone, typeof Clock3> = {
-  done: CheckCircle2,
-  ok: CalendarClock,
-  soon: Clock3,
-  late: AlertTriangle,
-  info: Info,
 };
 
 const toneLabel: Record<DeadlineTone, string> = {
@@ -102,24 +87,18 @@ export function MovePlanner({
           )}
 
           <ol className={styles.items}>
-            {plan.items.map((item) => {
-              const Icon = toneIcon[item.tone];
-              return (
-                <li key={item.id} data-tone={item.tone}>
-                  <span className={styles.icon}>
-                    <Icon size={16} aria-hidden="true" />
-                  </span>
-                  <div className={styles.copy}>
-                    <strong>{item.title}</strong>
-                    <p>{item.detail}</p>
-                  </div>
-                  <div className={styles.when}>
-                    <strong>{item.dateLabel}</strong>
-                    <small>{toneLabel[item.tone]}</small>
-                  </div>
-                </li>
-              );
-            })}
+            {plan.items.map((item) => (
+              <li key={item.id} data-tone={item.tone}>
+                <div className={styles.copy}>
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                </div>
+                <div className={styles.when}>
+                  <strong>{item.dateLabel}</strong>
+                  <small>{toneLabel[item.tone]}</small>
+                </div>
+              </li>
+            ))}
           </ol>
 
           <p className={styles.footnote}>{footnote}</p>

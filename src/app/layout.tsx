@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sofia_Sans_Condensed } from "next/font/google";
+import { Commissioner } from "next/font/google";
 
 import { ConsentedAnalytics } from "@/components/ConsentedAnalytics";
 import { CookieNotice } from "@/components/CookieNotice";
@@ -12,17 +12,13 @@ import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
 
-// Inter, the brand typeface from the DocRoute style board.
-const inter = Inter({
-  variable: "--font-inter",
+// One family for the whole site, with full Cyrillic. The flares of its
+// letters are an axis: off for text, on for the lettering on the walls
+// (--sign in globals.css).
+const commissioner = Commissioner({
+  variable: "--font-commissioner",
   subsets: ["latin", "latin-ext", "cyrillic"],
-});
-
-// Sofia Sans, drawn for the city of Sofia and its public transport signs, with
-// full Cyrillic: headings, names and dates of the timetable.
-const sofia = Sofia_Sans_Condensed({
-  variable: "--font-sofia",
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  axes: ["FLAR", "VOLM"],
 });
 
 // For pages without words of their own; most pages set theirs
@@ -49,8 +45,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#101417" },
+    { media: "(prefers-color-scheme: light)", color: "#d9e9f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1231" },
   ],
 };
 
@@ -61,7 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={LOCALE_TAGS[locale]}
-      className={`${inter.variable} ${sofia.variable} h-full antialiased`}
+      className={`${commissioner.variable} h-full antialiased`}
       // The theme script below may set data-theme before React hydrates.
       suppressHydrationWarning
     >

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
+import { Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz } from "@/components/match/CountryMatchQuiz";
@@ -17,6 +17,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { saveMatchAnswers } from "./actions";
 
 import accountStyles from "../account/AccountPage.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/match/CountryMatch.module.css";
 
 // The country match for everyone (owner decision 2026-12-06): a guest
@@ -84,26 +85,20 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     return (
       <main>
         <Header />
+        <PageHead country="PL" thing="report">
+          <h1>
+            Your three EU <span>countries.</span>
+          </h1>
+          <p>
+            One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
+            to see why and what to do next.
+          </p>
+          <Link href={`/match?edit=${encoded}`} className={styles.retake}>
+            <RotateCcw size={16} aria-hidden="true" />
+            Change answers
+          </Link>
+        </PageHead>
         <div className={`${accountStyles.page} ${styles.page}`}>
-          <nav className={styles.breadcrumb}>
-            <Link href="/">
-              <ArrowLeft size={16} aria-hidden="true" />
-              Home
-            </Link>
-          </nav>
-          <header className={styles.hero}>
-            <h1>
-              Your three EU <span>countries.</span>
-            </h1>
-            <p className={styles.heroLead}>
-              One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
-              to see why and what to do next.
-            </p>
-            <Link href={`/match?edit=${encoded}`} className={styles.retake}>
-              <RotateCcw size={16} aria-hidden="true" />
-              Change answers
-            </Link>
-          </header>
           <section className={styles.savePanel} aria-label="Save">
             <Bookmark size={22} aria-hidden="true" />
             <div>
@@ -141,23 +136,17 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
   return (
     <main>
       <Header />
+      <PageHead country="PL" thing="official">
+        <h1>
+          Where in the EU should you <span>move?</span>
+        </h1>
+        <p>
+          Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
+          countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
+        </p>
+        <p>No account needed. Your answers are not stored unless you choose to save them.</p>
+      </PageHead>
       <div className={`${accountStyles.page} ${styles.page}`}>
-        <nav className={styles.breadcrumb}>
-          <Link href="/">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Home
-          </Link>
-        </nav>
-        <header className={styles.hero}>
-          <h1>
-            Where in the EU should you <span>move?</span>
-          </h1>
-          <p className={styles.heroLead}>
-            Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
-            countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
-          </p>
-          <p className={styles.heroNote}>No account needed. Your answers are not stored unless you choose to save them.</p>
-        </header>
         <div className={styles.publicLayout}>
           <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
           <aside className={styles.publicAside} aria-label="What you get">

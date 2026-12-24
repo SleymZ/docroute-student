@@ -10,8 +10,17 @@ import type {
   MatchPurpose,
   SponsorStatus,
 } from "@/lib/country-match-answers";
+import type { SillThing } from "@/lib/house";
 
 export type Option<T extends string> = { value: T; label: string };
+
+/** What stands in the window of each reason to move. */
+export const purposeThings: Record<MatchPurpose, SillThing> = {
+  study: "apply",
+  work: "vacancy",
+  family: "civil",
+  business: "setup",
+};
 
 export const purposeChoices: ReadonlyArray<Option<MatchPurpose> & { text: string }> = [
   { value: "study", label: "Study", text: "A bachelor's or master's degree" },

@@ -114,7 +114,7 @@ export function buildRoutePreview(
       title: `Submit the ${program.programName} application`,
       description:
         "Prepare only the documents that apply to your profile and submit the electronic application before the faculty deadline.",
-      timing: `Deadline · ${applicationDeadline}`,
+      timing: `Deadline: ${applicationDeadline}`,
       tasks: applicationDocuments.map((document) => ({
         id: document.id,
         title: document.title,
@@ -131,7 +131,7 @@ export function buildRoutePreview(
       title: "Complete language and entrance requirements",
       description:
         "This stage changes directly with the languages and evidence in your applicant profile.",
-      timing: program.genericRules ? `Key date · ${admissionDate}` : `Admission day · ${admissionDate}`,
+      timing: program.genericRules ? `Key date: ${admissionDate}` : `Admission day: ${admissionDate}`,
       tasks: [
         ...(studyLanguageCheck ? [{
           id: "route-study-language",

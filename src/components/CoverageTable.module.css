@@ -54,7 +54,7 @@
   font-weight: 450;
 }
 
-/* The three signs: a full stop, an open stop and a dash. */
+/* The three signs: a lit window, a dark window and a dash. */
 .level {
   display: inline-flex;
   align-items: center;
@@ -65,10 +65,12 @@
 .level::before {
   content: "";
   flex: none;
-  width: 15px;
-  height: 15px;
-  border: 4px solid var(--action);
-  border-radius: 50%;
+  width: 14px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  /* The bar of the window. */
+  background: linear-gradient(currentColor, currentColor) 0 42% / 100% 2px no-repeat;
 }
 
 .level[data-level="dates"] {
@@ -76,7 +78,7 @@
 }
 
 .level[data-level="dates"]::before {
-  background: var(--action);
+  background-color: light-dark(#ffb52e, #ffc56b);
 }
 
 .level[data-level="links"] {
@@ -84,12 +86,10 @@
 }
 
 .level[data-level="links"]::before {
-  width: 13px;
-  height: 3px;
-  margin-inline: 1px;
+  height: 2px;
   border: 0;
   border-radius: 0;
-  background: var(--field-border);
+  background: currentColor;
 }
 
 @media (max-width: 700px) {

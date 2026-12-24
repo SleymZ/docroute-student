@@ -775,11 +775,15 @@ export function matchProgram(
         `Pass the UNIZA Slovak test at B1 or higher with grade A, B or C by ${languageDeadline}; only one attempt is allowed in the admission calendar year.`,
       );
   } else if (testRule === "unclear") {
+    // A whole sentence of its own, so that it has a translation.
+    const askFaculty = `The rules exempt applicants from the Czech Republic (and Slovak applicants) from the UNIZA Slovak test, but do not say whether this depends on citizenship or on where you finished school. Your citizenship and school country differ, so ask the faculty in writing. Until it confirms, plan to pass the UNIZA Slovak test at B1 or higher with grade A, B or C by ${languageDeadline}.`;
     check(
       "language",
       "Slovak test exemption: ask the faculty",
       language ? "unknown" : "missing",
-      `${(language ? "" : "Written and spoken Slovak or Czech is required, and your profile lists neither. ")}The rules exempt applicants from the Czech Republic (and Slovak applicants) from the UNIZA Slovak test, but do not say whether this depends on citizenship or on where you finished school. Your citizenship and school country differ, so ask the faculty in writing. Until it confirms, plan to pass the UNIZA Slovak test at B1 or higher with grade A, B or C by ${languageDeadline}.`,
+      language
+        ? askFaculty
+        : `Written and spoken Slovak or Czech is required, and your profile lists neither. ${askFaculty}`,
     );
     nextActions.push(
       `Ask the faculty in writing whether the Slovak test exemption applies to you; until it confirms, plan the UNIZA Slovak test by ${languageDeadline}.`,

@@ -5,18 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  ArrowRight,
-  BriefcaseBusiness,
   Building2,
   Check,
   Clock,
-  GraduationCap,
-  HeartHandshake,
   Languages,
   Plus,
   ShieldCheck,
   Snowflake,
-  Store,
   Sun,
   TrendingUp,
   Users,
@@ -41,7 +36,9 @@ import {
   type MatchPurpose,
   type SponsorStatus,
 } from "@/lib/country-match-answers";
+import { HouseWindow } from "@/components/house/HouseWindow";
 import { countryPages } from "@/lib/country-list";
+import { paint } from "@/lib/house";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { saveMoveProfile } from "@/lib/supabase/move-profile";
@@ -53,6 +50,7 @@ import {
   levelChoices,
   lifestyleQuestions,
   purposeChoices,
+  purposeThings,
   sponsorChoices,
 } from "./labels";
 import styles from "./CountryMatch.module.css";
@@ -68,13 +66,6 @@ const steps: ReadonlyArray<{ id: StepId; label: string }> = [
 ];
 
 type Icon = ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>;
-
-const purposeIcons: Record<MatchPurpose, Icon> = {
-  study: GraduationCap,
-  work: BriefcaseBusiness,
-  family: HeartHandshake,
-  business: Store,
-};
 
 const lifestyleIcons: Record<keyof Lifestyle, Icon> = {
   city: Building2,
@@ -373,7 +364,6 @@ export function CountryMatchQuiz({
             <fieldset className={styles.purposeGrid}>
               <legend className={styles.srOnly}>Purpose</legend>
               {purposeChoices.map((item) => {
-                const PurposeIcon = purposeIcons[item.value];
                 const checked = draft.purpose === item.value;
                 return (
                   <label key={item.value} className={styles.purposeCard} data-checked={checked || undefined}>
@@ -384,8 +374,8 @@ export function CountryMatchQuiz({
                       checked={checked}
                       onChange={() => update({ purpose: item.value })}
                     />
-                    <span className={styles.purposeIcon}>
-                      <PurposeIcon size={22} aria-hidden="true" />
+                    <span className={`painted ${styles.purposeView}`} style={paint("PL")}>
+                      <HouseWindow set="step" name={purposeThings[item.value]} sizes="(max-width: 700px) 130px, 200px" />
                     </span>
                     <strong>{item.label}</strong>
                     <small>{item.text}</small>
@@ -667,7 +657,6 @@ export function CountryMatchQuiz({
           )}
           <button type="submit" className={styles.primary} disabled={saving}>
             {last ? (saving ? (userId ? "Saving…" : "Loading…") : "Show my 3 countries") : "Next"}
-            <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>
       </form>

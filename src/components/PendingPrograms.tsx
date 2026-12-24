@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowRight, Clock3, ExternalLink, History, Route } from "lucide-react";
+import { Clock3, ExternalLink, History, Route } from "lucide-react";
 
 import {
   formatPendingDegree,
@@ -63,7 +63,7 @@ export function PendingPrograms({
             <div>
               <strong>{group.universityName}</strong>
               <span>
-                {group.faculty} · {group.city}
+                <span>{group.faculty}</span>, <span>{group.city}</span>
               </span>
             </div>
             <span className={styles.badge}>
@@ -72,8 +72,7 @@ export function PendingPrograms({
           </div>
 
           <p className={styles.scope}>
-            {formatPendingDegree(group.degreeLevel, group.category)} · {group.category} ·{" "}
-            {group.intake}
+            <span>{formatPendingDegree(group.degreeLevel, group.category)}</span>, <span>{group.category}</span>, {group.intake}
           </p>
 
           <ul className={styles.programs}>
@@ -176,7 +175,6 @@ export function PendingPrograms({
             {universityHref && (
               <Link href={universityHref(group)} className={styles.link}>
                 View university
-                <ArrowRight size={14} aria-hidden="true" />
               </Link>
             )}
           </div>

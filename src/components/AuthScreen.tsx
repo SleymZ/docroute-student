@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 
 import { Eye, EyeOff } from "lucide-react";
 
+import { HouseWindow } from "@/components/house/HouseWindow";
+import { paint } from "@/lib/house";
+
 import styles from "./AuthScreen.module.css";
 import { DEFAULT_NEXT_PATH, safeNextPath } from "@/lib/safe-next-path";
 import { Header } from "./Header";
@@ -210,10 +213,11 @@ export function AuthScreen({
   }
 
   return (
-    <main>
+    <main className="wall" style={paint("CZ")}>
       <Header />
       <div className={`page-container ${styles.page}`}>
         <section className={styles.why} aria-labelledby="why-title">
+          <HouseWindow set="step" name="report" sizes="(max-width: 900px) 104px, 250px" className={styles.view} />
           <h2 id="why-title">What an account is for</h2>
           <ul>
             <li>Your route stays in My route, with its dates</li>
@@ -225,7 +229,7 @@ export function AuthScreen({
           </p>
         </section>
 
-        <section className={styles.panel} aria-labelledby="auth-title">
+        <section className={`desk ${styles.panel}`} aria-labelledby="auth-title">
           <h1 id="auth-title">{isLogin ? "Log in" : "Create a free account"}</h1>
 
           <div className={styles.modeSwitch} role="group" aria-label="Account action">

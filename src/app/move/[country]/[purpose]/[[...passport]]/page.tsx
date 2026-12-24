@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { Header } from "@/components/Header";
+import { PageHead } from "@/components/page/PageHead";
 import { SaveRoutePdf } from "@/components/SaveRoutePdf";
 import { PlanControls } from "@/components/timetable/PlanControls";
 import { StepList } from "@/components/timetable/StepList";
@@ -103,21 +104,21 @@ export default async function PlanPage({ params, searchParams }: { params: Param
   return (
     <main>
       <Header />
+      <PageHead
+        country={to}
+        below={<TimetableSheet timetable={timetable} locale={locale} basePath={path} detailed />}
+      >
+        <h1>{copy.heading}</h1>
+        <PlanControls
+          passports={citizenshipCountryOptions.filter((option) => option.code !== "ZZ")}
+          paths={paths}
+          from={from}
+          on={query.on}
+          minDate={today}
+          field={query.field}
+        />
+      </PageHead>
       <article className={`page-container ${styles.page}`}>
-        <header className={styles.head}>
-          <h1>{copy.heading}</h1>
-          <PlanControls
-            passports={citizenshipCountryOptions.filter((option) => option.code !== "ZZ")}
-            paths={paths}
-            from={from}
-            on={query.on}
-            minDate={today}
-            field={query.field}
-          />
-        </header>
-
-        <TimetableSheet timetable={timetable} locale={locale} basePath={path} detailed />
-
         {deadlines.length ? (
           <section className={styles.section} aria-labelledby="plan-deadlines">
             <div className={styles.text}>

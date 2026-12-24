@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ArrowLeft, Info } from "lucide-react";
 
 import { Header } from "@/components/Header";
+import { PageHead } from "@/components/page/PageHead";
 import { TopUniversitiesList } from "@/components/TopUniversitiesList";
 import {
-  topCountryGuides,
   topRankingSource,
   topUniversities,
 } from "@/data/top-universities";
@@ -43,42 +43,27 @@ export default async function TopUniversitiesPage() {
     <main>
       <Header />
 
+      <PageHead country="CZ" thing="apply">
+        <nav>
+          <Link href="/explore">
+            <ArrowLeft size={15} aria-hidden="true" />
+            Explore
+          </Link>
+        </nav>
+        <h1>
+          Europe&apos;s top 100 universities, <span>with what it takes to get in.</span>
+        </h1>
+        <p>
+          Ranked by the number of research papers among the 10% most cited
+          in their field ({topRankingSource.title}, {topRankingSource.period}).
+          For each university we list how a non-EU applicant applies to a
+          bachelor&apos;s programme, the deadline, school certificate, language
+          and tuition, each linked to the official page and checked on{" "}
+          {checked}.
+        </p>
+      </PageHead>
+
       <div className={`page-container ${styles.page}`}>
-        <Link href="/explore" className={styles.back}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          Explore
-        </Link>
-
-        <header className={styles.hero}>
-          <div className={styles.heroCopy}>
-            <h1>
-              Europe&apos;s top 100 universities, <span>with what it takes to get in.</span>
-            </h1>
-            <p className={styles.lead}>
-              Ranked by the number of research papers among the 10% most cited
-              in their field ({topRankingSource.title}, {topRankingSource.period}).
-              For each university we list how a non-EU applicant applies to a
-              bachelor&apos;s programme, the deadline, school certificate, language
-              and tuition, each linked to the official page and checked on{" "}
-              {checked}.
-            </p>
-          </div>
-
-          <dl className={styles.stats}>
-            <div>
-              <dt>universities</dt>
-              <dd>{topUniversities.length}</dd>
-            </div>
-            <div>
-              <dt>countries</dt>
-              <dd>{countries.length}</dd>
-            </div>
-            <div>
-              <dt>country guides</dt>
-              <dd>{Object.keys(topCountryGuides).length}</dd>
-            </div>
-          </dl>
-        </header>
 
         <aside className={styles.notice}>
           <Info size={17} aria-hidden="true" />

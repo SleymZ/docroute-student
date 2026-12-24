@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { HouseWindow } from "@/components/house/HouseWindow";
+import { paint } from "@/lib/house";
+
 import styles from "./AuthScreen.module.css";
 import { Header } from "./Header";
 import { authErrorMessage } from "@/lib/auth-errors";
@@ -47,10 +50,10 @@ export function UpdatePasswordScreen() {
   }
 
   return (
-    <main>
+    <main className="wall" style={paint("CZ")}>
       <Header />
       <div className={`page-container ${styles.page}`}>
-        <section className={styles.panel} aria-labelledby="password-title">
+        <section className={`desk ${styles.panel}`} aria-labelledby="password-title">
           <h1 id="password-title">Choose a new password</h1>
           <p className={styles.consentNote}>
             Use at least eight characters and do not reuse a password from
@@ -92,6 +95,7 @@ export function UpdatePasswordScreen() {
             Back to login
           </Link>
         </section>
+        <HouseWindow set="step" name="report" sizes="250px" className={styles.view} />
       </div>
     </main>
   );

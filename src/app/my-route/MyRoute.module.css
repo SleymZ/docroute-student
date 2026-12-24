@@ -10,7 +10,7 @@
 
 .card h2 {
   margin: 0;
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: clamp(19px, 2.3vw, 23px);
   line-height: 1.2;
 }
 
@@ -37,10 +37,8 @@
 }
 
 .facts div {
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel-light);
+  padding: 10px 0;
+  border-top: 2px solid var(--rule);
 }
 
 .facts dt {
@@ -57,18 +55,15 @@
   font-weight: 600;
 }
 
-.bar {
-  height: 8px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--panel-light);
+/* One window for every step; the light is on in the finished ones. */
+.lights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 2px;
 }
 
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--action);
+.lights > * {
+  width: 34px;
 }
 
 .actions,

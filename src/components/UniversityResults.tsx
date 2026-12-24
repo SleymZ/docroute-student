@@ -7,16 +7,10 @@ import { useSearchParams } from "next/navigation";
 
 import {
   ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Bookmark,
-  CalendarDays,
   CheckCircle2,
-  CircleDashed,
-  FileText,
-  Languages,
   Search,
-  Route as RouteIcon,
 } from "lucide-react";
 
 import { EmptyPage } from "@/components/page/EmptyPage";
@@ -31,12 +25,14 @@ import {
   type PendingProgramGroup,
 } from "@/data/pending-programs";
 import { answersFromProfile, fullPathHref } from "@/lib/full-path";
+import { universityPhotos } from "@/data/university-photos";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { topUniversities } from "@/data/top-universities";
 import { topFieldRequirements } from "@/data/top-field-requirements";
 import type { TopFieldKey } from "@/types/top-universities";
 import { useApplicantProfile } from "@/hooks/useApplicantProfile";
 import { formatPlanDate } from "@/lib/residence/deadlines";
+import { languageName } from "@/lib/country-match-answers";
 import { useSavedUniversities } from "@/hooks/useSavedUniversities";
 import { createProfileSearchParams } from "@/lib/profile-query";
 import { matchStatusLabels } from "@/lib/match-programs";
@@ -48,8 +44,10 @@ import {
 import { formatDegreeLevel } from "@/lib/profile-options";
 import type { ProgramMatch } from "@/types/admission";
 
-import styles from "./ExploreCatalog.module.css";
-import linkStyles from "./UniversityResults.module.css";
+import { PageHead } from "@/components/page/PageHead";
+
+import house from "./house/House.module.css";
+import styles from "./UniversityResults.module.css";
 import { flagSrc } from "@/lib/flags";
 import { displayCountryName } from "@/lib/country-name";
 
@@ -356,13 +354,8 @@ export function UniversityResults({
 
   if (mode === "route" && profileState.loading) {
     return (
-      <div className={styles.invalidPage} role="status">
-        <CircleDashed
-          className={linkStyles.profileLoader}
-          size={34}
-          aria-hidden="true"
-        />
-        <p>Loading your saved profile...</p>
+      <div className={`${styles.page} ${styles.loading}`} role="status">
+        Loading your saved profile…
       </div>
     );
   }
@@ -415,29 +408,31 @@ export function UniversityResults({
     });
 
     return (
-      <div className={styles.invalidPage}>
-        <h1>No verified route matches this profile yet</h1>
-        <p>
-          Your profile is valid and remains saved. DocRoute only presents a
-          personalised match after the program, degree and intake have been
-          checked against an official university source.
-        </p>
-        <PendingPrograms
-          groups={pendingGroups}
-          universityHref={(group) => pendingUniversityHref(group.universityId)}
-          pathAnswers={(group) => answersFromProfile(profile, group.countryCode)}
-        />
-        <div className={linkStyles.coverageActions}>
-          <Link href={`/route/profile?${profileParams.toString()}`}>
-            Edit route choices
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-          <Link href={`/explore/universities?${directoryParams.toString()}`}>
-            Browse the public directory
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
+      <>
+        <PageHead country={countryCode} thing="apply">
+          <h1>No verified route matches this profile yet</h1>
+          <p>
+            Your profile is valid and remains saved. DocRoute only presents a
+            personalised match after the program, degree and intake have been
+            checked against an official university source.
+          </p>
+        </PageHead>
+        <div className={styles.page}>
+          <PendingPrograms
+            groups={pendingGroups}
+            universityHref={(group) => pendingUniversityHref(group.universityId)}
+            pathAnswers={(group) => answersFromProfile(profile, group.countryCode)}
+          />
+          <div className={styles.actions}>
+            <Link href={`/route/profile?${profileParams.toString()}`} className="secondary-button">
+              Edit route choices
+            </Link>
+            <Link href={`/explore/universities?${directoryParams.toString()}`} className="secondary-button">
+              Browse the public directory
+            </Link>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -447,586 +442,451 @@ export function UniversityResults({
   resultsParams.set("flow", mode);
 
   return (
-    <div className={styles.resultsPage}>
-      <nav className={styles.breadcrumb}>
-        <Link href="/explore">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Explore
-        </Link>
-
-        <span>/</span>
-        <span>{anyCountry ? "Any country" : countryName}</span>
-        <span>/</span>
-        <strong>{selectedProgram || "Any field"}</strong>
-      </nav>
-
-      <header className={styles.resultsHeader}>
-        <div>
-
-          <h1>
-            {anyCountry ? (
-              <>
-                {selectedProgram} <span>across Europe</span>
-              </>
-            ) : (
-              <>
-                Universities in <span>{countryName}</span>
-              </>
-            )}
-          </h1>
-
-          <p>
-            {mode === "route" ? (
-              <>
-                Personalised for your{" "}
-                <strong>
-                  {formatDegreeLevel(profile!.degreeLevel)} {selectedProgram}
-                </strong>{" "}
-                route for {profile!.intake}, education background, and
-                languages.
-              </>
-            ) : (
-              anyCountry ? (
-                <>
-                  Institutions in every country where we have checked something
-                  for <strong>{selectedProgram}</strong>: a verified route, a
-                  coming-soon listing or published entry requirements.
-                </>
-              ) : anyProgram ? (
-                <>
-                  The whole directory for {countryName}, in every field. Open a
-                  university to see the programmes we have checked there.
-                </>
-              ) : (
-                <>
-                  Browse the country directory for <strong>{selectedProgram}</strong>.
-                  Subject availability is only confirmed where official program data is available.
-                </>
-              )
-            )}
-          </p>
-        </div>
-
-        {!anyCountry && (
-          <Image
-            src={flagSrc(countryCode)}
-            alt={`${countryName} flag`}
-            width={80}
-            height={60}
-            unoptimized
-            className={styles.resultsFlag}
-          />
-        )}
-      </header>
-
-      {mode === "route" && profile && (
-      <section className={linkStyles.profileSnapshot}>
-        <div>
-          <span className={linkStyles.snapshotIcon}>
-            <Languages size={18} aria-hidden="true" />
-          </span>
-          <p>
-            <small>Language profile</small>
-            <strong>
-              {profile.languages
-                .map(
-                  (language) =>
-                    `${language.code.toUpperCase()} ${language.level}`,
-                )
-                .join(" · ")}
-            </strong>
-          </p>
-        </div>
-
-        <div>
-          <span className={linkStyles.snapshotIcon}>
-            <FileText size={18} aria-hidden="true" />
-          </span>
-          <p>
-            <small>Education</small>
-            <strong>
-              {profile.degreeLevel === "master"
-                ? profile.educationStatus === "completed"
-                  ? "Bachelor's degree completed"
-                  : profile.educationStatus === "final-year"
-                    ? "Final year of bachelor's"
-                    : "Earlier in bachelor's degree"
-                : profile.educationStatus === "completed"
-                  ? "Secondary school completed"
-                  : profile.educationStatus === "final-year"
-                    ? "Currently in final year"
-                    : "Before final year"}
-            </strong>
-          </p>
-        </div>
-
-        <Link
-          href={`/route/profile?${resultsParams.toString()}`}
-        >
-          Edit profile
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </section>
-      )}
-
-      {mode === "route" && profile && searchParams.get("quick") === "1" && (
-        <section
-          className={`${linkStyles.profileSnapshot} ${linkStyles.directoryPrompt}`}
-        >
-          <div>
-            <span className={linkStyles.snapshotIcon}>
-              <FileText size={18} aria-hidden="true" />
-            </span>
-            <p>
-              <small>Quick check</small>
-              <strong>
-                Based on your quick answers. Add grades, certificates and every
-                language you know for an exact check.
-              </strong>
-            </p>
-          </div>
-          <Link href={`/route/profile?${resultsParams.toString()}&full=1`}>
-            Complete my profile
-            <ArrowRight size={15} aria-hidden="true" />
+    <>
+      <PageHead country={anyCountry ? "CZ" : countryCode} thing="apply">
+        <nav>
+          <Link href="/explore">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Explore
           </Link>
-        </section>
-      )}
-
-      <p
-        className={linkStyles.memoryStatus}
-        data-error={savedMemory.error ? "true" : undefined}
-        role={savedMemory.error ? "status" : undefined}
-      >
-        {savedMemory.loading
-          ? "Loading saved universities…"
-          : savedMemory.error
-            ? "Account sync is temporarily unavailable. Your bookmarks are still saved on this device."
-            : savedMemory.syncing
-              ? "Saving your bookmarks…"
-              : savedMemory.signedIn
-                ? "Bookmarks sync with your DocRoute account."
-                : "Bookmarks are saved on this device. Log in to sync them across devices."}
-      </p>
-
-      <section className={styles.resultsToolbar}>
-        <label className={styles.resultsSearch}>
-          <Search size={18} aria-hidden="true" />
-
-          <input
-            type="search"
-            placeholder="Search universities"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setVisibleCount(PAGE_SIZE);
-            }}
-          />
-        </label>
-
-        <div
-          className={styles.scopeTabs}
-          aria-label="Result type"
-        >
-          {mode === "route" ? (
+          <span>/</span>
+          <span>{anyCountry ? "Any country" : countryName}</span>
+          <span>/</span>
+          <strong>{selectedProgram || "Any field"}</strong>
+        </nav>
+        <h1>
+          {anyCountry ? (
             <>
-              {(
-                [
-                  ["options", `My options in ${countryName}`, optionsCount],
-                  ["europe", "Other countries", europeCount],
-                  ["all", "Whole directory", countryUniversities.length],
-                ] as const
-              ).map(([value, label, count]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={scope === value}
-                  onClick={() => {
-                    setScope(value);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                >
-                  {label}
-                  <span>{count}</span>
-                </button>
-              ))}
+              {selectedProgram} <span>across Europe</span>
             </>
           ) : (
             <>
-              <button
-                type="button"
-                aria-pressed={scope === "all"}
-                onClick={() => {
-                  setScope("all");
-                  setVisibleCount(PAGE_SIZE);
-                }}
-              >
-                All institutions
-                <span>{countryUniversities.length}</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={verifiedCount === 0}
-                aria-pressed={scope === "verified"}
-                onClick={() => {
-                  setScope("verified");
-                  setVisibleCount(PAGE_SIZE);
-                }}
-              >
-                Verified program data
-                <span>{verifiedCount}</span>
-              </button>
+              Universities in <span>{countryName}</span>
             </>
           )}
-        </div>
-      </section>
-
-      <div className={styles.verificationNotice}>
-        <CheckCircle2 size={19} aria-hidden="true" />
-
+        </h1>
         <p>
+          {mode === "route" ? (
+            <>
+              Faculties for your choice. Where the rules are checked, we have compared them with your education and your
+              languages.
+            </>
+          ) : (
+            anyCountry ? (
+              <>
+                Institutions in every country where we have checked something
+                for <strong>{selectedProgram}</strong>: a verified route, a
+                coming-soon listing or published entry requirements.
+              </>
+            ) : anyProgram ? (
+              <>
+                The whole directory for {countryName}, in every field. Open a
+                university to see the programmes we have checked there.
+              </>
+            ) : (
+              <>
+                Browse the country directory for <strong>{selectedProgram}</strong>.
+                Subject availability is only confirmed where official program data is available.
+              </>
+            )
+          )}
+        </p>
+        {mode === "route" && (
+          <p data-about="">
+            <Image src={flagSrc(countryCode)} alt="" width={36} height={26} unoptimized />
+            <span>
+              <strong>{selectedProgram}</strong>
+              <span>{formatDegreeLevel(profile!.degreeLevel)}</span>
+              <span>{profile!.intake}</span>
+            </span>
+          </p>
+        )}
+      </PageHead>
+      <div className={styles.page}>
+        {mode === "route" && profile && (
+          <section className={styles.profile} aria-label="What we compared">
+            <dl>
+              <div>
+                <dt>Languages</dt>
+                <dd>
+                  {profile.languages.map((language, index) => (
+                    <span key={`${language.code}-${index}`}>
+                      <span>{languageName(language.code)}</span>{" "}
+                      <span>{language.level === "native" ? "native" : language.level}</span>
+                    </span>
+                  ))}
+                </dd>
+              </div>
+              <div>
+                <dt>Education</dt>
+                <dd>
+                  {profile.degreeLevel === "master"
+                    ? profile.educationStatus === "completed"
+                      ? "Bachelor's degree completed"
+                      : profile.educationStatus === "final-year"
+                        ? "Final year of bachelor's"
+                        : "Earlier in bachelor's degree"
+                    : profile.educationStatus === "completed"
+                      ? "Secondary school completed"
+                      : profile.educationStatus === "final-year"
+                        ? "Currently in final year"
+                        : "Before final year"}
+                </dd>
+              </div>
+            </dl>
+            <Link href={`/route/profile?${resultsParams.toString()}`} className="secondary-button">
+              Edit profile
+            </Link>
+          </section>
+        )}
+
+        {mode === "route" && profile && searchParams.get("quick") === "1" && (
+          <section className={styles.quick}>
+            <p>
+              Based on your quick answers. Add grades, certificates and every language you know for an exact check.
+            </p>
+            <Link href={`/route/profile?${resultsParams.toString()}&full=1`} className="secondary-button">
+              Complete my profile
+            </Link>
+          </section>
+        )}
+
+        <section className={styles.toolbar}>
+          <label className={styles.search}>
+            <Search size={18} aria-hidden="true" />
+
+            <input
+              type="search"
+              aria-label="Search universities"
+              placeholder="Search universities"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+            />
+          </label>
+
+          <div
+            className={styles.scope}
+            role="group"
+            aria-label="Result type"
+          >
+            {mode === "route" ? (
+              <>
+                {(
+                  [
+                    ["options", `My options in ${countryName}`, optionsCount],
+                    ["europe", "Other countries", europeCount],
+                    ["all", "Whole directory", countryUniversities.length],
+                  ] as const
+                ).map(([value, label, count]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={scope === value}
+                    onClick={() => {
+                      setScope(value);
+                      setVisibleCount(PAGE_SIZE);
+                    }}
+                  >
+                    <span>{label}</span>
+                    <b>{count}</b>
+                  </button>
+                ))}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={scope === "all"}
+                  onClick={() => {
+                    setScope("all");
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                >
+                  <span>All institutions</span>
+                  <b>{countryUniversities.length}</b>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={verifiedCount === 0}
+                  aria-pressed={scope === "verified"}
+                  onClick={() => {
+                    setScope("verified");
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                >
+                  <span>Verified program data</span>
+                  <b>{verifiedCount}</b>
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+
+        <p className={styles.note}>
           {mode === "route"
-            ? `Your options: verified programmes for your exact subject, degree and intake, checked against your profile (ready, preparation needed or needs clarification), plus "coming soon" programmes whose rules for this intake are not approved yet. Coming-soon programmes are listed but not checked against your profile. Checked as of ${asOfDate}; admission is never guaranteed.`
+            ? `"Coming soon" means that the rules for this intake are not approved yet, so we have not compared them with your profile. As of ${formatPlanDate(asOfDate)}. The faculty alone decides on admission.`
             : anyCountry
               ? "Only institutions with checked information for this field are listed. Pick a country to see its complete directory."
               : "Verified program information is based on published admissions rules. Other institutions remain visible in the complete country directory."}
         </p>
-      </div>
 
-      <div className={styles.resultMeta} role="status">
-        Showing {Math.min(visibleCount, universityResults.length)}{" "}
-        of {universityResults.length}
-      </div>
+        <p className={styles.note} data-error={savedMemory.error ? "true" : undefined}>
+          <strong role="status">
+            Showing {Math.min(visibleCount, universityResults.length)} of {universityResults.length}
+          </strong>{" "}
+          <span role={savedMemory.error ? "status" : undefined}>
+            {savedMemory.loading
+              ? "Loading saved universities…"
+              : savedMemory.error
+                ? "Account sync is temporarily unavailable. Your bookmarks are still saved on this device."
+                : savedMemory.syncing
+                  ? "Saving your bookmarks…"
+                  : savedMemory.signedIn
+                    ? "Bookmarks sync with your DocRoute account."
+                    : "Bookmarks are saved on this device. Log in to sync them across devices."}
+          </span>
+        </p>
 
-      <section
-        className={styles.universityFeed}
-        aria-label="Universities"
-      >
-        {universityResults
-          .slice(0, visibleCount)
-          .map((university) => {
-            const isSaved = saved.has(university.id);
-            const firstMatch = university.matchingPrograms[0];
-            const directoryPrograms = mode === "explore" ? verifiedPrograms.filter(
-              (program) => program.universityHost === getWebsiteHost(university.website) &&
-                (anyProgram || program.category === selectedProgram),
-            ) : [];
-            const directoryProgram =
-              directoryPrograms.find(
-                (program) =>
-                  !requestedLanguage ||
-                  program.instructionLanguages.some((language) => language.code === requestedLanguage),
-              ) ?? directoryPrograms[0];
-            // Catalog names come from an imported list and can be inaccurate
-            // ("University of Zilinska"); prefer the name from checked data.
-            const displayName =
-              firstMatch?.program.universityName ??
-              directoryProgram?.universityName ??
-              pendingGroups.find(
-                (group) => group.universityId === university.id,
-              )?.universityName ??
-              university.name;
-            // An option in another country is matched with that country as
-            // the destination (and residence translated); the linked profile
-            // must say the same, or the university page re-matches differently.
-            const universityParams =
-              mode === "route" && profile && university.countryCode !== countryCode
-                ? (() => {
-                    const params = createProfileSearchParams(
-                      profileForDestination(profile, university.countryCode),
-                    );
-                    params.set("flow", mode);
-                    return params;
-                  })()
-                : new URLSearchParams(resultsParams);
-
-            if (firstMatch) {
-              universityParams.set("programId", firstMatch.program.id);
-            } else if (directoryProgram) {
-              universityParams.set("programId", directoryProgram.id);
-            }
-
-            const universityHref = `/universities/${encodeURIComponent(
-              university.id,
-            )}?${universityParams.toString()}`;
-
-            return (
-              <article
-                key={university.id}
-                className={styles.universityCard}
-              >
-                <Link
-                  href={universityHref}
-                  className={`${styles.universityVisual} ${linkStyles.universityVisualLink}`}
-                  aria-label={`Open ${displayName}`}
-                >
-                  <UniversityImage
-                    name={displayName}
-                    country={university.country}
-                    creditLinks={false}
-                  />
-
-                  <Image
-                    src={flagSrc(university.countryCode)}
-                    alt=""
-                    width={34}
-                    height={25}
-                    unoptimized
-                    className={styles.cardFlag}
-                  />
-                </Link>
-
-                <div className={styles.universityContent}>
-                  <div className={styles.cardStatus}>
-                    {university.verified ? (
-                      <span className={styles.verifiedBadge}>
-                        <CheckCircle2
-                          size={14}
-                          aria-hidden="true"
-                        />
-                        Program verified
-                      </span>
-                    ) : university.pending ? (
-                      <span
-                        className={styles.pendingBadge}
-                        title={pendingStatusLabel(university.pending)}
-                      >
-                        Coming soon
-                      </span>
-                    ) : (
-                      <span className={styles.pendingBadge}>
-                        {anyCountry ? "Requirements listed" : "Program review pending"}
-                      </span>
-                    )}
-
-                    {topRankByCatalogId.has(university.id) && (
-                      <Link
-                        href={`/explore/top#rank-${topRankByCatalogId.get(university.id)}`}
-                        className={linkStyles.topBadge}
-                      >
-                        Top 100 · #{topRankByCatalogId.get(university.id)}
-                      </Link>
-                    )}
-
-                    <button
-                      type="button"
-                      aria-label={
-                        isSaved
-                          ? `Remove ${displayName} from saved`
-                          : `Save ${displayName}`
-                      }
-                      aria-pressed={isSaved}
-                      className={`${styles.saveButton} ${
-                        isSaved ? styles.saved : ""
-                      }`}
-                      onClick={() =>
-                        savedMemory.toggle(university.id)
-                      }
-                    >
-                      <Bookmark
-                        size={18}
-                        fill={
-                          isSaved ? "currentColor" : "none"
-                        }
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-
-                  <p className={styles.location}>
-                    {displayCountryName(university.country)}
-                    {university.region
-                      ? ` · ${university.region}`
-                      : ""}
-                  </p>
-
-                  <h2>
-                    <Link
-                      href={universityHref}
-                      className={linkStyles.universityTitleLink}
-                    >
-                      {displayName}
-                    </Link>
-                  </h2>
-
-                  {university.matchingPrograms.length > 0 ? (
-                    <div className={styles.programMatches}>
-                      {university.matchingPrograms.map(
-                        (match) => {
-                          const programParams = new URLSearchParams(
-                            universityParams.toString(),
-                          );
-                          programParams.set(
-                            "programId",
-                            match.program.id,
-                          );
-                          const programHref = `/universities/${encodeURIComponent(
-                            university.id,
-                          )}?${programParams.toString()}`;
-
-                          return (
-                          <div
-                            key={match.program.id}
-                            className={linkStyles.matchCard}
-                          >
-                            <div className={linkStyles.matchHeading}>
-                              <div>
-                                <strong>{match.program.programName}</strong>
-                                <span>{match.program.localProgramName}</span>
-                              </div>
-
-                              <span
-                                className={`${linkStyles.matchStatus} ${
-                                  linkStyles[
-                                    `status${match.status
-                                      .split("-")
-                                      .map(
-                                        (part) =>
-                                          part[0].toUpperCase() + part.slice(1),
-                                      )
-                                      .join("")}`
-                                  ]
-                                }`}
-                              >
-                                {matchStatusLabels[match.status]}
-                              </span>
-                            </div>
-
-                            <p className={linkStyles.matchSummary}>
-                              {match.summary}
-                            </p>
-                            {match.checks.filter((check) => check.status === "missing" || check.status === "unknown").map((check) => (
-                              <p key={check.id} className={linkStyles.matchSummary}>
-                                <strong>{check.label}:</strong> {check.detail}
-                              </p>
-                            ))}
-
-                            <div className={linkStyles.matchFacts}>
-                              <span>
-                                <CalendarDays size={14} aria-hidden="true" />
-                                Apply by {formatPlanDate(match.program.application.deadline)}
-                              </span>
-                              <span>
-                                <Languages size={14} aria-hidden="true" />
-                                {match.program.instructionLanguages.map((language) => language.name).join(", ")}
-                              </span>
-                              <span>
-                                <FileText size={14} aria-hidden="true" />
-                                {match.requiredDocuments.length} relevant
-                                documents
-                              </span>
-                            </div>
-
-                            <Link
-                              href={programHref}
-                              className={linkStyles.routeLink}
-                            >
-                                {match.canBuildRoute ? "See my requirements" : "Review availability"}
-                              <ArrowRight size={14} aria-hidden="true" />
-                            </Link>
-                          </div>
-                          );
-                        },
-                      )}
-                    </div>
-                  ) : (
-                    <p className={styles.pendingText}>
-                      {university.pending && mode === "route"
-                        ? university.pending === "rules-published"
-                          ? `Coming soon: the faculty has published its ${programLabel} rules for ${profile?.intake ?? "the next intake"}, but DocRoute has not checked them against your profile yet. Open the university for a summary.`
-                          : `Coming soon: the ${programLabel} rules for ${profile?.intake ?? "the next intake"} are not approved yet, so your profile has not been checked. Open the university to see last year's rules, for orientation.`
-                        : university.pending === "rules-published"
-                        ? `This faculty has published its ${programLabel} admission rules for the next intake. Open the university for a summary; a personalised route is not built yet.`
-                        : university.pending
-                        ? "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation."
-                        : mode === "route" && profile
-                        ? `We have not yet verified a ${formatDegreeLevel(
-                            profile.degreeLevel,
-                          ).toLowerCase()} ${selectedProgram} programme here for the ${profile.intake} intake. The institution remains visible in the country directory.`
-                        : university.verified
-                        ? "DocRoute has checked programmes here. Build a route to see the requirements for your profile."
-                        : anyProgram
-                        ? "Open the university to see the programmes we have checked there."
-                        : anyCountry
-                        ? `Published ${selectedProgram} entry requirements are listed on the university page (Top 100).`
-                        : `We have not yet verified whether this institution offers ${selectedProgram}. It is shown as part of the complete country directory.`}
-                    </p>
-                  )}
-
-                  <div
-                    className={`${styles.cardActions} ${linkStyles.cardActions}`}
-                  >
-                    {university.pending && pendingPathGroup(university) && (
-                      <Link
-                        href={fullPathHref(
-                          pendingPathGroup(university)!.id,
-                          answersFromProfile(profile, university.countryCode),
-                        )}
-                        className={linkStyles.profileLink}
-                      >
-                        <RouteIcon size={15} aria-hidden="true" />
-                        Build my full path
-                      </Link>
-                    )}
-                    <Link
-                      href={universityHref}
-                      className={
-                        university.pending && pendingPathGroup(university)
-                          ? linkStyles.secondaryLink
-                          : linkStyles.profileLink
-                      }
-                    >
-                      View university
-                      <ArrowRight
-                        size={17}
-                        aria-hidden="true"
-                      />
-                    </Link>
-
-                    <a
-                      href={university.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.officialLink}
-                    >
-                      University website
-                      <ArrowUpRight
-                        size={17}
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-      </section>
-
-      {universityResults.length === 0 && (
-        <div className={styles.noResults}>
-          <h2>{noRouteOptions ? `No options in ${countryName} yet` : "No universities found"}</h2>
-          <p>{noRouteOptions ? "Your choices are saved. DocRoute has no verified or coming-soon programme for this subject, degree and intake in this country yet." : "Try changing the search or result type."}</p>
-          {noRouteOptions && europeCount > 0 && (
-            <button type="button" className={styles.loadMore} onClick={() => setScope("europe")}>
-              Show options in other countries
-            </button>
-          )}
-        </div>
-      )}
-
-      {visibleCount < universityResults.length && (
-        <button
-          type="button"
-          className={styles.loadMore}
-          onClick={() =>
-            setVisibleCount(
-              (current) => current + PAGE_SIZE,
-            )
-          }
+        <section
+          className={styles.feed}
+          aria-label="Universities"
         >
-          Show more universities
-        </button>
-      )}
-    </div>
+          {universityResults
+            .slice(0, visibleCount)
+            .map((university) => {
+              const isSaved = saved.has(university.id);
+              const firstMatch = university.matchingPrograms[0];
+              const directoryPrograms = mode === "explore" ? verifiedPrograms.filter(
+                (program) => program.universityHost === getWebsiteHost(university.website) &&
+                  (anyProgram || program.category === selectedProgram),
+              ) : [];
+              const directoryProgram =
+                directoryPrograms.find(
+                  (program) =>
+                    !requestedLanguage ||
+                    program.instructionLanguages.some((language) => language.code === requestedLanguage),
+                ) ?? directoryPrograms[0];
+              // Catalog names come from an imported list and can be inaccurate
+              // ("University of Zilinska"); prefer the name from checked data.
+              const displayName =
+                firstMatch?.program.universityName ??
+                directoryProgram?.universityName ??
+                pendingGroups.find(
+                  (group) => group.universityId === university.id,
+                )?.universityName ??
+                university.name;
+              // An option in another country is matched with that country as
+              // the destination (and residence translated); the linked profile
+              // must say the same, or the university page re-matches differently.
+              const universityParams =
+                mode === "route" && profile && university.countryCode !== countryCode
+                  ? (() => {
+                      const params = createProfileSearchParams(
+                        profileForDestination(profile, university.countryCode),
+                      );
+                      params.set("flow", mode);
+                      return params;
+                    })()
+                  : new URLSearchParams(resultsParams);
+
+              if (firstMatch) {
+                universityParams.set("programId", firstMatch.program.id);
+              } else if (directoryProgram) {
+                universityParams.set("programId", directoryProgram.id);
+              }
+
+              const universityHref = `/universities/${encodeURIComponent(
+                university.id,
+              )}?${universityParams.toString()}`;
+
+              // The same sentence under every programme is said once.
+              const shared =
+                university.matchingPrograms.length > 1 &&
+                university.matchingPrograms.every((match) => match.summary === firstMatch.summary)
+                  ? firstMatch.summary
+                  : null;
+              const pathGroup = university.pending ? pendingPathGroup(university) : undefined;
+
+              return (
+                <article key={university.id} className={styles.university}>
+                  <Link href={universityHref} className={styles.photo} tabIndex={-1} aria-hidden="true">
+                    <UniversityImage
+                      name={displayName}
+                      country={university.country}
+                      countryCode={university.countryCode}
+                      photo={universityPhotos[university.id]}
+                      creditLinks={false}
+                    />
+                  </Link>
+
+                  <div className={styles.about}>
+                    <div className={styles.name}>
+                      <h2>
+                        <Link href={universityHref}>{displayName}</Link>
+                      </h2>
+                      <button
+                        type="button"
+                        aria-label={isSaved ? `Remove ${displayName} from saved` : `Save ${displayName}`}
+                        aria-pressed={isSaved}
+                        className={styles.save}
+                        onClick={() => savedMemory.toggle(university.id)}
+                      >
+                        <Bookmark size={19} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p className={styles.facts}>
+                      <span className={styles.place}>
+                        <Image src={flagSrc(university.countryCode)} alt="" width={22} height={16} unoptimized />
+                        <span>{displayCountryName(university.country)}</span>
+                        {university.region ? <span>{university.region}</span> : null}
+                      </span>
+                      {university.verified ? (
+                        <span className={styles.checked}>
+                          <CheckCircle2 size={16} aria-hidden="true" />
+                          <span>Program verified</span>
+                        </span>
+                      ) : university.pending ? (
+                        <span title={pendingStatusLabel(university.pending)}>Coming soon</span>
+                      ) : (
+                        <span>{anyCountry ? "Requirements listed" : "Program review pending"}</span>
+                      )}
+                      {topRankByCatalogId.has(university.id) && (
+                        <Link href={`/explore/top#rank-${topRankByCatalogId.get(university.id)}`}>
+                          #{topRankByCatalogId.get(university.id)} in Europe&apos;s top 100
+                        </Link>
+                      )}
+                    </p>
+
+                    {university.matchingPrograms.length > 0 ? (
+                      <>
+                        {shared && <p className={styles.summary}>{shared}</p>}
+                        <ul className={styles.programs}>
+                          {university.matchingPrograms.map((match) => {
+                            const programParams = new URLSearchParams(universityParams.toString());
+                            programParams.set("programId", match.program.id);
+                            const programHref = `/universities/${encodeURIComponent(
+                              university.id,
+                            )}?${programParams.toString()}`;
+
+                            return (
+                              <li key={match.program.id}>
+                                <p className={`${house.plate} ${styles.day}`}>
+                                  Apply by <strong>{formatPlanDate(match.program.application.deadline)}</strong>
+                                </p>
+                                <div className={styles.program}>
+                                  <h3>{match.program.programName}</h3>
+                                  <p className={styles.local}>{match.program.localProgramName}</p>
+                                  {!shared && <p>{match.summary}</p>}
+                                  {match.checks
+                                    .filter((check) => check.status === "missing" || check.status === "unknown")
+                                    .map((check) => (
+                                      <p key={check.id}>
+                                        <strong>{check.label}</strong>
+                                        <br />
+                                        <span>{check.detail}</span>
+                                      </p>
+                                    ))}
+                                  <p className={styles.facts}>
+                                    <span>
+                                      {match.program.instructionLanguages.map((language, index) => (
+                                        <span key={language.name}>
+                                          {index > 0 ? ", " : null}
+                                          <span>{language.name}</span>
+                                        </span>
+                                      ))}
+                                    </span>
+                                    <span>Documents for you: {match.requiredDocuments.length}</span>
+                                  </p>
+                                </div>
+                                <p className={styles.status} data-status={match.status}>
+                                  {matchStatusLabels[match.status]}
+                                </p>
+                                <Link href={programHref} className={`secondary-button ${styles.open}`}>
+                                  {match.canBuildRoute ? "See my requirements" : "Review availability"}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </>
+                    ) : (
+                      <p className={styles.summary}>
+                        {university.pending && mode === "route"
+                          ? university.pending === "rules-published"
+                            ? `Coming soon: the faculty has published its ${programLabel} rules for ${profile?.intake ?? "the next intake"}, but DocRoute has not checked them against your profile yet. Open the university for a summary.`
+                            : `Coming soon: the ${programLabel} rules for ${profile?.intake ?? "the next intake"} are not approved yet, so your profile has not been checked. Open the university to see last year's rules, for orientation.`
+                          : university.pending === "rules-published"
+                          ? `This faculty has published its ${programLabel} admission rules for the next intake. Open the university for a summary; a personalised route is not built yet.`
+                          : university.pending
+                          ? "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation."
+                          : mode === "route" && profile
+                          ? `We have not yet verified a ${formatDegreeLevel(
+                              profile.degreeLevel,
+                            ).toLowerCase()} ${selectedProgram} programme here for the ${profile.intake} intake. The institution remains visible in the country directory.`
+                          : university.verified
+                          ? "DocRoute has checked programmes here. Build a route to see the requirements for your profile."
+                          : anyProgram
+                          ? "Open the university to see the programmes we have checked there."
+                          : anyCountry
+                          ? `Published ${selectedProgram} entry requirements are listed on the university page (Top 100).`
+                          : `We have not yet verified whether this institution offers ${selectedProgram}. It is shown as part of the complete country directory.`}
+                      </p>
+                    )}
+
+                    <div className={styles.actions}>
+                      {pathGroup && (
+                        <Link
+                          href={fullPathHref(pathGroup.id, answersFromProfile(profile, university.countryCode))}
+                          className="secondary-button"
+                        >
+                          Build my full path
+                        </Link>
+                      )}
+                      <Link href={universityHref} className={styles.more}>
+                        View university
+                      </Link>
+                      <a href={university.website} target="_blank" rel="noopener noreferrer" className={styles.more}>
+                        University website
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+        </section>
+
+        {universityResults.length === 0 && (
+          <div className={styles.empty}>
+            <h2>{noRouteOptions ? `No options in ${countryName} yet` : "No universities found"}</h2>
+            <p>{noRouteOptions ? "Your choices are saved. DocRoute has no verified or coming-soon programme for this subject, degree and intake in this country yet." : "Try changing the search or result type."}</p>
+            {noRouteOptions && europeCount > 0 && (
+              <button type="button" className="secondary-button" onClick={() => setScope("europe")}>
+                Show options in other countries
+              </button>
+            )}
+          </div>
+        )}
+
+        {visibleCount < universityResults.length && (
+          <button
+            type="button"
+            className={`secondary-button ${styles.moreRows}`}
+            onClick={() =>
+              setVisibleCount(
+                (current) => current + PAGE_SIZE,
+              )
+            }
+          >
+            Show more universities
+          </button>
+        )}
+      </div>
+    </>
   );
 }

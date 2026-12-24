@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { CalendarPlus, ImageDown, ListChecks, TriangleAlert } from "lucide-react";
 
+import { HouseWindow } from "@/components/house/HouseWindow";
+import house from "@/components/house/House.module.css";
 import type { MovePurpose } from "@/data/move-purposes";
 import type { RestrictionNote } from "@/data/russia-belarus";
 import { localizedPath, type Locale } from "@/i18n/config";
 import { daysText, fullDay, stopDate } from "@/lib/timetable-format";
+import { sillThing, unlitAt } from "@/lib/house";
 import { countryHref } from "@/lib/country-list";
 import { planPath } from "@/lib/plan-pages";
 import { hasPlanPage } from "@/lib/plan-steps";
@@ -28,7 +31,7 @@ const purposeNames: Record<MovePurpose, string> = {
   business: "Business",
 };
 
-/** What the big number in the corner counts down to. */
+/** What the big number counts down to. */
 const nextTexts: Record<string, string> = {
   apply: "until applications close",
   "apply-first": "until the first application deadline",
@@ -46,7 +49,8 @@ const nextTexts: Record<string, string> = {
 const nextKey = ({ stop, opens }: NextEvent) =>
   opens ? "record-opens" : stop.id === "apply" && stop.from ? "apply-first" : stop.id;
 
-/** The departures sheet: what to do, by when and with whom, in order. */
+/** The visitor's own floor of the house: one window for every step, in
+ *  order, with its day on the plate, and a balcony on the day they arrive. */
 export function TimetableSheet({
   timetable,
   locale,
@@ -75,7 +79,7 @@ export function TimetableSheet({
   const blocked = kind === "blocked";
 
   return (
-    <section className={styles.sheet} aria-labelledby="timetable-title" data-kind={kind}>
+    <section className={styles.plan} aria-labelledby="timetable-title" data-kind={kind}>
       <header className={styles.head}>
         <div className={styles.route}>
           <h2 id="timetable-title">
@@ -149,8 +153,8 @@ export function TimetableSheet({
         </div>
       ) : (
         <ol className={styles.stops}>
-          {timetable.stops.map((stop) => (
-            <StopRow key={stop.id} stop={stop} today={today} locale={locale} />
+          {timetable.stops.map((stop, index) => (
+            <StopWindow key={stop.id} stop={stop} index={index} today={today} locale={locale} />
           ))}
         </ol>
       )}
@@ -197,32 +201,42 @@ export function TimetableSheet({
   );
 }
 
-function StopRow({ stop, today, locale }: { stop: Stop; today: string; locale: Locale }) {
+function StopWindow({ stop, index, today, locale }: { stop: Stop; index: number; today: string; locale: Locale }) {
   const date = stopDate(stop, locale);
   const state = stopState(stop, today);
   const left = daysLeft(stop, today);
+  const arrival = stop.kind === "arrival";
   return (
     <li className={styles.stop} data-kind={stop.kind} data-state={state}>
-      <div className={styles.when}>
-        {date ? (
-          <span translate="no">
-            <b>
-              {date.parts.map((part, index) => (
-                <span key={index}>
-                  {index > 0 ? " " : null}
-                  <span className={styles.unbroken}>{part}</span>
-                </span>
-              ))}
-            </b>{" "}
-            <small>{date.year}</small>
-          </span>
-        ) : (
-          <span className={styles.words}>{stop.when}</span>
-        )}
-      </div>
+      {arrival ? (
+        <HouseWindow set="arrive" sizes="(max-width: 700px) 92vw, 520px" className={styles.view} />
+      ) : state === "missed" ? (
+        // The day has passed: this window is shut.
+        <HouseWindow set="closed" name={unlitAt(index)} sizes="(max-width: 700px) 112px, 250px" className={styles.view} />
+      ) : (
+        <HouseWindow set="step" name={sillThing(stop)} sizes="(max-width: 700px) 112px, 250px" className={styles.view} />
+      )}
       <div className={styles.what}>
+        <p className={`${house.plate} ${styles.when}`}>
+          {date ? (
+            <span translate="no">
+              <b>
+                {date.parts.map((part, at) => (
+                  <span key={at}>
+                    {at > 0 ? " " : null}
+                    <span className={styles.unbroken}>{part}</span>
+                  </span>
+                ))}
+              </b>{" "}
+              <small>{date.year}</small>
+            </span>
+          ) : (
+            <span className={styles.words}>{stop.when}</span>
+          )}
+        </p>
         <h3>{stop.href ? <Link href={stop.href}>{stop.title}</Link> : stop.title}</h3>
         {stop.detail ? <p>{stop.detail}</p> : null}
+        {stop.where && !arrival ? <p className={styles.where}>{stop.where}</p> : null}
         {state === "missed" ? (
           <p className={styles.missed}>This day has passed.</p>
         ) : stop.kind === "step" && left !== null && left <= 45 ? (
@@ -231,7 +245,6 @@ function StopRow({ stop, today, locale }: { stop: Stop; today: string; locale: L
           </p>
         ) : null}
       </div>
-      <div className={styles.where}>{stop.where}</div>
     </li>
   );
 }

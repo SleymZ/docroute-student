@@ -12,8 +12,9 @@ import { usePublicProfile } from "./usePublicProfile";
 
 /**
  * The top of /account (owner request 2026-12-07): the person first, not the
- * university application. Photo, name and a few words about them, edited in
- * place; account details (email, plan, log out) sit underneath.
+ * university application. They look out of a window of the house, with their
+ * name and a few words beside it, edited in place; account details (email,
+ * plan, log out) sit underneath.
  */
 export function ProfileHero({
   userId,
@@ -59,8 +60,6 @@ export function ProfileHero({
 
   return (
     <section className={styles.hero} aria-labelledby="profile-name">
-      <div className={styles.cover} aria-hidden="true" />
-
       <div className={styles.body}>
         <div
           className={styles.avatarWrap}
@@ -86,13 +85,13 @@ export function ProfileHero({
           >
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file
-              <img src={preview} alt="" width={112} height={112} className={styles.avatarPreview} />
+              <img src={preview} alt="" width={168} height={168} className={styles.avatarPreview} />
             ) : !profile?.avatar_path && !(displayName || shownName).trim() ? (
               <span className={styles.avatarEmpty} aria-hidden="true">
-                <UserRound size={46} />
+                <UserRound size={64} />
               </span>
             ) : (
-              <Avatar name={displayName || shownName} path={profile?.avatar_path ?? null} size={112} />
+              <Avatar name={displayName || shownName} path={profile?.avatar_path ?? null} size={168} square />
             )}
             <span className={styles.avatarBadge} aria-hidden="true">
               <Camera size={16} />
@@ -118,7 +117,7 @@ export function ProfileHero({
 
         {editing ? (
           <form
-            className={styles.form}
+            className={`desk ${styles.form}`}
             onSubmit={async (event) => {
               if (await saveProfile(event)) setEditing(false);
             }}

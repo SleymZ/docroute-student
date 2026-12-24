@@ -1,264 +1,166 @@
 .section {
   display: grid;
-  justify-items: start;
-  gap: 26px;
-  margin-top: clamp(64px, 9vw, 112px);
-}
-
-.section > :global(.secondary-button) {
-  margin-top: -2px;
-}
-
-.heading {
-  max-width: 44rem;
+  gap: clamp(22px, 3vw, 40px);
 }
 
 .heading h2,
-.match h2 {
+.questions h2 {
   margin: 0;
-  font-size: clamp(32px, 4.2vw, 52px);
+  max-width: 24ch;
+  font-size: clamp(29px, 3.5vw, 50px);
 }
 
-.heading p,
-.match p {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 17px;
+.heading p {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  font-size: 18px;
   line-height: 1.5;
 }
 
-/* ------------------------------------------------------------ deadlines */
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cards li {
-  min-width: 0;
-}
-
-.card {
-  display: grid;
-  gap: 3px;
-}
-
-.picture {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 3;
-  margin-bottom: 9px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--panel-light);
-}
-
-.picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The same yellow as the departures sheet: this is a last day. */
-.date {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  padding: 7px 14px 5px;
-  background: var(--sheet);
-  color: var(--sheet-ink);
-  font-family: var(--font-sign);
-  font-size: 27px;
-  font-weight: 800;
-  line-height: max(1.1, var(--lead));
-}
-
-.card strong {
-  font-size: 17px;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.meta {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.meta img {
-  display: inline-block;
-  margin-right: 7px;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  vertical-align: -2px;
-}
-
-.left {
-  display: grid;
-  gap: 2px;
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.left small {
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 450;
-}
-
-.credit {
-  display: block;
-  margin-top: 6px;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 12.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .card:hover strong,
-  .credit:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
-/* -------------------------------------------------------- decision times */
+/* ------------------------------- how long: rows of lit windows, ten days
+   each. The picture is one window repeated, so half a window can be cut. */
 
 .waiting {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 5vw, 72px);
-  width: 100%;
+  gap: clamp(28px, 3.4vw, 48px);
 }
 
 .chart {
+  --label: 15.5rem;
+  /* The longest row and its number fill the wall. */
+  --one: calc((100cqw - var(--label) - 7rem) / var(--most));
+  display: block;
   width: 100%;
-  border-collapse: collapse;
-  align-self: start;
 }
 
 .chart caption {
-  padding-bottom: 10px;
-  border-bottom: 3px solid var(--rule);
-  font-family: var(--font-sign);
-  font-size: 26px;
-  font-weight: 800;
-  line-height: max(1.1, var(--lead));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 750;
   text-align: left;
 }
 
 .chart caption img {
-  display: inline-block;
-  margin-right: 10px;
-  border: 1px solid var(--border);
   border-radius: 2px;
-  vertical-align: 0;
 }
 
-.chart tbody tr:first-child > * {
-  padding-top: 16px;
+.chart tbody,
+.chart tfoot {
+  display: block;
+}
+
+.chart tbody tr {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  align-items: center;
 }
 
 .chart tbody th {
-  width: 38%;
-  padding: 7px 14px 7px 0;
-  font-size: 15.5px;
-  font-weight: 500;
+  padding: 0 18px 0 0;
+  font-size: 17px;
+  font-weight: 550;
   line-height: 1.3;
   text-align: left;
 }
 
 .chart tbody td {
-  padding: 7px 0;
-}
-
-.track {
   display: flex;
   align-items: center;
-  gap: 10px;
-  /* Room for the number after the longest bar. */
-  padding-right: 88px;
+  gap: 12px;
+  min-width: 0;
+  padding: 3px 0;
 }
 
-.bar {
+.lights {
   flex: none;
-  height: 18px;
-  border-radius: 0 4px 4px 0;
-  background: var(--coral);
+  width: calc(var(--n) * var(--one));
+  aspect-ratio: calc(var(--n) * 1.62) / 2.42;
+  background: var(--pic-lit) 0 6% / calc(var(--one)) auto repeat-x;
 }
 
 .value {
-  margin-right: -88px;
-  font-size: 15.5px;
-  font-weight: 650;
+  font-size: 19px;
   font-variant-numeric: tabular-nums;
+  font-weight: 750;
   white-space: nowrap;
 }
 
 .chart tfoot td {
-  padding-top: 12px;
-  color: var(--muted);
-  font-size: 13.5px;
+  display: block;
+  padding-top: 10px;
+  font-size: 14px;
 }
 
 .chart tfoot a {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 
-/* ------------------------------------------------------------ the quiz */
+/* --------------------------------------------- the ground floor, the door */
 
-.match {
+.ground {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 24px 48px;
-  margin-top: clamp(64px, 9vw, 112px);
-  padding: clamp(26px, 4vw, 44px) 0;
-  border-top: 5px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(28px, 5vw, 90px);
+  width: min(100% - 2 * var(--page-gutter), 1240px);
+  margin-inline: auto;
+  padding-top: clamp(34px, 4.6vw, 70px);
+  /* The stone base of the house, from edge to edge. */
+  isolation: isolate;
 }
 
-.match > div {
-  max-width: 44rem;
+.ground::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  height: 96px;
+  background: var(--pic-plinth) 50% 100% / 240px auto repeat-x;
+  transform: translateX(-50%);
 }
 
-.match :global(.primary-button) {
-  min-height: 56px;
-  padding-inline: 30px;
-  font-size: 17px;
+.door {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3.4 / 3.9;
+  margin-bottom: -4px;
+  background: var(--pic-door) 50% 100% / 100% auto no-repeat;
 }
-
-/* ------------------------------------------------------------ questions */
 
 .questions {
-  width: 100%;
-  max-width: 52rem;
-  margin-bottom: clamp(56px, 8vw, 104px);
-  border-top: 3px solid var(--rule);
+  align-self: start;
+  padding-bottom: 150px;
 }
 
 .questions details {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--wall-line);
+}
+
+.questions h2 + details {
+  margin-top: 20px;
+  border-top: 1px solid var(--wall-line);
 }
 
 .questions summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 58px;
-  font-size: 18px;
-  font-weight: 650;
-  list-style: none;
+  gap: 18px;
+  min-height: 60px;
+  padding: 12px 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
   cursor: pointer;
+  list-style: none;
 }
 
 .questions summary::-webkit-details-marker {
@@ -268,72 +170,302 @@
 .questions summary::after {
   content: "";
   flex: none;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
+  width: 11px;
+  height: 11px;
+  margin-right: 5px;
   border: solid currentColor;
-  border-width: 0 2px 2px 0;
+  border-width: 0 2.5px 2.5px 0;
   transform: translateY(-3px) rotate(45deg);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .questions details[open] summary::after {
-  transform: translateY(2px) rotate(225deg);
+  transform: translateY(3px) rotate(225deg);
 }
 
-.questions p {
+.questions details p {
   max-width: 66ch;
   margin: 0;
   padding: 0 0 20px;
-  color: var(--muted);
-  font-size: 16.5px;
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
-/* --------------------------------------------------------------- phones */
+/* ------------------------------------------------- the street of countries */
 
-@media (max-width: 900px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.street {
+  --text: light-dark(#0f1a3f, #f8f1e4);
+  --muted: light-dark(#3d4a72, #b9c1de);
+  padding-top: clamp(40px, 5.4vw, 84px);
+  background: var(--sky);
+  color: var(--text);
+}
+
+.streetHead,
+.streetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 60px;
+  width: min(100% - 2 * var(--page-gutter), 1400px);
+  margin-inline: auto;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.legend li > span:first-child {
+  width: 32px;
+}
+
+.houses {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  width: min(100%, 1720px);
+  margin: clamp(26px, 3.4vw, 50px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.front {
+  --ground: 46px;
+  display: grid;
+  min-width: 0;
+}
+
+/* The stone each house stands on. The street climbs a little. */
+.front::after {
+  content: "";
+  height: var(--ground);
+  background: var(--pic-plinth) 50% 0 / 118px auto;
+}
+
+/* The gable is a picture without its wall: the paint of the page shows
+   through and is cut to the same outline (house.py --set outlines). The
+   picture reaches 0.45 m below the edge of the roof, onto the facade. */
+.roof {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -11.84%;
+  aspect-ratio: 3.8 / 3.3;
+  pointer-events: none;
+}
+
+.roof > * {
+  position: absolute;
+  inset: 0;
+}
+
+.roof > :first-child {
+  display: none;
+}
+
+.front[data-house="CZ"] {
+  --ground: 74px;
+  --outline: polygon(0% 87%, 0% 70.6%, 10.5% 70.6%, 16.7% 67.8%, 21.5% 63.8%, 23.9% 58.1%, 24.4% 50.9%, 24.2% 43.3%, 27.4% 43.3%, 31.6% 41.1%, 34.8% 38.2%, 36.5% 34.1%, 36.9% 29.1%, 36.8% 23.9%, 38.4% 23.9%, 40% 20.3%, 42.1% 17.5%, 44.9% 16%, 50% 15.5%, 55.1% 16%, 57.9% 17.5%, 60% 20.3%, 61.6% 23.9%, 63.2% 23.9%, 63.1% 29.1%, 63.5% 34.1%, 65.2% 38.2%, 68.4% 41.1%, 72.6% 43.3%, 75.8% 43.3%, 75.6% 50.9%, 76.1% 58.1%, 78.5% 63.8%, 83.3% 67.8%, 89.5% 70.6%, 100% 70.6%, 100% 87%);
+}
+
+.front[data-house="PL"] {
+  --ground: 66px;
+  --outline: polygon(0% 87%, 0% 66.4%, 8.4% 66.4%, 8.6% 61%, 9.7% 56.5%, 12.5% 53.5%, 16.6% 51.8%, 19% 51.2%, 19% 45.8%, 22.6% 45.8%, 28.3% 44.4%, 32.8% 41.7%, 35.3% 37.2%, 36.2% 31%, 36.3% 22.7%, 50% 13%, 63.7% 22.7%, 63.8% 31%, 64.7% 37.2%, 67.2% 41.7%, 71.7% 44.4%, 77.4% 45.8%, 81% 45.8%, 81% 51.2%, 83.4% 51.8%, 87.5% 53.5%, 90.3% 56.5%, 91.4% 61%, 91.6% 66.4%, 100% 66.4%, 100% 87%);
+}
+
+.front[data-house="NL"] {
+  --ground: 52px;
+  --outline: polygon(0% 87%, 0% 72.4%, 10% 72.4%, 10% 59.1%, 19.5% 59.1%, 19.5% 45.8%, 29% 45.8%, 29% 32.4%, 38.4% 32.4%, 38.4% 17.9%, 61.6% 17.9%, 61.6% 32.4%, 71% 32.4%, 71% 45.8%, 80.5% 45.8%, 80.5% 59.1%, 90% 59.1%, 90% 72.4%, 100% 72.4%, 100% 87%);
+}
+
+.front[data-house="DE"] {
+  --ground: 40px;
+  --outline: polygon(0% 87%, 0% 86.4%, 50% 13%, 100% 86.4%, 100% 87%);
+}
+
+.front[data-house="AT"] {
+  --ground: 60px;
+}
+
+.front[data-house="CH"] {
+  --ground: 86px;
+}
+
+.front:is([data-house="CZ"], [data-house="PL"], [data-house="NL"], [data-house="DE"]) .roof > :first-child {
+  display: block;
+  clip-path: var(--outline);
+}
+
+.facade {
+  padding-top: 7%;
+}
+
+.facade h3 {
+  margin: 0 8px;
+  text-align: center;
+}
+
+.facade h3 a {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-family: var(--font-sign);
+  font-size: clamp(17px, 1.65vw, 25px);
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: max(1.1, var(--lead));
+}
+
+.facade h3 img {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 26, 63, 0.16);
+}
+
+.facade ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 4px;
+  margin: 14px 9% 0;
+  padding: 0 0 20px;
+  list-style: none;
+}
+
+.facade li {
+  display: grid;
+  justify-items: center;
+}
+
+.facade li > span:first-child {
+  width: 96%;
+}
+
+.facade li > span:nth-child(2) {
+  margin-top: -7%;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.streetFoot {
+  width: 100%;
+  max-width: none;
+  padding: clamp(26px, 3.4vw, 46px) max(var(--page-gutter), calc((100% - 1400px) / 2)) clamp(30px, 3.6vw, 52px);
+  background: light-dark(#c4cad6, #161f49);
+}
+
+.streetFoot h3 {
+  margin: 0;
+  font-family: var(--font-sign);
+  font-size: clamp(23px, 2.2vw, 31px);
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: max(1.1, var(--lead));
+}
+
+.streetFoot p {
+  max-width: 64ch;
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.streetFoot > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.streetFoot :global(.secondary-button) {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+@media (max-width: 1000px) {
+  .chart {
+    --label: 0rem;
   }
 
-  .waiting {
+  .chart tbody tr {
     grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 8px;
+  }
+
+  .ground {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  }
+
+  /* The street runs on past the edge: walk along it. The hidden words for
+     screen readers are measured from here, or they would widen the page. */
+  .houses {
+    position: relative;
+    grid-template-columns: none;
+    grid-auto-columns: 214px;
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .front {
+    scroll-snap-align: start;
+  }
+
+  .facade h3 a {
+    font-size: 22px;
   }
 }
 
 @media (max-width: 700px) {
-  .section {
-    gap: 20px;
+  .heading p {
+    font-size: 16.5px;
   }
 
-  .heading p,
-  .match p {
-    font-size: 16px;
+  .chart {
+    --one: calc((100cqw - 5.4rem) / var(--most));
   }
 
-  .cards {
-    gap: 24px 14px;
+  .value {
+    font-size: 16.5px;
   }
 
-  .card strong {
-    font-size: 15.5px;
-  }
-
-  .date {
-    padding: 5px 10px 3px;
-    font-size: 22px;
-  }
-
-  .match {
+  .ground {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .section > :global(.secondary-button),
-  .match :global(.primary-button) {
-    width: 100%;
+  .questions {
+    order: -1;
+    padding-bottom: 0;
   }
 
-  .chart tbody th {
-    width: 44%;
+  .door {
+    width: min(100%, 19rem);
+    margin-inline: auto;
+  }
+
+  .streetFoot > div:last-child > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media print {
+  .ground,
+  .street {
+    display: none;
   }
 }

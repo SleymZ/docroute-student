@@ -24,6 +24,8 @@ export default async function ContactPage() {
   return (
     <LegalPage
       title="Contact DocRoute"
+      country="IT"
+      thing="online"
       summary={
         <p>
           Questions about a route, a rule that looks wrong, or an idea for the site: email is the best way to reach

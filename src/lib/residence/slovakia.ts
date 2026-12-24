@@ -281,7 +281,7 @@ function euRegistrationStage(
     title: "Register your residence as an EU, EEA or Swiss citizen",
     description:
       "You do not need a residence permit. You report where you stay and, for a stay longer than three months, register your residence with the Foreign Police.",
-    timing: `Report within ${euRules.noticeOfStayWorkingDays} working days of entry · register within ${euRules.registrationAfterMonths} months + ${euRules.registrationWithinDays} days`,
+    timing: `Report within ${euRules.noticeOfStayWorkingDays} working days of entry, register within ${euRules.registrationAfterMonths} months + ${euRules.registrationWithinDays} days`,
     tasks: [
       {
         id: "eu-notice-of-stay",
@@ -378,7 +378,7 @@ function currentStudentStage(stageNumber: string): RouteStage {
     title: "Keep your residence for study valid for the new studies",
     description:
       "You already hold temporary residence for study, so you do not apply for a first permit. Tell the Foreign Police about the new university and keep the permit valid while you study.",
-    timing: "After admission · before your permit expires",
+    timing: "After admission, before your permit expires",
     tasks: [
       {
         id: "resident-report-school-change",
@@ -434,7 +434,7 @@ function changeOfPurposeStage(purpose: ResidencePurpose): RouteStage {
     title: "Change the purpose of your residence to study",
     description:
       "Your temporary residence was granted for another purpose, and a permit allows only what its purpose covers. A change of purpose is a new application for temporary residence for study.",
-    timing: `File by the last day of your current permit · decision within up to ${rules.processingTimeDays} days`,
+    timing: `File by the last day of your current permit, decision within up to ${rules.processingTimeDays} days`,
     tasks: [
       {
         id: "change-of-purpose-check",
@@ -494,7 +494,7 @@ export function buildSlovakiaResidenceStage(
     eyebrow: purpose.eyebrow,
     title: purpose.title,
     description: purpose.description,
-    timing: `Start after admission · decision within up to ${rules.processingTimeDays} days`,
+    timing: `Start after admission, decision within up to ${rules.processingTimeDays} days`,
     tasks: [
       submissionTask(residenceFilingPlace(profile.currentResidenceStatus)),
       sharedSteps.formAndPassport,

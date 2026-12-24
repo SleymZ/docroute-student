@@ -392,7 +392,7 @@ function studyStages(
         title: "Extend your residence permit for study",
         description:
           "You already hold a Czech long-term residence permit for study. For the new studies you apply for an extension with the new confirmation of studies.",
-        timing: `From ${rules.extensionEarliestDays} days before expiry · decided within 60 days`,
+        timing: `From ${rules.extensionEarliestDays} days before expiry, decided within 60 days`,
         tasks: [
           {
             id: "cz-extension-window",
@@ -500,7 +500,7 @@ function studyStages(
       title: "Apply for a long-term residence permit for study",
       description:
         "For a stay longer than 90 days. A long-term visa for study exists too, but it is valid for at most one year; the permit is the usual choice for a full degree.",
-      timing: `After the confirmation of studies · decided within ${s.processingDays} days`,
+      timing: `After the confirmation of studies, decided within ${s.processingDays} days`,
       tasks: residenceTasks,
     },
     {

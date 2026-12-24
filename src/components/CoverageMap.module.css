@@ -1,7 +1,22 @@
+/* An enamel plate with the map of Europe, like the plan of the town by a
+   station: lamplight where every paper gets a date, white where the steps
+   are checked. */
+
 .sheet {
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--sheet);
+  position: relative;
+  padding: 3%;
+  border-radius: 14px;
+  background: var(--enamel);
+  box-shadow: 0 2px 4px rgba(7, 12, 34, 0.3), 0 14px 30px rgba(7, 12, 34, 0.24);
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2.5px solid #ffffff;
+  border-radius: 10px;
+  pointer-events: none;
 }
 
 .sheet svg {
@@ -11,30 +26,39 @@
 }
 
 .sheet path {
-  stroke: rgba(20, 24, 27, 0.13);
+  stroke: rgba(255, 255, 255, 0.17);
 }
 
 .sheet path[data-level="links"] {
-  stroke: rgba(20, 24, 27, 0.32);
+  stroke: rgba(255, 255, 255, 0.4);
 }
 
 .sheet path[data-level="steps"] {
-  stroke: var(--sheet-ink);
+  stroke: #ffffff;
 }
 
 .sheet path[data-level="dates"] {
-  stroke: var(--sheet-line);
+  stroke: #ffc04d;
 }
 
 .sheet text {
-  fill: var(--sheet-ink);
-  stroke: var(--sheet);
+  fill: #ffffff;
+  stroke: var(--enamel);
   stroke-linejoin: round;
-  stroke-width: 7px;
+  stroke-width: 8px;
   font-family: var(--font-sign);
-  font-size: 24px;
-  font-weight: 800;
-  text-anchor: middle;
+  font-size: 23px;
+  font-weight: 750;
   dominant-baseline: middle;
   paint-order: stroke;
+}
+
+.sheet text[data-level="dates"] {
+  fill: #ffcf7a;
+}
+
+@media print {
+  .sheet {
+    display: none;
+  }
 }

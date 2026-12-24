@@ -6,9 +6,7 @@ import { notFound } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
-  BookOpen,
   CalendarDays,
   CheckCircle2,
   CircleDashed,
@@ -16,8 +14,6 @@ import {
   Euro,
   ExternalLink,
   Languages,
-  MapPin,
-  ShieldCheck,
 } from "lucide-react";
 
 import { Header } from "@/components/Header";
@@ -37,6 +33,7 @@ import { topFieldRequirements } from "@/data/top-field-requirements";
 import { topAdmissionRequirements } from "@/data/top-admission-requirements";
 import { resolveTopAdmissions } from "@/lib/top-universities";
 import { TopUniversityFacts, TopUniversitySources } from "@/components/TopUniversityFacts";
+import { universityPhotos } from "@/data/university-photos";
 import { findVerifiedProgram, verifiedPrograms } from "@/data/verified-programs";
 import { programForDate, matchProgram, matchStatusLabels } from "@/lib/match-programs";
 import { getAdmissionDate } from "@/lib/admission-date";
@@ -45,6 +42,8 @@ import { createProfileSearchParams, parseApplicantProfile } from "@/lib/profile-
 import { loadApplicantProfile } from "@/lib/supabase/applicant-profile";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+import { PageHead } from "@/components/page/PageHead";
 
 import styles from "./UniversityPage.module.css";
 import { getT, prepareServerLocale } from "@/i18n/server";
@@ -365,134 +364,136 @@ export default async function UniversityPage({
     <main className={stickyAction ? styles.withStickyAction : undefined}>
       <Header />
 
-      <div className={styles.page}>
-        <nav className={styles.breadcrumb}>
+      <PageHead
+        country={university.countryCode}
+        view={
+          <div className={styles.photo}>
+            <UniversityImage
+              name={displayName}
+              country={university.country}
+              countryCode={university.countryCode}
+              photo={universityPhotos[university.id]}
+              showCredit
+            />
+          </div>
+        }
+      >
+        <nav>
           <Link href={resultsHref}>
             <ArrowLeft size={16} aria-hidden="true" />
             Back to universities
           </Link>
-
           <span>/</span>
           <span>{displayCountryName(university.country)}</span>
           <span>/</span>
           <strong>{displayName}</strong>
         </nav>
+        <div className={styles.location}>
+          <Image
+            src={flagSrc(university.countryCode)}
+            alt={`${displayCountryName(university.country)} flag`}
+            width={32}
+            height={24}
+            unoptimized
+          />
 
-        <section className={styles.hero}>
-          <div className={styles.heroVisual}>
-            <UniversityImage
-              name={displayName}
-              country={university.country}
-              showCredit
-            />
+          <span>
+            <span>{displayCountryName(university.country)}</span>, <span>{displayRegion}</span>
+          </span>
+        </div>
+        <h1>{displayName}</h1>
+
+        {verifiedProgram ? (
+          <div className={styles.verifiedProgramTitle}>
+            <span>{verifiedProgram.faculty}</span>
+            <strong>{verifiedProgram.programName}</strong>
+            <small>{verifiedProgram.localProgramName}</small>
           </div>
-
-          <div className={styles.heroContent}>
-            <div className={styles.location}>
-              <Image
-                src={flagSrc(university.countryCode)}
-                alt={`${displayCountryName(university.country)} flag`}
-                width={32}
-                height={24}
-                unoptimized
-              />
-
-              <span>
-                {displayCountryName(university.country)} · {displayRegion}
-              </span>
-            </div>
-
-
-            <h1>{displayName}</h1>
-
-            {verifiedProgram ? (
-              <div className={styles.verifiedProgramTitle}>
-                <span>{verifiedProgram.faculty}</span>
-                <strong>{verifiedProgram.programName}</strong>
-                <small>{verifiedProgram.localProgramName}</small>
-              </div>
+        ) : (
+          <p>
+            {availableRoute ? (
+              <>
+                {selectedFieldUnverified ? (
+                  <>
+                    <span>Requirements for {selectedProgram} here are not verified yet.</span>{" "}
+                  </>
+                ) : null}
+                <span>
+                  Verified route: {availableRoute.category}, {formatProgramDegree(availableRoute)}, {availableRoute.intake}, {availableRoute.faculty}.
+                </span>{" "}
+                <span>Programs with checked rules: {availableRouteProgramCount + availableRouteOtherCount}.</span>
+              </>
+            ) : pendingGroups.length > 0 ? (
+              `${pendingGroups[0].faculty}: ${pendingProgramCount} ${pendingGroups[0].category} programs for ${pendingGroups[0].intake} are coming soon. Build the full study path now, from application to residence; your profile is matched once the approved admission rules are published.`
             ) : (
-              <p className={styles.heroDescription}>
-                {availableRoute
-                  ? `${selectedFieldUnverified ? `${selectedProgram} requirements here are not verified yet. ` : ""}A verified route is available for ${availableRoute.category} · ${formatProgramDegree(availableRoute)} · ${availableRoute.intake} (${availableRouteProgramCount} ${availableRouteProgramCount === 1 ? "program" : "programs"} at ${availableRoute.faculty}${availableRouteOtherCount > 0 ? `; ${availableRouteOtherCount} more verified in this field` : ""}).`
-                  : pendingGroups.length > 0
-                    ? `${pendingGroups[0].faculty}: ${pendingProgramCount} ${pendingGroups[0].category} programs for ${pendingGroups[0].intake} are coming soon. Build the full study path now, from application to residence; your profile is matched once the approved admission rules are published.`
-                    : "Explore available study information and build a verified route from university application to student residence."}
-              </p>
+              "Explore available study information and build a verified route from university application to student residence."
             )}
+          </p>
+        )}
 
-            <div className={styles.heroActions}>
-              {verifiedProgram && (
-                <Link href={routeAction.href} className={styles.primaryAction}>
-                  {routeAction.heroLabel}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
+        <div className={styles.heroActions}>
+          {verifiedProgram && (
+            <Link href={routeAction.href} className="primary-button">
+              {routeAction.heroLabel}
+            </Link>
+          )}
 
-              {!verifiedProgram && pathGroup && (
-                <Link href={routeAction.href} className={styles.primaryAction}>
-                  {routeAction.heroLabel}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
+          {!verifiedProgram && pathGroup && (
+            <Link href={routeAction.href} className="primary-button">
+              {routeAction.heroLabel}
+            </Link>
+          )}
 
-              {availableRoute && availableRouteHref && (
-                <Link href={availableRouteHref} className={styles.primaryAction}>
-                  Build my {availableRoute.category} route
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
+          {availableRoute && availableRouteHref && (
+            <Link href={availableRouteHref} className={pathGroup ? "secondary-button" : "primary-button"}>
+              Build my {availableRoute.category} route
+            </Link>
+          )}
 
-              {verifiedProgram && (
-                <a
-                  href={verifiedProgram.application.applicationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.secondaryAction}
-                >
-                  Official application
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </a>
-              )}
+          {verifiedProgram && (
+            <a
+              href={verifiedProgram.application.applicationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="secondary-button"
+            >
+              Official application
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          )}
 
-              <a
-                href={university.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={
-                  verifiedProgram || availableRoute || pathGroup
-                    ? styles.secondaryAction
-                    : styles.primaryAction
-                }
-              >
-                University website
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
+          <a
+            href={university.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={
+              verifiedProgram || availableRoute || pathGroup
+                ? styles.quiet
+                : "primary-button"
+            }
+          >
+            University website
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
 
-              {topEntry && (
-                <Link
-                  href={`/explore/top#rank-${topEntry.rank}`}
-                  className={styles.secondaryAction}
-                >
-                  #{topEntry.rank} in Europe&apos;s top 100
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
+          {topEntry && (
+            <Link
+              href={`/explore/top#rank-${topEntry.rank}`}
+              className={styles.quiet}
+            >
+              #{topEntry.rank} in Europe&apos;s top 100
+            </Link>
+          )}
 
-              <a href="#admission-requirements" className={styles.secondaryAction}>
-                View requirements
-                <ArrowRight size={17} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </section>
+          <a href="#admission-requirements" className={styles.quiet}>
+            View requirements
+          </a>
+        </div>
+      </PageHead>
 
+      <div className={styles.page}>
         <section className={styles.facts} aria-label="University overview">
           <article>
-            <span className={styles.factIcon}>
-              <MapPin size={19} aria-hidden="true" />
-            </span>
-
             <div>
               <small>Destination</small>
               <strong>{displayCountryName(university.country)}</strong>
@@ -501,10 +502,6 @@ export default async function UniversityPage({
           </article>
 
           <article>
-            <span className={styles.factIcon}>
-              <BookOpen size={19} aria-hidden="true" />
-            </span>
-
             <div>
               <small>Study program</small>
               <strong>
@@ -512,7 +509,7 @@ export default async function UniversityPage({
               </strong>
               <p>
                 {verifiedProgram
-                  ? `${verifiedProgram.programType === "long-cycle" ? "Long-cycle master's" : "Bachelor"} · ${verifiedProgram.durationYears} years · full-time`
+                  ? `${verifiedProgram.programType === "long-cycle" ? "Long-cycle master's" : "Bachelor"}, ${verifiedProgram.durationYears} years, full-time`
                   : pendingGroups.length > 0
                     ? `${pendingProgramCount} programs listed for ${pendingGroups[0].intake}`
                     : topCs?.name
@@ -523,10 +520,6 @@ export default async function UniversityPage({
           </article>
 
           <article>
-            <span className={styles.factIcon}>
-              <ShieldCheck size={19} aria-hidden="true" />
-            </span>
-
             <div>
               <small>Data status</small>
               <strong>{statusLabel}</strong>
@@ -574,7 +567,6 @@ export default async function UniversityPage({
               <TopUniversitySources sources={topAdmissions.sources} />
               <Link href={`/explore/top#rank-${topEntry.rank}`} className={styles.topLink}>
                 See all top 100 universities
-                <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </section>
@@ -715,7 +707,7 @@ export default async function UniversityPage({
                   <ol className={styles.documentList}>
                     {match.requiredDocuments.map((document, index) => (
                       <li key={document.id}>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
+                        <span>{index + 1}</span>
                         <div>
                           <strong>{document.title}</strong>
                           <p>{document.description}</p>
@@ -760,7 +752,7 @@ export default async function UniversityPage({
                         <span>
                           <strong>{source.title}</strong>
                           <small>
-                            <span>{source.publisher}</span> · checked {formatDate(source.checkedAt)}
+                            <span>{source.publisher}</span>, checked {formatDate(source.checkedAt)}
                           </small>
                         </span>
                         <ExternalLink size={16} aria-hidden="true" />
@@ -858,7 +850,7 @@ export default async function UniversityPage({
                   <ol className={styles.documentList}>
                     {verifiedProgram.documents.map((document, index) => (
                       <li key={document.id}>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
+                        <span>{index + 1}</span>
                         <div>
                           <strong>{document.title}</strong>
                           <p>{document.description}</p>
@@ -892,7 +884,7 @@ export default async function UniversityPage({
                         <span>
                           <strong>{source.title}</strong>
                           <small>
-                            <span>{source.publisher}</span> · checked {formatDate(source.checkedAt)}
+                            <span>{source.publisher}</span>, checked {formatDate(source.checkedAt)}
                           </small>
                         </span>
                         <ExternalLink size={16} aria-hidden="true" />
@@ -960,7 +952,7 @@ export default async function UniversityPage({
                       <div key={group.id} className={styles.requirementGroup}>
                         {referenceGroups.length > 1 && (
                           <p className={styles.requirementGroupTitle}>
-                            {group.faculty} · {group.category}
+                            <span>{group.faculty}</span>, <span>{group.category}</span>
                           </p>
                         )}
                         <div
@@ -975,7 +967,7 @@ export default async function UniversityPage({
                           ).map(([index, title, items]) => (
                             <div key={index}>
                               <span>
-                                {index} · {label}
+                                {label}
                               </span>
                               <p>{title}</p>
                               <ul>
@@ -1075,7 +1067,6 @@ export default async function UniversityPage({
                 className={styles.routeApply}
               >
                 {routeAction.panelLabel}
-                <ArrowRight size={17} aria-hidden="true" />
               </Link>
             )}
           </aside>
@@ -1090,7 +1081,6 @@ export default async function UniversityPage({
           </p>
           <Link href={stickyAction.href} className={styles.primaryAction}>
             {stickyAction.label}
-            <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
       )}
@@ -1120,7 +1110,7 @@ function TopRequirementsBlock({
         ).map(([index, title, items]) => (
           <div key={index}>
             <span>
-              {index} · {label}
+              {label}
             </span>
             <p>{title}</p>
             <ul>

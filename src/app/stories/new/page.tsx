@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { PublicProfileEditor } from "@/components/PublicProfileEditor";
 import { OwnStory, StoryForm } from "@/components/StoryForm";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/Stories.module.css";
 import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
@@ -56,20 +57,17 @@ export default async function NewStoryPage() {
   return (
     <main>
       <Header />
+      <PageHead country="DE" thing="contract">
+        <h1>
+          Tell the next person <span>how you did it.</span>
+        </h1>
+        <p>
+          Your story appears on the <Link href="/stories">Stories page</Link>{" "}
+          after a short review, with your public name, photo and up to{" "}
+          4 photos of your move.
+        </p>
+      </PageHead>
       <div className={styles.page}>
-        <header className={styles.hero}>
-          <div>
-            <h1>
-              Tell the next person <span>how you did it.</span>
-            </h1>
-            <p className={styles.lead}>
-              Your story appears on the <Link href="/stories">Stories page</Link>{" "}
-              after a short review, with your public name, photo and up to{" "}
-              4 photos of your move.
-            </p>
-          </div>
-        </header>
-
         {failed ? (
           <p className={styles.notice}>
             Your profile could not be loaded. Reload the page in a moment.

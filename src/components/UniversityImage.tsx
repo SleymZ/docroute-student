@@ -2,13 +2,20 @@
 
 import { useEffect, useState } from "react";
 
-import { displayCountryName } from "@/lib/country-name";
+import { HouseWindow } from "@/components/house/HouseWindow";
+import type { UniversityPhoto } from "@/data/university-photos";
+import { flatAt, paint } from "@/lib/house";
 
 import styles from "./UniversityImage.module.css";
 
 type UniversityImageProps = {
   name: string;
   country: string;
+  /** Whose paint the wall behind the picture wears. */
+  countryCode: string;
+  /** A photo we chose ourselves (data/university-photos.ts). Without one
+   *  the site looks for a picture of the campus, then of a city there. */
+  photo?: UniversityPhoto;
   className?: string;
   showCredit?: boolean;
   creditLinks?: boolean;
@@ -23,14 +30,8 @@ type UniversityMedia = {
   label?: string | null;
 };
 
-const visualClasses = [
-  styles.variantOne,
-  styles.variantTwo,
-  styles.variantThree,
-  styles.variantFour,
-];
-
-function getVisualVariant(value: string) {
+/** A number that stays the same for the same name. */
+function seedOf(value: string) {
   let hash = 0;
 
   for (
@@ -43,7 +44,7 @@ function getVisualVariant(value: string) {
       0;
   }
 
-  return hash % visualClasses.length;
+  return hash;
 }
 
 function isAbortError(error: unknown) {
@@ -56,6 +57,8 @@ function isAbortError(error: unknown) {
 export function UniversityImage({
   name,
   country,
+  countryCode,
+  photo,
   className = "",
   showCredit = false,
   creditLinks = true,
@@ -80,7 +83,15 @@ export function UniversityImage({
     setLoadedImageUrl,
   ] = useState<string | null>(null);
 
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const chosen: UniversityMedia | null =
+    photo && !photoFailed
+      ? { imageUrl: photo.src, sourcePage: photo.page, author: photo.author, license: photo.license, licenseUrl: photo.licenseUrl }
+      : null;
+  const search = !chosen;
+
   useEffect(() => {
+    if (!search) return;
     const controller = new AbortController();
 
     const universitySearchParams =
@@ -171,7 +182,7 @@ export function UniversityImage({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [name, country]);
+  }, [name, country, search]);
 
   const usableUniversityMedia =
     universityMedia?.imageUrl &&
@@ -190,6 +201,7 @@ export function UniversityImage({
       : null;
 
   const activeMedia =
+    chosen ??
     usableUniversityMedia ??
     usableCountryMedia;
 
@@ -205,8 +217,7 @@ export function UniversityImage({
   const imageLoaded =
     activeImageUrl === loadedImageUrl;
 
-  const visualClass =
-    visualClasses[getVisualVariant(name)];
+  const seed = seedOf(name);
 
   const shouldShowCredit = Boolean(
     activeMedia?.sourcePage &&
@@ -218,11 +229,15 @@ export function UniversityImage({
   const ariaLabel = activeImageUrl
     ? isCountryFallback
       ? `${country} city visual used for ${name}`
-      : `${name} campus`
+      : `Photo of ${name}`
     : `Decorative university visual for ${name}`;
 
   function handleImageError() {
     if (!activeImageUrl) {
+      return;
+    }
+    if (chosen) {
+      setPhotoFailed(true);
       return;
     }
 
@@ -249,41 +264,15 @@ export function UniversityImage({
         role="img"
         aria-label={ariaLabel}
       >
+      {/* Until there is a photo: two windows of a house in the country's
+          own paint. */}
       <div
-        className={`${styles.placeholder} ${visualClass}`}
+        className={`painted ${styles.placeholder}`}
+        style={paint(countryCode)}
         aria-hidden="true"
       >
-        <div className={styles.fallbackGlow} />
-
-        <div className={styles.campus}>
-          <div className={styles.campusRoof} />
-
-          <div className={styles.campusBody}>
-            <div
-              className={styles.campusColumns}
-            >
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-          </div>
-
-          <div className={styles.campusSteps}>
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
-
-        <div
-          className={styles.placeholderCopy}
-        >
-          <span>University directory</span>
-          <strong>{displayCountryName(country)}</strong>
-        </div>
+        <HouseWindow set="house" name={flatAt(seed % 100)} sizes="180px" />
+        <HouseWindow set="house" name={flatAt((seed % 100) + 1)} sizes="180px" />
       </div>
 
       {activeImageUrl && (
@@ -318,7 +307,9 @@ export function UniversityImage({
       )}
       </div>
 
+      {/* The name under a photo comes with the photo, not before it. */}
       {shouldShowCredit &&
+        imageLoaded &&
         activeMedia?.sourcePage && (
           <div className={styles.credit}>
             {creditLinks ? (
@@ -341,10 +332,6 @@ export function UniversityImage({
 
             {activeMedia.license && (
               <>
-                <span aria-hidden="true">
-                  ·
-                </span>
-
                 {activeMedia.licenseUrl && creditLinks ? (
                   <a
                     href={

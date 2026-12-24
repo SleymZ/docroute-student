@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import page from "@/components/page/Page.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { LOCALE_TAGS, type Locale } from "@/i18n/config";
 import { getLocale, prepareServerLocale } from "@/i18n/server";
@@ -46,7 +47,7 @@ const FIELD_SLUGS: Record<string, (typeof DEADLINE_FIELDS)[number]> = {
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** A last day this close gets the yellow of the departures sheet. */
+/** A last day this close gets an enamel plate, later ones are plain text. */
 const SOON = 31;
 
 function one(value: string | string[] | undefined) {
@@ -140,15 +141,14 @@ export default async function DeadlinesPage({ searchParams }: PageProps) {
   return (
     <main>
       <Header />
+      <PageHead thing="entrance">
+        <h1>Application deadlines for autumn 2027</h1>
+        <p>
+          {programmeCount} programmes in Slovakia, Czechia, the Netherlands, Austria and Germany. We read each last day on
+          the faculty&apos;s own page. The university decides, so open its page before you apply.
+        </p>
+      </PageHead>
       <div className={`page-container ${page.page}`}>
-        <header className={page.head}>
-          <h1>Application deadlines for autumn 2027</h1>
-          <p className={page.lead}>
-            {programmeCount} programmes in Slovakia, Czechia, the Netherlands, Austria and Germany. We read each last day on
-            the faculty&apos;s own page. The university decides, so open its page before you apply.
-          </p>
-        </header>
-
         <nav className={page.filters} aria-label="Filter deadlines">
           <div>
             <Link href={filterHref(null, field)} aria-current={!country ? "page" : undefined} scroll={false}>

@@ -1,8 +1,9 @@
 // The welcome email sent once after someone creates a DocRoute account
 // (owner request 2026-11-08). Plain HTML tables with inline styles, because
-// email apps ignore style sheets. It looks like the site: one yellow sheet
-// (#ffd43b), ink (#14181b), white around it. Every language of the site has
-// its own text; the visitor's site language picks it.
+// email apps ignore style sheets. It looks like the site: the house at night
+// with its lights on (public/email/house.jpg, made by design/house/pack.mjs),
+// then plain text. Every language of the site has its own text; the visitor's
+// site language picks it.
 
 import { localizedPath, type Locale } from "@/i18n/config";
 
@@ -124,9 +125,8 @@ export function welcomeCopy(locale: Locale): Copy {
 const esc = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// The condensed display face of the site where a phone has a similar one.
-const SIGN_FONT = "'Sofia Sans Condensed','Avenir Next Condensed','Roboto Condensed','Arial Narrow',Inter,Arial,sans-serif";
-const FONT = "Inter,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','PingFang SC','Microsoft YaHei',Arial,sans-serif";
+// The site's own face where it is installed, else the plain one of the device.
+const FONT = "Commissioner,-apple-system,'Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','PingFang SC','Microsoft YaHei',Arial,sans-serif";
 
 export function welcomeEmail(locale: Locale, siteUrl: string) {
   const c = welcomeCopy(locale);
@@ -140,8 +140,8 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
     .map(
       ([title, text], i) => `
               <tr>
-                <td style="padding:14px 0;border-bottom:1px solid #d9dddd;font:400 15px/1.5 ${FONT};color:#3f474b">
-                  <a href="${link(STEP_PATHS[i])}" style="font-weight:700;color:#14181b;text-decoration:underline">${esc(title)}</a><br>${esc(text)}
+                <td style="padding:14px 0;border-bottom:1px solid #c9d6e8;font:400 15px/1.5 ${FONT};color:#33406b">
+                  <a href="${link(STEP_PATHS[i])}" style="font-weight:700;color:#0f1a3f;text-decoration:underline">${esc(title)}</a><br>${esc(text)}
                 </td>
               </tr>`,
     )
@@ -165,19 +165,23 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
           <td style="padding:0 0 18px 0">
             <a href="${link("/")}" style="text-decoration:none">
               <img src="${site}/email/docroute-logo.png" width="40" height="40" alt="" style="vertical-align:middle;border:0">
-              <span style="vertical-align:middle;font:800 22px ${FONT};letter-spacing:-0.02em;color:#14181b;padding-left:8px">Doc<span style="color:#d4502f">Route</span></span>
+              <span style="vertical-align:middle;font:800 22px ${FONT};letter-spacing:-0.02em;color:#0f1a3f;padding-left:8px">Doc<span style="color:#d4502f">Route</span></span>
             </a>
           </td>
         </tr>
         <tr>
-          <td style="background:#ffd43b;border-radius:3px;padding:30px 28px">
-            <h1 style="margin:0;font:800 30px/1.1 ${SIGN_FONT};color:#14181b">${esc(c.title)}</h1>
-            <div style="height:6px;margin:16px 0;background:#14181b;font-size:0;line-height:0">&nbsp;</div>
-            <p style="margin:0 0 22px 0;font:400 16px/1.55 ${FONT};color:#14181b">${esc(c.intro)}</p>
+          <td style="background:#20356f;border-radius:12px 12px 0 0;font-size:0;line-height:0">
+            <img src="${site}/email/house.jpg" width="560" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:12px 12px 0 0">
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#20356f;border-radius:0 0 12px 12px;padding:14px 28px 30px">
+            <h1 style="margin:0 0 14px 0;font:800 30px/1.12 ${FONT};color:#fff0d4">${esc(c.title)}</h1>
+            <p style="margin:0 0 22px 0;font:400 16px/1.55 ${FONT};color:#d9d3da">${esc(c.intro)}</p>
             <table role="presentation" cellpadding="0" cellspacing="0">
               <tr>
-                <td style="border-radius:8px;background:#14181b">
-                  <a href="${link("/")}" style="display:inline-block;padding:14px 24px;font:700 16px ${FONT};color:#ffffff;text-decoration:none">${esc(c.cta)}</a>
+                <td style="border-radius:8px;background:#ff795f">
+                  <a href="${link("/")}" style="display:inline-block;padding:14px 24px;font:700 16px ${FONT};color:#0f1a3f;text-decoration:none">${esc(c.cta)}</a>
                 </td>
               </tr>
             </table>
@@ -185,17 +189,17 @@ export function welcomeEmail(locale: Locale, siteUrl: string) {
         </tr>
         <tr>
           <td style="padding:28px 0 0 0">
-            <h2 style="margin:0 0 6px 0;font:800 20px/1.2 ${SIGN_FONT};color:#14181b">${esc(c.stepsTitle)}</h2>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:3px solid #14181b">${steps}
+            <h2 style="margin:0 0 6px 0;font:800 20px/1.2 ${FONT};color:#0f1a3f">${esc(c.stepsTitle)}</h2>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #0f1a3f">${steps}
             </table>
-            <p style="margin:22px 0 0 0;font:400 15px/1.6 ${FONT};color:#3f474b">${esc(c.beta)}</p>
-            <p style="margin:22px 0 0 0;font:400 15px/1.6 ${FONT};color:#14181b">${esc(c.sign[0])}<br><strong>${esc(c.sign[1])}</strong></p>
+            <p style="margin:22px 0 0 0;font:400 15px/1.6 ${FONT};color:#33406b">${esc(c.beta)}</p>
+            <p style="margin:22px 0 0 0;font:400 15px/1.6 ${FONT};color:#0f1a3f">${esc(c.sign[0])}<br><strong>${esc(c.sign[1])}</strong></p>
           </td>
         </tr>
         <tr>
-          <td style="padding:26px 0 0 0;font:400 12px/1.6 ${FONT};color:#5b6468">
+          <td style="padding:26px 0 0 0;font:400 12px/1.6 ${FONT};color:#5a668c">
             ${esc(c.disclaimer)}<br>${esc(c.why)}<br>
-            <a href="${link("/privacy")}" style="color:#5b6468">${esc(c.privacy)}</a>, <a href="mailto:docroutestu@gmail.com" style="color:#5b6468">docroutestu@gmail.com</a>
+            <a href="${link("/privacy")}" style="color:#5a668c">${esc(c.privacy)}</a>, <a href="mailto:docroutestu@gmail.com" style="color:#5a668c">docroutestu@gmail.com</a>
           </td>
         </tr>
       </table>

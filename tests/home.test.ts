@@ -119,14 +119,30 @@ test("the passport starts from the visitor's country outside the EU, never store
   assert.doesNotMatch(visitor, /cookies\(|localStorage|supabase/);
 });
 
-test("home shows the soonest verified deadlines, one card per university, with photo credits", () => {
-  const sections = read("src/components/home/HomeSections.tsx");
-  assert.match(sections, /upcomingFacultyDeadlines\(verifiedPrograms, today\)/);
-  assert.match(sections, /!seen\.has\(row\.universityId\)/);
-  assert.match(sections, /href=\{photo\.page\}/);
+test("home hangs every open verified deadline as a window and counts them in the headline", () => {
+  const page = read("src/app/page.tsx");
+  assert.match(page, /const open = upcomingFacultyDeadlines\(verifiedPrograms, today\);/);
+  assert.match(page, /windowsLine\(open\.length, locale\)/);
+  assert.match(page, /<OpenWindows rows=\{open\} start=\{0\}/);
   // Countries and their depth come from the data, never a hand-written list.
-  assert.match(sections, /checkedCoverage\(/);
+  assert.match(read("src/components/home/HomeSections.tsx"), /checkedCoverage\(/);
   assert.match(read("src/lib/coverage.ts"), /timetableDestinations\(\)/);
+});
+
+test("the headline keeps the noun and the verb right for every number of windows", async () => {
+  const { lineWidth, windowsLine } = await import("../src/lib/open-windows");
+  const line = (count: number, locale: "en" | "ru" | "es") => windowsLine(count, locale).replaceAll("\u00A0", " ");
+  assert.equal(line(1, "ru"), "1 окно в Европу ещё открыто");
+  assert.equal(line(3, "ru"), "3 окна в Европу ещё открыты");
+  assert.equal(line(21, "ru"), "21 окно в Европу ещё открыто");
+  assert.equal(line(40, "ru"), "40 окон в Европу ещё открыты");
+  assert.equal(line(1, "en"), "1 window to Europe is still open");
+  assert.equal(line(40, "es"), "40 ventanas a Europa siguen abiertas");
+  // In summer nothing is open: the line then says what the site is for.
+  assert.equal(line(0, "en"), "Your window to Europe");
+  for (const locale of ["en", "ru", "es", "zh", "hi"] as const) {
+    assert.ok(lineWidth(windowsLine(40, locale)) > 8, locale);
+  }
 });
 
 test("every university with a verified route has a free-licence photo with its credit", async () => {
@@ -140,6 +156,8 @@ test("every university with a verified route has a free-licence photo with its c
     assert.match(photo.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     assert.ok(photo.author);
   }
+  // The university page shows it with the author and the licence.
+  assert.match(read("src/app/universities/[id]/page.tsx"), /photo=\{universityPhotos\[university\.id\]\}\s+showCredit/);
 });
 
 test("the decision times on the home page are the checked rules", async () => {

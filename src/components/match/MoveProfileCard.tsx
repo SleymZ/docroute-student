@@ -1,30 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  Compass,
-  GraduationCap,
-  HeartHandshake,
-  Pencil,
-  Store,
-} from "lucide-react";
+import { ArrowRight, Pencil } from "lucide-react";
 
+import { HouseWindow } from "@/components/house/HouseWindow";
 import { REGION_NAMES } from "@/data/region-names";
-import type { MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
 import { flagSrc } from "@/lib/flags";
+import { paint } from "@/lib/house";
 import type { SavedMoveProfile } from "@/lib/supabase/move-profile";
 
-import { labelOf, purposeChoices, roleLabels } from "./labels";
+import { labelOf, purposeChoices, purposeThings, roleLabels } from "./labels";
 import styles from "./CountryMatch.module.css";
-
-const purposeIcons: Record<MatchPurpose, typeof Compass> = {
-  study: GraduationCap,
-  work: BriefcaseBusiness,
-  family: HeartHandshake,
-  business: Store,
-};
 
 /** The move profile on /account: the way into the country match, or the
  *  three saved countries. */
@@ -42,22 +28,18 @@ export function MoveProfileCard({ saved, unavailable }: { saved: SavedMoveProfil
             </p>
           </div>
         </div>
-        <ul className={styles.purposeBadges} aria-label="Purposes">
-          {purposeChoices.map((purpose) => {
-            const PurposeIcon = purposeIcons[purpose.value];
-            return (
-              <li key={purpose.value}>
-                <PurposeIcon size={15} aria-hidden="true" />
-                <span>{purpose.label}</span>
-              </li>
-            );
-          })}
+        <ul className={`painted ${styles.moveWindows}`} style={paint("PL")} aria-label="Purposes">
+          {purposeChoices.map((purpose) => (
+            <li key={purpose.value}>
+              <HouseWindow set="step" name={purposeThings[purpose.value]} sizes="110px" />
+              <span>{purpose.label}</span>
+            </li>
+          ))}
         </ul>
         {!unavailable && (
           <div className={styles.moveCardActions}>
             <Link href="/account/match" className={styles.primary}>
               Find my 3 countries
-              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         )}
@@ -66,7 +48,6 @@ export function MoveProfileCard({ saved, unavailable }: { saved: SavedMoveProfil
   }
 
   const result = computeCountryMatch(saved.answers);
-  const PurposeIcon = purposeIcons[saved.answers.purpose];
   return (
     <section className={styles.moveCard} aria-labelledby="move-profile-title">
       <div className={styles.moveCardHead}>
@@ -76,7 +57,6 @@ export function MoveProfileCard({ saved, unavailable }: { saved: SavedMoveProfil
       </div>
       <ul className={styles.purposeBadges} aria-label="Your answers">
         <li>
-          <PurposeIcon size={15} aria-hidden="true" />
           <span>{labelOf(purposeChoices, saved.answers.purpose)}</span>
         </li>
         <li>
@@ -101,7 +81,6 @@ export function MoveProfileCard({ saved, unavailable }: { saved: SavedMoveProfil
       <div className={styles.moveCardActions}>
         <Link href="/account/match" className={styles.primary}>
           See why
-          <ArrowRight size={16} aria-hidden="true" />
         </Link>
         <Link href="/account/match?edit=1" className={styles.secondary}>
           <Pencil size={16} aria-hidden="true" />

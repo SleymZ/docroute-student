@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, CalendarCheck2, Compass, ListChecks, MapPinned } from "lucide-react";
+import { CalendarCheck2, Compass, ListChecks, MapPinned } from "lucide-react";
 
 import { Header } from "@/components/Header";
+import { StageWindow } from "@/components/house/StageWindow";
+import { PageHead } from "@/components/page/PageHead";
 import { PlusFeature } from "@/components/Plus";
 import { prepareServerLocale } from "@/i18n/server";
 import { tierFromPlan } from "@/lib/access";
@@ -63,24 +65,20 @@ export default async function MyRoutePage() {
   // same rule).
   const href = route ? normaliseRoutePath(route.routePath) : null;
   const total = route && route.stepIds.length > 0 ? route.stepIds.length : null;
-  const progress = total ? Math.min(100, Math.round((done / total) * 100)) : null;
   const moveDate = href ? new URL(href, "https://docroute.invalid").searchParams.get("move") : null;
 
   return (
     <main>
       <Header />
+      <PageHead thing="file">
+        <h1>
+          The route you confirmed
+        </h1>
+        <p>
+          Open it any time to continue: ticks and the move date are saved with your account.
+        </p>
+      </PageHead>
       <div className={storyStyles.page}>
-        <header className={storyStyles.hero}>
-          <div>
-            <h1>
-              The route you <span>confirmed.</span>
-            </h1>
-            <p className={storyStyles.lead}>
-              Open it any time to continue: ticks and the move date are saved with your account.
-            </p>
-          </div>
-        </header>
-
         {failed ? (
           <p className={storyStyles.notice}>My route could not be loaded. Reload the page in a moment.</p>
         ) : (!route || !href) && !plus ? (
@@ -140,16 +138,17 @@ export default async function MyRoutePage() {
               )}
             </dl>
 
-            {progress !== null && (
-              <div className={styles.bar} aria-hidden="true">
-                <span style={{ width: `${progress}%` }} />
+            {total !== null && (
+              <div className={styles.lights}>
+                {route.stepIds.map((step, index) => (
+                  <StageWindow key={step} index={index} done={index < done} />
+                ))}
               </div>
             )}
 
             <div className={styles.actions}>
               <Link href={href} className={storyStyles.primary}>
                 Open my route
-                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <RemoveMyRoute userId={user.id} />
             </div>

@@ -1,69 +1,64 @@
-/* The yellow sheet with one worked example, read from top to bottom: the
-   chosen day first, then the days counted back from it. */
-.example {
-  padding: clamp(20px, 3vw, 34px) clamp(18px, 3vw, 36px) clamp(22px, 3vw, 32px);
-  border-radius: 3px;
-  background: var(--sheet);
-  color: var(--sheet-ink);
-}
-
+/* One worked example as three windows: the chosen day first, then the days
+   counted back from it. */
 .example h2 {
   margin: 0;
-  padding-bottom: 14px;
-  border-bottom: 5px solid var(--sheet-ink);
-  font-size: clamp(27px, 3.2vw, 40px);
+  font-size: var(--h2);
 }
 
 .example ol {
-  margin: 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 28px clamp(16px, 2.4vw, 36px);
+  margin: 22px 0 30px;
   padding: 0;
   list-style: none;
 }
 
 .example li {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 4px 24px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--sheet-rule);
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
 }
 
-.example b {
-  font-family: var(--font-sign);
-  font-size: 26px;
-  font-weight: 800;
-  line-height: max(1.1, var(--lead));
+.example li > :not(:first-child) {
+  margin-inline: 5%;
+}
+
+.example li:first-child {
+  justify-items: center;
+  text-align: center;
+}
+
+.example p:first-of-type {
+  z-index: 1;
+  margin-block: -7% 0;
+  padding: 8px 16px 9px;
+  font-size: clamp(17px, 1.5vw, 20px);
+}
+
+.example li:first-child p:first-of-type {
+  margin-top: -3%;
+  font-size: clamp(19px, 1.9vw, 25px);
+}
+
+.example p b {
+  font-weight: 750;
 }
 
 .example h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 650;
-  line-height: 1.35;
+  margin: 13px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: max(1.2, var(--lead));
 }
 
-.example p {
-  max-width: 60ch;
-  margin: 3px 0 0;
-  font-size: 16.5px;
-  line-height: 1.5;
-}
-
-.example > a {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  margin-top: 20px;
-  padding: 0 20px;
-  border-radius: 8px;
-  background: var(--sheet-ink);
-  color: #ffffff;
+.example p:last-child {
+  max-width: 44ch;
+  margin-block: 6px 0;
+  color: var(--wall-soft);
   font-size: 16px;
-  font-weight: 650;
-}
-
-.example > a:focus-visible {
-  outline-color: var(--sheet-ink);
+  line-height: 1.45;
 }
 
 .terms {
@@ -94,13 +89,20 @@
 }
 
 @media (max-width: 760px) {
-  .example {
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding-inline: var(--page-gutter);
-    border-radius: 0;
+  .example ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
   }
 
-  .example li,
+  .example li {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .example li:not(:first-child) > :first-child {
+    width: min(60%, 220px);
+  }
+
   .terms > div {
     grid-template-columns: minmax(0, 1fr);
   }

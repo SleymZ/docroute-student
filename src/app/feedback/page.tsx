@@ -19,6 +19,8 @@ export default async function FeedbackPage() {
   return (
     <LegalPage
       title="Help improve DocRoute"
+      country="IT"
+      thing="online"
       summary={
         <p>
           DocRoute is a free beta. If a rule looks wrong, a step is missing or

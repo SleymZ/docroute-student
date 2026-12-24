@@ -59,9 +59,9 @@ export function TopUniversityFacts({
               ) : (
                 "None found"
               )}
-              {computerScience.note && <> · {computerScience.note}</>}
+              {computerScience.note && <>. {computerScience.note}</>}
               {computerScience.url && !computerScience.language && (
-                <> · The checked page does not state the teaching language; see the country rule below.</>
+                <>. The checked page does not state the teaching language; see the country rule below.</>
               )}
             </dd>
           </div>
@@ -177,8 +177,8 @@ function TopFieldRequirementsList({ fields }: { fields: TopFieldRequirements }) 
                     <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 ) : null}
-                {item.requirements && <>{item.url ? " · " : ""}{item.requirements}</>}
-                {item.note && <>{item.url || item.requirements ? " · " : ""}{item.note}</>}
+                {item.requirements && <>{item.url ? ". " : ""}{item.requirements}</>}
+                {item.note && <>{item.url || item.requirements ? ". " : ""}{item.note}</>}
               </dd>
             </div>
           );
@@ -201,7 +201,7 @@ export function TopUniversitySources({
           <a href={source.url} target="_blank" rel="noreferrer">
             {source.title}
           </a>
-          <span> · checked {formatPlanDate(source.checkedAt)}</span>
+          <span>, checked {formatPlanDate(source.checkedAt)}</span>
         </li>
       ))}
     </ul>

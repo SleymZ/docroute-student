@@ -183,7 +183,6 @@ export function StoryCard({
           {href && (
             <Link href={href} className={styles.openStory}>
               Open, like and comment
-              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           )}
         </div>

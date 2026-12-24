@@ -5,12 +5,11 @@ import { CoverageMap } from "@/components/CoverageMap";
 import { CoverageTable } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
 import page from "@/components/page/Page.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import catalog from "@/data/universities.json";
 import { prepareServerLocale } from "@/i18n/server";
 import { coverageRows } from "@/lib/coverage";
 import { pageMetadata } from "@/lib/page-metadata";
-
-import styles from "./Countries.module.css";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
@@ -32,21 +31,18 @@ export default async function CountriesPage() {
   return (
     <main>
       <Header />
+      <PageHead country="AT" view={<CoverageMap rows={rows} />}>
+        <h1>Countries</h1>
+        <p>
+          All 27 EU countries and Switzerland. Where an authority publishes how long it decides, you get a date for
+          every paper. Where it does not, you get the checked steps. Everywhere else we send you to the right
+          official page.
+        </p>
+        <p>
+          Not sure where to go? <Link href="/match">Find my country</Link>
+        </p>
+      </PageHead>
       <div className={`page-container ${page.page}`}>
-        <div className={styles.top}>
-          <header className={page.head}>
-            <h1>Countries</h1>
-            <p className={page.lead}>
-              All 27 EU countries and Switzerland. Where an authority publishes how long it decides, you get a date for
-              every paper. Where it does not, you get the checked steps. Everywhere else we send you to the right
-              official page.
-            </p>
-            <p className={page.lead}>
-              Not sure where to go? <Link href="/match">Find my country</Link>
-            </p>
-          </header>
-          <CoverageMap rows={rows} />
-        </div>
         <CoverageTable rows={rows} universities={universities} />
       </div>
     </main>

@@ -38,7 +38,7 @@ export function PlanControls({
   }
 
   return (
-    <div className={styles.controls} aria-busy={pending}>
+    <div className={`desk ${styles.controls}`} aria-busy={pending}>
       <CountryPicker
         label="Your passport"
         value={from ?? ""}

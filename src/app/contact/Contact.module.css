@@ -29,7 +29,7 @@ ul.list li a {
 
 .list strong {
   font-family: var(--font-sign);
-  font-size: clamp(24px, 3.4vw, 32px);
+  font-size: clamp(20px, 2.6vw, 26px);
   font-weight: 800;
   line-height: max(1.1, var(--lead));
   overflow-wrap: anywhere;
@@ -41,7 +41,7 @@ ul.list li a {
   text-underline-offset: 4px;
 }
 
-.note {
+.list + .note {
   margin-top: 22px;
   color: var(--muted);
 }

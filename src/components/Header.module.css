@@ -1,8 +1,27 @@
+/* The sky above the house, and the cornice where its wall begins. The wall
+   itself is the background of the page. */
 .header {
   position: relative;
   z-index: 30;
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+  padding-bottom: 62px;
+  background: linear-gradient(var(--sky) 0 0) 0 0 / 100% var(--header-height) no-repeat;
+  color: light-dark(#0f1a3f, #f8f1e4);
+  /* The header keeps the ink of the sky on every wall. */
+  --text: light-dark(#0f1a3f, #f8f1e4);
+  --muted: light-dark(#46527a, #b9c1de);
+  --border: light-dark(#a9bfda, #3a4a88);
+  --rule: light-dark(#0f1a3f, #f8f1e4);
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--header-height) - 5px);
+  right: 0;
+  left: 0;
+  height: 88px;
+  background: var(--pic-cornice) 50% 0 / 96px auto repeat-x;
+  pointer-events: none;
 }
 
 .inner {
@@ -10,7 +29,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  width: min(1960px, calc(100% - var(--page-gutter) * 2));
   min-height: var(--header-height);
   margin-inline: auto;
 }
@@ -30,10 +49,11 @@
 
 .brandName {
   color: var(--text);
-  font-size: 21px;
+  font-size: 22px;
+  font-variation-settings: var(--sign);
   font-weight: 750;
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
 }
 
 .beta {
@@ -123,7 +143,8 @@
 
   .panel {
     position: absolute;
-    top: 100%;
+    top: var(--header-height);
+    z-index: 2;
     right: 0;
     left: 0;
     display: none;
@@ -132,8 +153,8 @@
     gap: 14px;
     padding: 10px var(--page-gutter) 20px;
     border-bottom: 1px solid var(--border);
-    background: var(--background);
-    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.12);
+    background: var(--sky);
+    box-shadow: 0 18px 30px rgba(7, 12, 34, 0.22);
   }
 
   .panel[data-open] {

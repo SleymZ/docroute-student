@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Header } from "@/components/Header";
 import { CommentModerationActions } from "@/components/StoryEngagement";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/Stories.module.css";
 import { prepareServerLocale } from "@/i18n/server";
 import { translatedMetadata } from "@/lib/page-metadata";
@@ -93,23 +94,20 @@ export default async function ReviewCommentsPage({
   return (
     <main>
       <Header />
+      <PageHead country="DE" thing="legalise">
+        <h1>
+          Review <span>comments.</span>
+        </h1>
+        <p>
+          Publish comments that are on topic and safe to show. Decline ones
+          with personal data, advertising, insults or anything unlawful.
+          A declined comment stays visible only to its author.
+        </p>
+        <Link href="/stories/review" className={styles.secondary}>
+          Review stories
+        </Link>
+      </PageHead>
       <div className={styles.page}>
-        <header className={styles.hero}>
-          <div>
-            <h1>
-              Review <span>comments.</span>
-            </h1>
-            <p className={styles.lead}>
-              Publish comments that are on topic and safe to show. Decline ones
-              with personal data, advertising, insults or anything unlawful.
-              A declined comment stays visible only to its author.
-            </p>
-          </div>
-          <Link href="/stories/review" className={styles.secondary}>
-            Review stories
-          </Link>
-        </header>
-
         <nav className={styles.filters} aria-label="Comment status">
           {tabs.map((tab) => (
             <Link

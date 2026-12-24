@@ -1,51 +1,39 @@
-/* ----------------------------------------------------------- the planner */
+/* ------------------------------------------------- the form on the wall */
 
-.planner {
-  display: grid;
-  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(28px, 4vw, 64px);
+.stand {
+  position: relative;
+  /* The country list opens over the floors below. */
+  z-index: 20;
+  width: min(100% - 2 * var(--page-gutter), 1960px);
+  margin-inline: auto;
 }
-
-.side {
-  position: sticky;
-  top: 20px;
-  display: grid;
-  gap: 26px;
-  /* The country list opens over the sheet. */
-  z-index: 5;
-}
-
-.result {
-  min-width: 0;
-  transition: opacity 140ms ease;
-}
-
-.result[data-pending] {
-  opacity: 0.55;
-}
-
-/* -------------------------------------------------------------- the form */
 
 .form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
 }
 
 .field,
 .passport {
   display: grid;
+  flex: 1 1 166px;
   align-content: start;
   gap: 6px;
   min-width: 0;
+}
+
+/* "Computer Science" and "Any field" are long words in most languages. */
+.subject {
+  flex: 1.2 1 200px;
 }
 
 .field > label,
 .purposes legend {
   padding: 0;
   color: var(--text);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -59,7 +47,7 @@
 .select img {
   position: absolute;
   left: 13px;
-  border: 1px solid light-dark(rgba(20, 24, 27, 0.18), rgba(255, 255, 255, 0.2));
+  border: 1px solid rgba(15, 26, 63, 0.2);
   border-radius: 2px;
   pointer-events: none;
 }
@@ -69,7 +57,7 @@
   width: 100%;
   min-height: 52px;
   padding: 0 38px 0 14px;
-  border: 1px solid var(--field-border, light-dark(#7f898f, #6d7980));
+  border: 1px solid var(--field-border);
   border-radius: 8px;
   background: var(--panel);
   color: var(--text);
@@ -99,10 +87,11 @@
 
 .date {
   padding-right: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .purposes {
-  grid-column: 1 / -1;
+  flex: 1.4 1 288px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -113,7 +102,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 6px;
-  border: 1px solid var(--field-border, light-dark(#7f898f, #6d7980));
+  border: 1px solid var(--field-border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -147,16 +136,26 @@
   font-size: 15.5px;
   font-weight: 600;
   text-align: center;
+  transition: background-color var(--transition);
 }
 
+/* The chosen one is an enamel plate like those under the windows. */
 .purposes input:checked + span {
-  background: var(--text);
-  color: var(--background);
+  background: var(--enamel);
+  color: var(--enamel-ink);
 }
 
 .purposes input:focus-visible + span {
-  outline: 3px solid var(--cyan);
-  outline-offset: -3px;
+  outline: 3px solid var(--action);
+  outline-offset: -4px;
+}
+
+.submit {
+  flex: 1 0 auto;
+  min-height: 52px;
+  padding-inline: 18px;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 @media (hover: hover) {
@@ -170,202 +169,208 @@
   }
 }
 
-/* ------------------------------------------------------------- the sheet */
+.result {
+  min-width: 0;
+  scroll-margin-top: 14px;
+  transition: opacity 140ms ease;
+}
 
-.sheet {
-  --when: 172px;
-  --track: 34px;
+.result[data-pending] {
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------- the visitor's floor */
+
+.plan {
   container-type: inline-size;
-  padding: 26px 30px 24px;
-  border-radius: 3px;
-  background: var(--sheet);
-  color: var(--sheet-ink);
-  color-scheme: light;
 }
 
 .head {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: end;
   justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 16px;
-  border-bottom: 5px solid var(--sheet-ink);
+  gap: 14px 48px;
 }
 
 .route h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 14px;
+  gap: 0 0.34em;
   margin: 0;
-  font-size: clamp(30px, 3.4vw, 46px);
-  line-height: max(1, var(--lead));
+  font-size: clamp(31px, 4.1vw, 60px);
+  line-height: max(1.04, var(--lead));
 }
 
 .arrow {
   position: relative;
-  width: 34px;
-  height: 5px;
-  background: var(--sheet-line);
+  width: 0.92em;
+  height: 0.115em;
+  margin-top: 0.12em;
+  background: currentColor;
 }
 
 .arrow::after {
   content: "";
   position: absolute;
   top: 50%;
-  right: 0;
-  width: 14px;
-  height: 14px;
-  border: solid var(--sheet-line);
-  border-width: 5px 5px 0 0;
+  right: 0.02em;
+  width: 0.34em;
+  height: 0.34em;
+  border: solid currentColor;
+  border-width: 0.115em 0.115em 0 0;
   transform: translateY(-50%) rotate(45deg);
 }
 
 .route p {
   margin: 8px 0 0;
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: 18px;
+  line-height: 1.35;
 }
 
 .next {
   display: grid;
   justify-items: end;
-  max-width: 15rem;
+  max-width: 21rem;
   margin: 0;
   text-align: right;
 }
 
 .next strong {
   font-family: var(--font-sign);
-  font-size: clamp(30px, 3.4vw, 46px);
+  font-size: clamp(31px, 4.1vw, 60px);
+  font-variation-settings: var(--sign);
   font-weight: 800;
-  line-height: max(1, var(--lead));
+  letter-spacing: -0.02em;
+  line-height: max(1.04, var(--lead));
   white-space: nowrap;
 }
 
 .next span {
   margin-top: 8px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.3;
 }
 
 .stops {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(26px, 3vw, 44px) clamp(14px, 1.7vw, 28px);
+  margin: clamp(22px, 2.6vw, 38px) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .stop {
-  position: relative;
   display: grid;
-  grid-template-columns: var(--when) var(--track) minmax(0, 1fr) minmax(0, 150px);
-  padding: 13px 0 14px;
-  border-bottom: 1px solid var(--sheet-rule);
+  align-content: start;
+  min-width: 0;
 }
 
-/* The route: one line through every stop. */
-.stop::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: -1px;
-  left: calc(var(--when) + 5px);
-  width: 5px;
-  background: var(--sheet-line);
+.stop[data-kind="arrival"] {
+  grid-column: span 2;
 }
 
-.stop:first-child::before {
-  top: 24px;
-}
-
-.stop:last-child::before {
-  bottom: auto;
-  height: 24px;
-}
-
-.stop::after {
-  content: "";
-  position: absolute;
-  top: 16px;
-  left: calc(var(--when) - 1px);
-  width: 17px;
-  height: 17px;
-  border: 5px solid var(--sheet-line);
-  border-radius: 50%;
-  background: var(--sheet);
+.what {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  padding-inline: 5%;
 }
 
 .when {
-  padding-right: 10px;
-  font-family: var(--font-sign);
-  font-variant-numeric: tabular-nums;
-  line-height: max(1.15, var(--lead));
+  margin: -6% 0 0;
+  padding: 7px 14px 8px;
+  font-size: 15px;
 }
 
 .when b {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 750;
+}
+
+.when small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.when .words {
+  font-size: 15.5px;
+  font-weight: 650;
 }
 
 .unbroken {
   white-space: nowrap;
 }
 
-.when small {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.when .words {
-  display: block;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.what {
-  grid-column: 3;
-  min-width: 0;
-}
-
 .what h3 {
-  margin: 0;
-  font-family: var(--font-sign);
-  font-size: 22px;
-  font-weight: 750;
-  line-height: max(1.15, var(--lead));
+  margin: 13px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: max(1.2, var(--lead));
+  text-wrap: balance;
 }
 
 .what h3 a {
   text-decoration: underline;
   text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
-.what p {
-  margin: 3px 0 0;
-  font-size: 15px;
+.what p:not(.when) {
+  text-wrap: pretty;
+  margin: 6px 0 0;
+  color: var(--wall-soft);
+  font-size: 15.5px;
   line-height: 1.42;
 }
 
-.where {
-  grid-column: 4;
-  padding-left: 16px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.75;
-  text-align: right;
+.what .where:not(.when) {
+  color: var(--wall-ink);
+  font-weight: 650;
 }
 
-.what .soon,
-.what .missed {
-  display: inline-block;
-  margin-top: 6px;
+.what .soon:not(.when),
+.what .missed:not(.when) {
+  margin-top: 9px;
+  padding: 3px 10px 4px;
+  border-radius: 5px;
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 700;
 }
 
-.what .soon {
-  color: var(--sheet-alert);
+/* The day itself: the widest window of the house. */
+.stop[data-kind="arrival"] .what {
+  justify-items: center;
+  padding-inline: 8%;
+  text-align: center;
+}
+
+.stop[data-kind="arrival"] p:not(.when) {
+  text-wrap: balance;
+}
+
+.stop[data-kind="arrival"] .when {
+  margin-top: -3%;
+  padding: 9px 20px 10px;
+}
+
+.stop[data-kind="arrival"] .when b {
+  font-size: 27px;
+}
+
+.stop[data-kind="arrival"] h3 {
+  font-family: var(--font-sign);
+  font-size: 27px;
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.stop[data-state="missed"] .when {
+  background: light-dark(#5c6684, #46507c);
 }
 
 .stop[data-state="missed"] .when b {
@@ -373,60 +378,30 @@
   text-decoration-thickness: 2px;
 }
 
-.what .missed {
-  color: var(--sheet-alert);
-}
-
-/* The day itself: the sheet turned over, so the eye lands on it. */
-.stop[data-kind="arrival"] {
-  margin: -1px -30px 0;
-  padding: 15px 30px 16px;
-  border-bottom: 0;
-  background: var(--sheet-ink);
-  color: var(--sheet);
-}
-
-.stop[data-kind="arrival"]::before {
-  left: calc(var(--when) + 35px);
-}
-
-.stop[data-kind="arrival"]::after {
-  top: 18px;
-  left: calc(var(--when) + 29px);
-  background: var(--sheet-ink);
-  border-color: var(--sheet);
-}
-
-.stop[data-kind="arrival"] .when b,
-.stop[data-kind="arrival"] .what h3 {
-  font-size: 25px;
-}
-
-.stop[data-kind="arrival"] .where {
-  visibility: hidden;
-}
-
 /* ------------------------------------------------- notices and warnings */
 
 .alert {
+  color-scheme: light;
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: 12px;
-  margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: 3px;
-  background: #fff6d6;
-  font-size: 15px;
+  max-width: 78ch;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-size: 15.5px;
   line-height: 1.45;
 }
 
 .alert > svg {
-  color: var(--sheet-alert);
+  color: #b0350f;
 }
 
 .alert strong,
 .alert summary {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -441,7 +416,6 @@
 .warnings {
   display: grid;
   gap: 10px;
-  margin-bottom: 4px;
 }
 
 .warnings .alert + .alert {
@@ -457,15 +431,16 @@
 }
 
 .notice {
-  margin: 14px 0 0;
-  font-size: 15px;
+  max-width: 66ch;
+  margin: 18px 0 0;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
 }
 
 .elsewhere p {
-  margin: 20px 0 0;
-  font-size: 16px;
+  margin: 22px 0 0;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -475,7 +450,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: clamp(24px, 3vw, 38px);
 }
 
 .primary,
@@ -484,43 +459,46 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 2px solid var(--sheet-ink);
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
   border-radius: 8px;
   font-size: 16px;
   font-weight: 650;
   line-height: 1.2;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
 }
 
 .primary {
-  background: var(--sheet-ink);
-  color: #ffffff;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
 }
 
 .secondary {
+  border-color: currentColor;
   background: transparent;
-  color: var(--sheet-ink);
-}
-
-.sheet :focus-visible {
-  outline-color: var(--sheet-ink);
+  color: var(--wall-ink);
 }
 
 @media (hover: hover) {
   .primary:hover {
-    background: #000000;
+    background: var(--action-hover);
   }
 
   .secondary:hover {
-    background: var(--sheet-deep);
+    background: var(--wall-ink);
+    color: light-dark(#ffffff, #101a45);
   }
 }
 
 .smallPrint {
+  max-width: 72ch;
   margin-top: 18px;
-  color: var(--sheet-soft);
-  font-size: 13.5px;
+  color: var(--wall-soft);
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -533,68 +511,97 @@
   text-underline-offset: 2px;
 }
 
-/* -------------------------------------------------- narrow sheet: phones */
+/* ------------------------------------------------------- narrower walls */
 
+@container (max-width: 1060px) {
+  .stops {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 820px) {
+  .stops {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Phones: a stairwell. The window on the left, the words beside it. */
 @container (max-width: 620px) {
-  .stop {
-    grid-template-columns: var(--when) var(--track) minmax(0, 1fr);
+  .stops {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
 
-  .where {
-    grid-column: 3;
-    padding: 4px 0 0;
-    font-size: 14px;
-    line-height: 1.4;
+  .stop {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .stop[data-kind="arrival"] {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-inline: -8px;
+  }
+
+  .what {
+    padding: 8px 0 0;
+  }
+
+  .when {
+    margin: 0;
+    padding: 6px 12px 7px;
     text-align: left;
   }
 
-  .stop[data-kind="arrival"] .where {
-    display: none;
+  .when b {
+    font-size: 18.5px;
+  }
+
+  .what h3 {
+    margin-top: 10px;
+    font-size: 19px;
+  }
+
+  .next {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .next span {
+    margin-top: 4px;
   }
 }
 
-@media (max-width: 1080px) {
-  .planner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
-  }
-
-  .side {
-    position: relative;
-    top: 0;
-  }
-
-  .form {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .purposes {
-    grid-column: span 2;
-  }
-
+/* Too narrow for one row: the button drops under the first fields. */
+/* Two even rows: passport, country, purpose; date, field, button. */
+@media (max-width: 1350px) {
   .field,
   .passport {
-    grid-column: span 1;
+    flex: 1 1 24%;
+  }
+
+  .purposes,
+  .submit {
+    flex: 1 1 42%;
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 760px) {
+  .stand {
+    width: calc(100% - 2 * var(--page-gutter) + 8px);
+  }
+
   .form {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px 9px;
+    padding: 12px;
   }
 
-  .purposes {
+  .purposes,
+  .submit {
     grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 700px) {
-  .side {
-    gap: 18px;
-  }
-
-  .form {
-    gap: 12px 10px;
   }
 
   .field > label,
@@ -605,7 +612,7 @@
   .select select,
   .date {
     min-height: 48px;
-    padding-right: 28px;
+    padding-right: 26px;
     padding-left: 11px;
   }
 
@@ -625,68 +632,6 @@
     min-height: 46px;
   }
 
-  /* The sheet runs to both edges of the phone, like a poster. */
-  .sheet {
-    --when: 92px;
-    --track: 30px;
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding: 20px var(--page-gutter) 22px;
-    border-radius: 0;
-  }
-
-  .head {
-    gap: 14px;
-    padding-bottom: 12px;
-  }
-
-  .route p {
-    font-size: 15.5px;
-  }
-
-  .next {
-    max-width: 8.5rem;
-  }
-
-  .next span {
-    margin-top: 5px;
-    font-size: 13.5px;
-  }
-
-  .when b {
-    font-size: 19px;
-  }
-
-  .when {
-    padding-right: 6px;
-  }
-
-  .when small,
-  .when .words {
-    font-size: 15px;
-  }
-
-  .what h3 {
-    font-size: 20.5px;
-  }
-
-  .stop[data-kind="arrival"] {
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding-inline: var(--page-gutter);
-  }
-
-  .stop[data-kind="arrival"]::before {
-    left: calc(var(--when) + var(--page-gutter) + 5px);
-  }
-
-  .stop[data-kind="arrival"]::after {
-    left: calc(var(--when) + var(--page-gutter) - 1px);
-  }
-
-  .stop[data-kind="arrival"] .when b,
-  .stop[data-kind="arrival"] .what h3 {
-    font-size: 22px;
-  }
-
   .actions > * {
     flex: 1 1 auto;
   }
@@ -703,19 +648,22 @@
 }
 
 @media print {
-  .side {
+  .stand {
     display: none;
   }
 
-  .planner {
+  .stops {
     display: block;
   }
 
-  .sheet {
-    margin-inline: 0;
-    border: 2px solid var(--sheet-ink);
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+  .stop {
+    padding: 10px 0;
+    border-bottom: 1px solid #b9c1d4;
+  }
+
+  .when {
+    background: none;
+    color: #0f1a3f;
   }
 }
 
@@ -724,8 +672,19 @@
 .controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
+  width: 100%;
   max-width: 34rem;
+}
+
+.controls > * {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media print {

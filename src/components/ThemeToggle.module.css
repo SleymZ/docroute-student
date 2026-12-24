@@ -6,10 +6,10 @@
   height: 44px;
   padding: 0;
 
-  border: 1px solid light-dark(rgba(94, 96, 98, 0.2), rgba(167, 169, 171, 0.16));
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: light-dark(rgba(255, 255, 255, 0.75), rgba(26, 28, 30, 0.6));
-  color: light-dark(#4c4e50, #d0d2d4);
+  background: transparent;
+  color: var(--text);
 
   transition:
     background-color 180ms ease,
@@ -46,9 +46,7 @@
 
 @media (hover: hover) {
   .toggle:hover {
-    border-color: light-dark(rgba(94, 96, 98, 0.4), rgba(167, 169, 171, 0.35));
-    background: light-dark(#ffffff, #252729);
-    color: light-dark(#1b1d1f, #ffffff);
+    border-color: var(--rule);
   }
 }
 

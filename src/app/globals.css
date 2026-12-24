@@ -1,65 +1,93 @@
 @import "tailwindcss";
 
 /* ========================================
-   1. Theme (relaunch, 2026-12-23)
+   1. Theme: a European apartment house (2026-12-24)
 
-   The look comes from the printed departures sheet of Central European
-   railway stations: a yellow poster with black type and thin rules. The
-   sheet is the only yellow thing on a page; everything around it is plain
-   paper. Colours are written as light-dark(<light>, <dark>); the header
-   switch sets data-theme on <html> (see src/lib/theme.ts).
+   Every page is a piece of one street. By day the walls are painted plaster
+   in the sun, in the evening the same walls are dark and the windows are
+   lit, so the theme switch turns day into night. Colours are written as
+   light-dark(<day>, <night>); the switch sets data-theme on <html>
+   (see src/lib/theme.ts). The pictures of the house are rendered by
+   design/house/house.py.
    ======================================== */
 
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#ffffff, #101417);
-  --foreground: light-dark(#14181b, #f3f5f5);
+  /* The paint of the house, by day and under the moon. A page about one
+     country sets its own (paint() in src/lib/house.ts). */
+  --pigment: #8dbbe2;
+  --pigment-night: #20356f;
+  --wall-ink: light-dark(#0f1a3f, #fff0d4);
+  --wall-soft: light-dark(#1c2a58, #d9d3da);
+  --wall-line: light-dark(rgba(15, 26, 63, 0.34), rgba(255, 240, 212, 0.3));
+  --sky: light-dark(#d9e9f8, #0a1231);
+  --stucco: light-dark(#f1f0ec, #55507c);
+  /* Enamel house plates: cobalt with white letters, day and night. */
+  --enamel: light-dark(#153e9e, #1b48b4);
+  --enamel-ink: #ffffff;
+  /* Lamplight. */
+  --lamp: #ffc56b;
+  /* The white plate that holds the form, in both themes. */
+  --plate: light-dark(#ffffff, #fff8ea);
+  --plate-ink: #0f1a3f;
+  --plate-soft: #4a5679;
+  --plate-line: #8791ab;
 
-  --panel: light-dark(#ffffff, #181d21);
-  --panel-light: light-dark(#f2f4f4, #20272c);
-  --border: light-dark(#d5dadc, #343d43);
-  --rule: light-dark(#14181b, #f3f5f5);
+  /* Inner pages: the same plaster, almost white by day. */
+  --background: light-dark(#eef5fc, #101a45);
+  --foreground: light-dark(#0f1a3f, #f8f1e4);
+  --coat: light-dark(rgba(238, 245, 252, 0.55), rgba(16, 26, 69, 0.45));
 
-  --text: light-dark(#14181b, #f3f5f5);
-  --muted: light-dark(#545e65, #aab4ba);
-  /* Links and focus: the blue of station signs. */
-  --cyan: light-dark(#0b4f8a, #9cc7ee);
-  /* Brand red-orange: the logo and the route line. */
+  --panel: light-dark(#ffffff, #1a2659);
+  --panel-light: light-dark(#dfebf7, #22306a);
+  --border: light-dark(#c3d2e6, #3a4a88);
+  --rule: light-dark(#0f1a3f, #f8f1e4);
+
+  --text: light-dark(#0f1a3f, #f8f1e4);
+  --muted: light-dark(#46527a, #b9c1de);
+  /* Links and focus: enamel by day, lamplight at night. */
+  --cyan: light-dark(#153e9e, #ffcf87);
+  /* Brand red-orange: the logo and the main button. */
   --coral: light-dark(#d4502f, #ff795f);
   /* The same red one step deeper, so white button text reads (4.9:1). */
   --action: light-dark(#c4421e, #ff795f);
   --action-hover: light-dark(#a93716, #ff927b);
-  --on-action: light-dark(#ffffff, #14181b);
+  --on-action: light-dark(#ffffff, #1c1020);
   --coral-hover: var(--action-hover);
-  --green: light-dark(#17774d, #77e4ac);
-  --warn: light-dark(#6f4c00, #f3cf7a);
-  --alert: light-dark(#a5300f, #ff9a82);
+  --green: light-dark(#14704a, #84e5b3);
+  --warn: light-dark(#6f4c00, #f8d583);
+  --alert: light-dark(#a5300f, #ffa892);
   /* What is chosen, and small quiet notes. */
-  --selected: light-dark(#fff1b8, #3a3210);
-  --tint-ok: light-dark(#e2f2e9, #14301f);
-  --tint-warn: light-dark(#fff3cc, #352b0d);
-  --field-border: light-dark(#7f898f, #6d7980);
+  --selected: light-dark(#ffe4a8, #51431f);
+  --tint-ok: light-dark(#d9f1e4, #17413f);
+  --tint-warn: light-dark(#ffeec2, #40382a);
+  --field-border: light-dark(#7683a4, #7f8cc0);
 
-  /* The departures sheet: the same paper in both themes. */
-  --sheet: #ffd43b;
-  --sheet-deep: #f7c61d;
-  --sheet-ink: #14181b;
-  --sheet-soft: #4a4215;
-  --sheet-rule: rgba(20, 24, 27, 0.32);
-  --sheet-line: #c4421e;
-  --sheet-alert: #9c2c0c;
-
-  --font-body: var(--font-inter), Arial, Helvetica, sans-serif;
-  /* Sofia Sans, drawn for the city of Sofia, its signs and public
-     transport; the condensed cut sets names and dates like a timetable. */
-  --font-sign: var(--font-sofia), "Arial Narrow", Arial, sans-serif;
+  /* Commissioner (Kostas Bartsokas) for everything. As text it is a plain
+     humanist face; for lettering on the wall its flares are switched on
+     (--sign), like letters painted or cut for a shop front. */
+  --font-body: var(--font-commissioner), Arial, Helvetica, sans-serif;
+  --font-sign: var(--font-commissioner), Arial, Helvetica, sans-serif;
+  --sign: "FLAR" 100, "VOLM" 100;
   /* The least room between the lines of a heading, see :lang below. */
   --lead: 0;
 
-  --page-gutter: 32px;
+  --h1: clamp(33px, 4.5vw, 60px);
+  --h2: clamp(25px, 2.7vw, 36px);
+
+  /* Pieces of the house that repeat or lie behind something. */
+  --pic-plaster: url("/house/plaster-day.webp");
+  --pic-cornice: url("/house/cornice-day.webp");
+  --pic-belt: url("/house/belt-day.webp");
+  --pic-plinth: url("/house/plinth-day.webp");
+  --pic-unlit: url("/house/closed-day-00-s.webp");
+  --pic-lit: url("/house/house-day-07-s.webp");
+  --pic-door: url("/house/door-day.webp");
+
+  --page-gutter: 40px;
   --page-width: 1240px;
-  --header-height: 68px;
+  --header-height: 66px;
   --page-padding: 20px;
   --radius: 10px;
   --transition: 160ms ease;
@@ -71,12 +99,31 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --pic-plaster: url("/house/plaster-night.webp");
+  --pic-cornice: url("/house/cornice-night.webp");
+  --pic-belt: url("/house/belt-night.webp");
+  --pic-plinth: url("/house/plinth-night.webp");
+  --pic-unlit: url("/house/closed-night-00-s.webp");
+  --pic-lit: url("/house/house-night-07-s.webp");
+  --pic-door: url("/house/door-night.webp");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pic-plaster: url("/house/plaster-night.webp");
+    --pic-cornice: url("/house/cornice-night.webp");
+    --pic-belt: url("/house/belt-night.webp");
+    --pic-plinth: url("/house/plinth-night.webp");
+    --pic-unlit: url("/house/closed-night-00-s.webp");
+    --pic-lit: url("/house/house-night-07-s.webp");
+    --pic-door: url("/house/door-night.webp");
+  }
 }
 
 @media (max-width: 700px) {
   :root {
     --page-gutter: 16px;
-    --header-height: 60px;
+    --header-height: 58px;
     --page-padding: 16px;
   }
 }
@@ -93,8 +140,10 @@
 
 html {
   min-height: 100%;
-  background: var(--background);
+  /* Past the end of the page there is only pavement. */
+  background: light-dark(#8f949f, #151a33);
   scroll-padding-top: 24px;
+  scrollbar-color: light-dark(#7d8fb3, #4a5a9a) transparent;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -102,8 +151,13 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
-  background: var(--background);
+  /* The same plaster under a thin coat of the page colour: here people read. */
+  background:
+    linear-gradient(var(--coat), var(--coat)),
+    var(--pic-plaster) 0 0 / 420px,
+    var(--background);
   color: var(--text);
+  caret-color: var(--action);
   font-family: var(--font-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -119,20 +173,27 @@ body {
   --lead: 1.12;
 }
 
-/* Headings are set like station signs. The size comes from each page;
-   tight tracking made for a wide face is undone here. */
+/* Headings are lettering on the wall: heavy, with flared ends. */
 :where(h1, h2) {
-  font-family: var(--font-sign);
-  font-weight: 800;
-  line-height: max(1.02, var(--lead));
-  letter-spacing: 0;
+  line-height: max(1.06, var(--lead));
   text-wrap: balance;
+}
+
+/* No single word alone on the last line. */
+:where(p, li, dd, figcaption) {
+  text-wrap: pretty;
 }
 
 main h1,
 main h2 {
   font-family: var(--font-sign);
+  font-variation-settings: var(--sign);
   font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Tight tracking is for Latin and Cyrillic letters only. */
+main :is(h1, h2):is(:lang(hi), :lang(zh)) {
   letter-spacing: 0;
 }
 
@@ -178,8 +239,8 @@ a svg {
 }
 
 ::selection {
-  background: var(--sheet);
-  color: var(--sheet-ink);
+  background: var(--lamp);
+  color: #0f1a3f;
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
@@ -190,6 +251,52 @@ a svg {
 /* ========================================
    3. Shared pieces
    ======================================== */
+
+/* Anything painted. --wall is worked out here and not on :root, because the
+   paint is set on the same element. */
+.painted,
+.wall {
+  --wall: light-dark(var(--pigment), var(--pigment-night));
+  background: var(--wall) var(--pic-plaster) 0 0 / 420px;
+  color: var(--wall-ink);
+}
+
+/* A painted wall under a whole page: everything on it takes its ink from it. */
+.wall {
+  --text: var(--wall-ink);
+  --muted: var(--wall-soft);
+  --border: var(--wall-line);
+  --rule: var(--wall-ink);
+  transition: background-color 900ms ease;
+}
+
+/* The white plate that holds a form on a wall: daylight colours, day and
+   night. */
+.desk {
+  color-scheme: light;
+  --text: var(--plate-ink);
+  --muted: var(--plate-soft);
+  --border: #d3d9e6;
+  --rule: var(--plate-ink);
+  --panel: #ffffff;
+  --panel-light: #eaf1fa;
+  --field-border: var(--plate-line);
+  --cyan: #153e9e;
+  --tint-ok: #d9f1e4;
+  --tint-warn: #ffeec2;
+  --background: #ffffff;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  box-shadow: 0 2px 4px rgba(7, 12, 34, 0.18), 0 14px 34px rgba(7, 12, 34, 0.2);
+}
+
+/* The moulding between two floors. */
+.belt {
+  height: 29px;
+  background: var(--pic-belt) 50% 0 / 96px auto repeat-x;
+}
 
 /* :where(), so that a page can set its own padding whatever the order in
    which the style sheets load. */
@@ -239,6 +346,35 @@ a svg {
   }
 }
 
+/* On a painted wall the quiet button is only an outline. */
+.wall .secondary-button {
+  border-color: var(--wall-ink);
+  background: transparent;
+}
+
+.desk .secondary-button {
+  border-color: var(--field-border);
+  background: var(--panel);
+}
+
+@media (hover: hover) {
+  .wall .secondary-button:not(:disabled):hover {
+    background: var(--wall-ink);
+    color: light-dark(#ffffff, #101a45);
+  }
+
+  .desk .secondary-button:not(:disabled):hover {
+    background: var(--panel-light);
+    color: var(--text);
+  }
+}
+
+/* The theme switch lets the evening fall (ThemeToggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 640ms;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -260,6 +396,14 @@ a svg {
 
   body {
     background: #ffffff !important;
+  }
+
+  .wall {
+    background: none;
+  }
+
+  .belt {
+    display: none;
   }
 
   [data-print-hide] {

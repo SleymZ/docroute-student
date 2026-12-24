@@ -3,9 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
-  Bookmark,
   CircleDashed,
-  GraduationCap,
   Mail,
   ShieldCheck,
 } from "lucide-react";
@@ -13,11 +11,13 @@ import {
 import { AccountDataControls } from "@/components/AccountDataControls";
 import { AccountSignOut } from "@/components/AccountSignOut";
 import { Header } from "@/components/Header";
+import { HouseWindow } from "@/components/house/HouseWindow";
 import { ProfileHero } from "@/components/ProfileHero";
 import catalog from "@/data/universities.json";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { flagSrc } from "@/lib/flags";
+import { paint, type SillThing } from "@/lib/house";
 import { matchPrograms } from "@/lib/match-programs";
 import { formatDegreeLevel } from "@/lib/profile-options";
 import { createProfileSearchParams } from "@/lib/profile-query";
@@ -51,6 +51,15 @@ function CountryValue({ code }: { code: string }) {
         />
       )}
       {countryName(code)}
+    </span>
+  );
+}
+
+/** A card of the page with its own small window. */
+function CardWindow({ thing }: { thing: SillThing }) {
+  return (
+    <span className={`painted ${styles.cardWindow}`} style={paint("CZ")}>
+      <HouseWindow set="step" name={thing} sizes="96px" />
     </span>
   );
 }
@@ -101,10 +110,12 @@ export function AccountView({
     <main>
       <Header />
 
-      <div className={styles.page}>
-
+      <div className={`wall ${styles.front}`} style={paint("SK")}>
         <ProfileHero userId={userId} initialProfile={publicProfile} account={account} />
+      </div>
+      <div className="belt" aria-hidden="true" />
 
+      <div className={styles.page}>
         <section className={styles.plans} aria-labelledby="plans-title">
           <div className={styles.plansIntro}>
             <h2 id="plans-title">Fill in only what you need</h2>
@@ -135,9 +146,7 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
   if (error) {
     return (
       <section className={styles.planCard}>
-        <span className={styles.planIcon}>
-          <GraduationCap size={20} aria-hidden="true" />
-        </span>
+        <CardWindow thing="apply" />
         <h3>Your study profile could not be loaded</h3>
         <p>The account service did not respond. Reload the page in a moment; nothing has been deleted.</p>
       </section>
@@ -147,9 +156,7 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
   if (!profile) {
     return (
       <section className={styles.planCard}>
-        <span className={styles.planIcon}>
-          <GraduationCap size={20} aria-hidden="true" />
-        </span>
+        <CardWindow thing="apply" />
         <h3>Applying to a university?</h3>
         <p>
           Pick a programme and answer a few quick questions. We show which
@@ -158,7 +165,6 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
         <div className={styles.planActions}>
           <Link href="/" className={styles.secondaryAction}>
             Find universities
-            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>
@@ -172,14 +178,12 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
 
   return (
     <section className={styles.planCard}>
-      <span className={styles.planIcon}>
-        <GraduationCap size={20} aria-hidden="true" />
-      </span>
+      <CardWindow thing="apply" />
       <h3>{profile.studyCategory}</h3>
       <p className={styles.planMeta}>
         <CountryValue code={profile.destinationCountryCode} />
         <span>
-          {formatDegreeLevel(profile.degreeLevel)} · {profile.intake}
+          <span>{formatDegreeLevel(profile.degreeLevel)}</span>, {profile.intake}
         </span>
       </p>
       {studyLanguages.length > 0 && (
@@ -195,7 +199,7 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
         {matches.length ? (
           <>
             <ShieldCheck size={15} aria-hidden="true" />
-            Verified programmes: {matches.length} · ready for a route: {ready}
+            Verified programmes: {matches.length}, ready for a route: {ready}
           </>
         ) : (
           <>
@@ -207,7 +211,6 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
       <div className={styles.planActions}>
         <Link href={`/route/universities?${params.toString()}`} className={styles.primaryAction}>
           See my universities
-          <ArrowRight size={16} aria-hidden="true" />
         </Link>
         <Link href={`/route/profile?${params.toString()}`} className={styles.secondaryAction}>
           Edit study profile
@@ -220,9 +223,7 @@ function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error
 function SavedCard({ universities }: { universities: SavedUniversity[] }) {
   return (
     <section className={styles.planCard}>
-      <span className={styles.planIcon}>
-        <Bookmark size={20} aria-hidden="true" />
-      </span>
+      <CardWindow thing="file" />
       <h3>Saved universities</h3>
       <ul className={styles.savedList}>
         {universities.map((university) => (

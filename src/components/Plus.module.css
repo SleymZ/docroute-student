@@ -80,15 +80,6 @@
   color: var(--coral-hover);
 }
 
-.reminders {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 14.5px;
-}
-
 /* Locked step (Free plan): bars only, never the real text. */
 /* Sits on the route screen's own step class, so spacing and borders match. */
 .locked {
@@ -159,8 +150,7 @@
 @media print {
   .locked,
   .more,
-  .feature,
-  .reminders {
+  .feature {
     display: none;
   }
 }

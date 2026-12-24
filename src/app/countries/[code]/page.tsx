@@ -6,7 +6,10 @@ import { Suspense } from "react";
 
 import { CoverageSign } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
+import { HouseWindow } from "@/components/house/HouseWindow";
+import house from "@/components/house/House.module.css";
 import page from "@/components/page/Page.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import { PassportTrackBlock } from "@/components/PassportTrackBlock";
 import { thirdCountryStudySource } from "@/data/study-residence-links";
 import { verifiedPrograms } from "@/data/verified-programs";
@@ -17,6 +20,7 @@ import { coverageRows, coveragePurposes, type CoveragePurpose } from "@/lib/cove
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { decisionTimes } from "@/lib/decision-times";
 import { flagSrc } from "@/lib/flags";
+import type { SillThing } from "@/lib/house";
 import { pageMetadata } from "@/lib/page-metadata";
 import { planPagePath } from "@/lib/plan-pages";
 import { hasPlanPage } from "@/lib/plan-steps";
@@ -41,11 +45,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const purposeInfo: Record<CoveragePurpose, { title: string; text: string }> = {
-  study: { title: "Study", text: "Admission, then a student visa or residence permit." },
-  work: { title: "Work", text: "Job offer, work permits, EU Blue Card and registration." },
-  family: { title: "Family", text: "Joining a spouse, parent or child who lives there." },
-  business: { title: "Business", text: "Self-employment, a company or a start-up." },
+const purposeInfo: Record<CoveragePurpose, { title: string; text: string; thing: SillThing }> = {
+  study: { thing: "apply", title: "Study", text: "Admission, then a student visa or residence permit." },
+  work: { thing: "vacancy", title: "Work", text: "Job offer, work permits, EU Blue Card and registration." },
+  family: { thing: "civil", title: "Family", text: "Joining a spouse, parent or child who lives there." },
+  business: { thing: "setup", title: "Business", text: "Self-employment, a company or a start-up." },
 };
 
 /** The page behind a purpose: the plan where steps are checked, otherwise
@@ -74,51 +78,56 @@ export default async function CountryPage({ params }: Props) {
   return (
     <main>
       <Header />
-      <div className={`page-container ${page.page}`}>
-        <header className={page.head}>
-          <Image src={flagSrc(country.code)} alt="" width={56} height={42} unoptimized className={styles.flag} />
+      <PageHead
+        country={country.code}
+        below={
+          <ul className={styles.purposes}>
+            {coveragePurposes.map((purpose) => {
+              const href = purposeHref(country.code, purpose, country.name);
+              const info = purposeInfo[purpose];
+              const days = waits.filter((time) => time.id.startsWith(`${country.code.toLowerCase()}-`) && time.label.startsWith(info.title));
+              const external = href?.startsWith("http");
+              const body = (
+                <>
+                  <HouseWindow set="step" name={info.thing} sizes="(max-width: 700px) 112px, 270px" />
+                  <div className={styles.about}>
+                    <h2 className={house.plate}>{info.title}</h2>
+                    <p>{info.text}</p>
+                    <span className={styles.sign}>
+                      <CoverageSign level={coverage.levels[purpose]} />
+                    </span>
+                    {days.length ? (
+                      <span className={styles.wait}>
+                        <span>Decision within</span>{" "}
+                        <b translate="no">{daysText(Math.max(...days.map((item) => item.days)), locale)}</b>
+                      </span>
+                    ) : null}
+                  </div>
+                </>
+              );
+              return (
+                <li key={purpose}>
+                  {href && external ? (
+                    <a href={href} target="_blank" rel="noreferrer">
+                      {body}
+                    </a>
+                  ) : href ? (
+                    <Link href={href}>{body}</Link>
+                  ) : (
+                    <div>{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        }
+      >
+        <div className={styles.title}>
+          <Image src={flagSrc(country.code)} alt="" width={72} height={54} unoptimized />
           <h1>Moving to {country.name}</h1>
-        </header>
-
-        <ul className={`${page.rows} ${styles.purposes}`}>
-          {coveragePurposes.map((purpose) => {
-            const href = purposeHref(country.code, purpose, country.name);
-            const info = purposeInfo[purpose];
-            const days = waits.filter((time) => time.id.startsWith(`${country.code.toLowerCase()}-`) && time.label.startsWith(info.title));
-            const external = href?.startsWith("http");
-            const body = (
-              <>
-                <h2>{info.title}</h2>
-                <p>{info.text}</p>
-                <span className={styles.sign}>
-                  <CoverageSign level={coverage.levels[purpose]} />
-                </span>
-                <span className={styles.wait}>
-                  {days.length ? (
-                    <>
-                      <span>Decision within</span>{" "}
-                      <b translate="no">{daysText(Math.max(...days.map((item) => item.days)), locale)}</b>
-                    </>
-                  ) : null}
-                </span>
-              </>
-            );
-            return (
-              <li key={purpose}>
-                {href && external ? (
-                  <a href={href} target="_blank" rel="noreferrer">
-                    {body}
-                  </a>
-                ) : href ? (
-                  <Link href={href}>{body}</Link>
-                ) : (
-                  <div>{body}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
+        </div>
+      </PageHead>
+      <div className={`page-container ${page.page}`}>
         <section className={page.section} aria-labelledby="universities-title">
           <div className={page.text}>
             <h2 id="universities-title">Universities</h2>

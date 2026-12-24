@@ -10,6 +10,8 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { getPlusPrice, ordersUrl, whopConfig } from "@/lib/whop";
 import storyStyles from "@/components/Stories.module.css";
 
+import { PageHead } from "@/components/page/PageHead";
+
 import styles from "./Plus.module.css";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -77,16 +79,13 @@ function OpenBeta() {
   return (
     <main>
       <Header />
+      <PageHead country="CH" thing="money">
+        <h1>Everything is free during the beta</h1>
+        <p>
+          There is no paid plan now. An account is only for the things that have to be stored somewhere.
+        </p>
+      </PageHead>
       <div className={storyStyles.page}>
-        <header className={storyStyles.hero}>
-          <div>
-            <h1>Everything is free during the beta</h1>
-            <p className={storyStyles.lead}>
-              There is no paid plan now. An account is only for the things that have to be stored somewhere.
-            </p>
-          </div>
-        </header>
-
         <div className={styles.tableWrap}>
           <table className={styles.table} data-columns="2">
             <thead>
@@ -127,19 +126,16 @@ async function Plans() {
   return (
     <main>
       <Header />
+      <PageHead country="CH" thing="money">
+        <h1>
+          Start free. Go further with <span>Plus.</span>
+        </h1>
+        <p>
+          Browsing is open to everyone. Building a route needs a free account; Plus adds your dates, the full
+          checklist, PDF and PNG, and saving.
+        </p>
+      </PageHead>
       <div className={storyStyles.page}>
-        <header className={storyStyles.hero}>
-          <div>
-            <h1>
-              Start free. Go further with <span>Plus.</span>
-            </h1>
-            <p className={storyStyles.lead}>
-              Browsing is open to everyone. Building a route needs a free account; Plus adds your dates, the full
-              checklist, PDF and PNG, and saving.
-            </p>
-          </div>
-        </header>
-
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>

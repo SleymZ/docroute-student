@@ -1,54 +1,53 @@
-/* Profile card at the top of /account (owner request 2026-12-07). */
+/* The top of /account: the person in a window of the house (ProfileHero.tsx).
+   Lettered straight on the wall; only the form gets a white plate. */
 
 .hero {
-  --ink: var(--text);
-  --body: var(--muted);
-  --line: var(--border);
-  --card: var(--panel);
-  --field: var(--panel);
-  --coral: var(--action);
-
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--ink);
-}
-
-.cover {
-  height: 112px;
-  background: var(--panel);
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+  padding-block: clamp(30px, 3.6vw, 52px) 20px;
 }
 
 .body {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  gap: 28px;
-  padding: 0 clamp(20px, 4vw, 40px) 28px;
+  gap: clamp(32px, 5vw, 72px);
+  padding-bottom: 30px;
 }
 
 .avatarWrap {
   display: grid;
   justify-items: center;
   gap: 8px;
-  margin-top: -56px;
-  border-radius: 8px;
+  padding: 0 24px;
 }
 
 .avatarWrap[data-dragging] .avatarButton {
-  outline: 3px dashed var(--coral);
+  outline: 3px dashed var(--wall-ink);
   outline-offset: 4px;
 }
 
+/* The window frame, with a sill under it like the photos of universities. */
 .avatarButton {
   position: relative;
+  display: grid;
+  margin-bottom: 32px;
   padding: 0;
-  border: 4px solid var(--border);
-  border-radius: 50%;
+  border: 13px solid var(--stucco);
+  border-radius: 2px;
   background: none;
+  box-shadow: 0 1px 0 1px rgba(15, 26, 63, 0.14), 12px 16px 26px -8px rgba(7, 12, 34, 0.42);
   cursor: pointer;
+}
+
+.avatarButton::after {
+  content: "";
+  position: absolute;
+  inset: auto -35px -31px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--stucco);
+  box-shadow: 0 1px 0 rgba(15, 26, 63, 0.16), 6px 12px 18px -4px rgba(7, 12, 34, 0.4);
 }
 
 .avatarButton:disabled {
@@ -56,30 +55,30 @@
 }
 
 .avatarButton:focus-visible {
-  outline: 2px solid var(--coral);
-  outline-offset: 3px;
+  outline: 3px solid var(--wall-ink);
+  outline-offset: 4px;
 }
 
 .avatarPreview {
   display: block;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
+  width: 168px;
+  height: 168px;
   object-fit: cover;
 }
 
 .avatarBadge {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
+  right: -20px;
+  bottom: -8px;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--border);
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ffffff;
   border-radius: 50%;
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--enamel);
+  color: var(--enamel-ink);
 }
 
 .avatarNote {
@@ -104,26 +103,37 @@
   color: var(--text);
 }
 
+.form {
+  padding: clamp(18px, 2.4vw, 30px);
+}
+
 .identity,
 .form {
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding-top: 18px;
 }
 
 .identity h1,
 .formTitle {
   margin: 0;
-  font-size: clamp(30px, 4vw, 46px);
-  line-height: max(1.05, var(--lead));
   overflow-wrap: anywhere;
+}
+
+.identity h1 {
+  font-size: var(--h1);
+  line-height: max(1, var(--lead));
+}
+
+.formTitle {
+  font-size: clamp(25px, 2.6vw, 33px);
+  line-height: max(1.05, var(--lead));
 }
 
 .bio {
   max-width: 62ch;
   margin: 0;
-  color: var(--body);
+  color: var(--muted);
   font-size: 16px;
   line-height: 1.6;
   white-space: pre-line;
@@ -154,8 +164,8 @@
   padding: 12px 14px;
   border: 1px solid var(--field-border);
   border-radius: 8px;
-  background: var(--field);
-  color: var(--ink);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: 16px;
   font-weight: 400;
@@ -170,8 +180,8 @@
 .field input:focus-visible,
 .field textarea:focus-visible {
   border-color: var(--border);
-  outline: 2px solid light-dark(rgba(212, 80, 47, 0.25), rgba(255, 121, 95, 0.3));
-  outline-offset: 0;
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
 }
 
 .field small {
@@ -211,15 +221,15 @@
 }
 
 .primary {
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background: var(--action);
   color: var(--on-action);
 }
 
 .secondary {
-  border: 1px solid var(--border);
+  border: 1px solid var(--text);
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .primary:disabled,
@@ -234,12 +244,13 @@
   }
 
   .secondary:hover {
-    border-color: var(--border);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 
 .message {
-  margin: 0 clamp(20px, 4vw, 40px) 18px;
+  margin: 0 0 18px;
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--tint-ok);
@@ -257,9 +268,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
-  padding: 14px clamp(20px, 4vw, 40px);
-  border-top: 1px solid var(--line);
-  background: var(--panel-light);
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 14.5px;
 }
@@ -274,10 +284,6 @@
 }
 
 @media (max-width: 640px) {
-  .cover {
-    height: 88px;
-  }
-
   .body {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
@@ -286,12 +292,6 @@
 
   .avatarWrap {
     justify-items: start;
-    margin-top: -48px;
-  }
-
-  .identity,
-  .form {
-    padding-top: 6px;
   }
 
   .actions > * {
@@ -299,12 +299,12 @@
   }
 }
 
+/* Nobody in the window yet, but the light is on. */
 .avatarEmpty {
   display: grid;
   place-items: center;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  background: var(--panel-light);
-  color: var(--muted);
+  width: 168px;
+  height: 168px;
+  background: light-dark(#f3b153, #d98f35);
+  color: #0f1a3f;
 }

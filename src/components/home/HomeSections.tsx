@@ -1,92 +1,37 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { CoverageTable } from "@/components/CoverageTable";
-import { universityPhotos } from "@/data/university-photos";
-import { verifiedPrograms } from "@/data/verified-programs";
+import { HouseWindow } from "@/components/house/HouseWindow";
 import type { Locale } from "@/i18n/config";
-import { checkedCoverage } from "@/lib/coverage";
+import { countryHref } from "@/lib/country-list";
+import { checkedCoverage, coverageNames, coveragePurposes, type CoverageLevel, type CoveragePurpose } from "@/lib/coverage";
 import { decisionTimes, longestDecision } from "@/lib/decision-times";
-import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { flagSrc } from "@/lib/flags";
-import { daysText, fullDay, shortDay } from "@/lib/timetable-format";
+import { flatAt, paint, unlitAt } from "@/lib/house";
+import { daysText, fullDay } from "@/lib/timetable-format";
 
 import styles from "./HomeSections.module.css";
 
-/** The soonest application deadlines, one card per university, so no photo
- *  repeats. Everything comes from the verified programmes. */
-export function HomeDeadlines({ today, locale }: { today: string; locale: Locale }) {
-  const all = upcomingFacultyDeadlines(verifiedPrograms, today);
-  const seen = new Set<string>();
-  const rows = all.filter((row) => !seen.has(row.universityId) && seen.add(row.universityId)).slice(0, 4);
-  if (!rows.length) return null;
+/** Days one small window of the chart stands for. */
+const DAYS_A_WINDOW = 10;
 
-  return (
-    <section className={styles.section} aria-labelledby="home-deadlines">
-      <div className={styles.heading}>
-        <h2 id="home-deadlines">Nearest application deadlines</h2>
-        <p>
-          {all.length} application deadlines are still open for autumn 2027. We read each one on the faculty&apos;s own
-          page.
-        </p>
-      </div>
-      <ul className={styles.cards}>
-        {rows.map((row) => {
-          const photo = universityPhotos[row.universityId];
-          return (
-            <li key={row.key}>
-              <Link href={row.universityHref} className={styles.card}>
-                <span className={styles.picture}>
-                  {photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photo.src} alt="" loading="lazy" decoding="async" />
-                  ) : null}
-                  <span className={styles.date} translate="no">
-                    {shortDay(row.deadline, locale)}
-                  </span>
-                </span>
-                <strong translate="no">{row.universityName}</strong>
-                <span className={styles.meta}>
-                  <Image src={flagSrc(row.countryCode)} alt="" width={20} height={15} unoptimized />
-                  <span>{row.category}</span>, <span>{row.city}</span>
-                </span>
-                <span className={styles.left}>
-                  <span translate="no">{daysText(row.daysLeft, locale)}</span>
-                  {row.nextRound ? (
-                    <small>
-                      Next round until <span translate="no">{shortDay(row.nextRound, locale)}</span>
-                    </small>
-                  ) : null}
-                </span>
-              </Link>
-              {/* The licences ask for the author, the licence and a link. */}
-              {photo ? (
-                <a href={photo.page} className={styles.credit} target="_blank" rel="noreferrer">
-                  <span>Photo:</span> <span translate="no">{`${photo.author}, ${photo.license}`}</span>
-                </a>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      <Link href="/deadlines" className="secondary-button">
-        All application deadlines
-      </Link>
-    </section>
-  );
-}
-
-/** Why the dates matter: the longest decision time of each authority. */
+/** Why the dates matter: the longest decision time of each authority, as
+ *  lit windows in a row. */
 export function HomeDecisionTimes({ locale }: { locale: Locale }) {
   return (
     <section className={styles.section} aria-labelledby="home-waiting">
       <div className={styles.heading}>
         <h2 id="home-waiting">How long you may wait for an answer</h2>
         <p>
-          The longest time each authority has to decide. Your papers must be in at least this many days before you move.
+          The longest time each authority has to decide. Your papers must be in at least this many days before you move. One
+          window is ten days.
         </p>
       </div>
-      <div className={styles.waiting}>
+      <div
+        className={styles.waiting}
+        style={{ "--most": longestDecision / DAYS_A_WINDOW } as CSSProperties}
+      >
         {decisionTimes.map((country) => (
           <table key={country.code} className={styles.chart}>
             <caption>
@@ -104,15 +49,9 @@ export function HomeDecisionTimes({ locale }: { locale: Locale }) {
                 <tr key={time.id}>
                   <th scope="row">{time.label}</th>
                   <td>
-                    <span className={styles.track}>
-                      <span
-                        className={styles.bar}
-                        style={{ width: `${(time.days / longestDecision) * 100}%` }}
-                        aria-hidden="true"
-                      />
-                      <span className={styles.value} translate="no">
-                        {daysText(time.days, locale)}
-                      </span>
+                    <span className={styles.lights} style={{ "--n": time.days / DAYS_A_WINDOW } as CSSProperties} aria-hidden="true" />
+                    <span className={styles.value} translate="no">
+                      {daysText(time.days, locale)}
                     </span>
                   </td>
                 </tr>
@@ -135,38 +74,93 @@ export function HomeDecisionTimes({ locale }: { locale: Locale }) {
   );
 }
 
-export function HomeMatch() {
-  return (
-    <section className={styles.match} aria-labelledby="home-match">
-      <div>
-        <h2 id="home-match">Not sure which country?</h2>
-        <p>
-          Answer five short questions about your passport, languages and how you like to live. You get three EU countries:
-          the easiest to move to, the one that fits your life, and the best of both.
-        </p>
-      </div>
-      <Link href="/match" className="primary-button">
-        Find my country
-      </Link>
-    </section>
-  );
+const purposeNames: Record<CoveragePurpose, string> = {
+  study: "Study",
+  work: "Work",
+  family: "Family",
+  business: "Business",
+};
+
+/** Countries with a roof of their own (design/house/house.py --set gables). */
+const gables: ReadonlySet<string> = new Set(["SK", "CZ", "AT", "DE", "CH", "PL", "NL"]);
+
+/** What a window of the street shows for each level: a lit flat, a blind
+ *  halfway down, a dark window. */
+function levelWindow(level: CoverageLevel, index: number) {
+  if (level === "dates") return { set: "house", name: flatAt(index) } as const;
+  if (level === "steps") return { set: "house", name: "07" } as const;
+  return { set: "closed", name: unlitAt(index) } as const;
 }
 
-/** What the site knows about each country, without rounding up. */
-export function HomeCoverage() {
+/** What the site knows about each country, without rounding up: a street
+ *  with one house per country and one window per reason to move. */
+export function HomeStreet() {
+  const rows = checkedCoverage();
   return (
-    <section className={styles.section} aria-labelledby="home-coverage">
-      <div className={styles.heading}>
-        <h2 id="home-coverage">What we have checked</h2>
-        <p>
-          Exact dates need an official decision time, so they exist where the authority publishes one. For every other EU
-          country we give the official page.
-        </p>
+    <section className={styles.street} aria-labelledby="home-coverage">
+      <div className={styles.streetHead}>
+        <div className={styles.heading}>
+          <h2 id="home-coverage">What we have checked</h2>
+          <p>
+            Every house is a country and every window a reason to move. Exact dates need an official decision time, so
+            they exist where the authority publishes one.
+          </p>
+        </div>
+        <ul className={styles.legend} aria-hidden="true">
+          {(Object.keys(coverageNames) as CoverageLevel[]).map((level) => (
+            <li key={level}>
+              <HouseWindow {...levelWindow(level, 0)} sizes="40px" />
+              <span>{coverageNames[level]}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <CoverageTable rows={checkedCoverage()} />
-      <Link href="/countries" className="secondary-button">
-        All EU countries
-      </Link>
+      <ul className={styles.houses}>
+        {rows.map((row, at) => (
+          <li key={row.code} className={styles.front} style={paint(row.code)} data-house={row.code}>
+            {gables.has(row.code) ? (
+              <div className={styles.roof} aria-hidden="true">
+                <span className="painted" />
+                <HouseWindow set="gable" name={row.code.toLowerCase()} sizes="(max-width: 1000px) 214px, 15vw" />
+              </div>
+            ) : null}
+            <div className={`painted ${styles.facade}`}>
+              <h3>
+                <Link href={countryHref(row.code)}>
+                  <Image src={flagSrc(row.code)} alt="" width={24} height={18} unoptimized />
+                  <span>{row.name}</span>
+                </Link>
+              </h3>
+              <ul>
+                {coveragePurposes.map((purpose, floor) => (
+                  <li key={purpose} data-level={row.levels[purpose]}>
+                    <HouseWindow {...levelWindow(row.levels[purpose], at * 4 + floor)} sizes="110px" />
+                    <span>{purposeNames[purpose]}</span>
+                    <span className="sr-only">{coverageNames[row.levels[purpose]]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className={styles.streetFoot}>
+        <div>
+          <h3>Not sure which country?</h3>
+          <p>
+            Answer five short questions about your passport, languages and how you like to live. You get three EU countries:
+            the easiest to move to, the one that fits your life, and the best of both.
+          </p>
+        </div>
+        <div>
+          <Link href="/match" className="primary-button">
+            Find my country
+          </Link>
+          <Link href="/countries" className="secondary-button">
+            All EU countries
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
@@ -194,13 +188,13 @@ const questions = [
   },
 ];
 
+/** The ground floor: the front door, and what people ask at it. */
 export function HomeQuestions() {
   return (
-    <section className={styles.section} aria-labelledby="home-questions">
-      <div className={styles.heading}>
-        <h2 id="home-questions">Questions people ask first</h2>
-      </div>
+    <section className={styles.ground} aria-labelledby="home-questions">
+      <span className={styles.door} aria-hidden="true" />
       <div className={styles.questions}>
+        <h2 id="home-questions">Questions people ask first</h2>
         {questions.map((item, index) => (
           <details key={item.question} open={index === 0}>
             <summary>{item.question}</summary>

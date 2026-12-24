@@ -1,7 +1,5 @@
 .updated {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15.5px;
+  font-weight: 650;
 }
 
 .summary {
@@ -14,12 +12,15 @@
   margin: 0 0 8px;
 }
 
+/* Plain blocks, not a grid: on a phone the lines run on under the window. */
 .summary ul {
-  display: grid;
-  gap: 6px;
   margin: 0;
   padding-left: 20px;
   list-style: disc;
+}
+
+.summary li + li {
+  margin-top: 6px;
 }
 
 .related {
@@ -34,7 +35,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--border);
+  border: 1.5px solid currentColor;
   border-radius: 8px;
   color: var(--text);
   font-size: 15.5px;
@@ -42,7 +43,8 @@
 }
 
 .related a:hover {
-  border-color: var(--rule);
+  background: var(--text);
+  color: var(--background);
 }
 
 /* "Try again" on the error page: the main action, in the accent colour. */
@@ -64,7 +66,7 @@
 
 .body h2 {
   margin: 44px 0 12px;
-  font-size: 28px;
+  font-size: clamp(22px, 2vw, 27px);
 }
 
 .body h2:first-child {

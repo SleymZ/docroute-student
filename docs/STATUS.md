@@ -1,8 +1,69 @@
 # DocRoute — project status
 
-Last updated: 2026-12-23 (relaunch: the timetable is the product). Keep this
+Last updated: 2026-12-24 (new look: a window to Europe). Keep this
 file factual: describe what exists and what was actually checked, not plans
 presented as done.
+
+## New look: a window to Europe (2026-12-24)
+
+Request of the owner (2026-12-24): the relaunch looked like a generated page;
+use the new design tools, the idea and the structure of the site may change,
+the look has to catch a person in the first second. Branch `design/new-look`,
+cut from `relaunch`. What the site does did not change; the timetable stays
+the product.
+
+**Idea.** The site is a street of painted European houses. The home page is one
+house read from the roof to the street, and every lit window is a faculty that
+still takes applications. The whole system is in `DESIGN.md`, the product facts
+it was made from in `PRODUCT.md`.
+
+**Home** (`src/app/page.tsx`, `src/components/home/*`, `src/components/house/*`):
+
+- A floor of 14 windows, the headline as wide as the wall ("40 windows to
+  Europe are still open", the number is counted from the checked programmes),
+  the form, two more floors. The plate under a window has the city and the last
+  day to apply; a window opens the faculty's page. A dark window has no faculty.
+- Then the visitor's own floor: one big window for every paper with its day, a
+  balcony on the day of arrival (`src/components/timetable/TimetableSheet.tsx`).
+- Decision times, a front door with the questions people ask first, a street
+  where every house is a country in its own paint.
+
+**Other pages**: a painted wall with the heading and one window
+(`src/components/page/PageHead.tsx`), then plain plaster. The stages of a route
+are windows whose light goes on when the steps are ticked (`StageWindow`,
+`StageMark`). Rebuilt from scratch: the personal study route
+(`RoutePreviewScreen`) and the list of universities (`UniversityResults`). The
+share picture, the link previews, the welcome email and the phone icon are the
+same house.
+
+**Pictures**: all windows, things and walls are modelled and rendered by
+`design/house/house.py` (Blender 5.1, Cycles; no downloaded models, no
+generated pictures) and packed by `design/house/pack.mjs` (needs `sharp`, which
+comes with Next.js). 202 files, 3.2 MB in `public/house`; a page loads only the
+windows it shows. The font is Commissioner by Kostas Bartsokas (OFL).
+
+**Fixed on the way**
+
+- "Is this your route?" stayed in "loading" for ever on addresses with a
+  language (`/ru/route/…`), so nobody could save a route from there.
+- Phrases left in English for Russian readers in the study profile, the list of
+  universities and the study route, and a Russian sentence that named the school
+  year as the country.
+- The list of texts for the browser had backslashes on Windows, so its test
+  failed there (`scripts/i18n/lib.mjs`).
+- Fields of the detailed forms had no visible focus.
+- The name under a photo appeared before the photo.
+
+**Open**: country guides and programme requirements are still in English for
+Spanish, Chinese and Hindi readers, as before. University photos come from
+Wikimedia a few seconds after the page; until then lit windows stand in their
+place. The page has not been looked at on a real phone yet.
+
+**Checked**: `npm test`, `tsc`, `next build`, `npm run test:ssr` (with stand-in
+Supabase values, the machine had none); every page in both themes at 1440 and
+390 px, the home page also at 1366, 1280 and 820 px and in all five languages:
+nothing runs over the side, no script errors. The built home page loads 390 KB
+of pictures and 143 KB of fonts at 1440 px and does not shift while loading.
 
 ## Relaunch: "Move to Europe on time" (2026-12-23)
 
@@ -53,7 +114,7 @@ date, PDF, PNG and My route. Guests can use every route; an account only
 stores things. Plans and payments stay in the code. SQL for the owner:
 `20261223120000_open_beta.sql` (without it My route refuses to save).
 
-**Design**: a printed departures sheet. One yellow sheet per page
+**Design** (replaced on 2026-12-24, see above): a printed departures sheet. One yellow sheet per page
 (`--sheet` #ffd43b on ink #14181b, red line #c4421e), everything around it
 white or black; headings in Sofia Sans Condensed (`--font-sign`), text in
 Inter; the logo is unchanged. No eyebrow labels, no all-caps, no gradients,

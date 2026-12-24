@@ -148,9 +148,10 @@ try {
 
   // Opening UNIZA from an unverified field must point to its verified route.
   const medicineDetail = await html("/universities/b8b5a2e3a15148e5b4a1?country=SK&program=Medicine&flow=explore");
+  // React separates the parts of a sentence with empty comments.
   includes(
-    medicineDetail,
-    ["Medicine requirements here are not verified yet.", "Build my Computer Science route", "Žilina"],
+    medicineDetail.replaceAll("<!-- -->", ""),
+    ["Requirements for Medicine here are not verified yet.", "Build my Computer Science route", "Žilina"],
     "medicine",
   );
   assert.ok(!medicineDetail.includes("Location not specified"));

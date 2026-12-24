@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import page from "./Page.module.css";
+import { PageHead } from "./PageHead";
 
 /** A page that needs an answer first: what is missing, and the way there. */
 export function EmptyPage({
@@ -16,14 +16,12 @@ export function EmptyPage({
   action: string;
 }) {
   return (
-    <div className={`page-container ${page.page}`}>
-      <header className={page.head}>
-        <h1>{title}</h1>
-        <p className={page.lead}>{text}</p>
-      </header>
-      <Link href={href} className={`primary-button ${page.action}`}>
+    <PageHead unlit>
+      <h1>{title}</h1>
+      <p>{text}</p>
+      <Link href={href} className="primary-button">
         {action}
       </Link>
-    </div>
+    </PageHead>
   );
 }

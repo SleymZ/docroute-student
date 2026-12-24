@@ -20,6 +20,9 @@ const skipProps = new Set([
 ]);
 const skipCalls = /^(require|import|getElementById|querySelector|querySelectorAll|from|eq|neq|select|order|in|is|ilike|like|rpc|single|maybeSingle|insert|update|upsert|delete|cookies|get|set|has|getItem|setItem|removeItem|addEventListener|removeEventListener|matchMedia|test|match|replace|split|startsWith|endsWith|includes|indexOf|join|padStart|toLocaleString|format|DateTimeFormat|NumberFormat|DisplayNames|fetch|redirect|URL|URLSearchParams|append|searchParams|createElement|setAttribute|getAttribute|removeAttribute|dispatchEvent|Event|CustomEvent|Error|TypeError|log|warn|error|info|debug|assert|parse|stringify|filter|map|find|some|every|sort|localeCompare|push|channel|on|storage|bucket|upload|download|remove|createSignedUrl|getPublicUrl|signInWithOAuth|signInWithPassword|signUp|resetPasswordForEmail|exchangeCodeForSession|exec|RegExp|notFound|permanentRedirect|revalidatePath|toUpperCase|toLowerCase|trim|slice|substring|at|charAt|normalize|encodeURIComponent|decodeURIComponent|Intl|header|headers|json|text|blob|setHeader|Response|NextResponse|rewrite|next|cache|Symbol|Number|Boolean|String|Date|keys|values|entries|freeze|create|assign|defineProperty|structuredClone|postMessage|open|close|write|scrollIntoView|focus|blur|click|submit|reset|preventDefault|startTransition|useState|useRef|useMemo|useCallback|useId|useEffect|useContext|createContext|localFont|Inter|Geist_Mono|Map|Set|WeakMap|sendBeacon|track|capture|identify)$/;
 
+// Paths are compared with forward slashes, also on Windows.
+const relative = (root, file) => path.relative(root, file).split(path.sep).join("/");
+
 function files(dir) {
   const out = [];
   for (const name of fs.readdirSync(dir)) {
@@ -194,11 +197,11 @@ function visit(node, file) {
  *  collapsed, variables as {0}, {1}…, inline elements as <0/>, <1/>… */
 export function extractKeys(root) {
   keys = new Map();
-  const sourceFiles = files(path.join(root, "src")).filter((file) => !skipFiles.some((re) => re.test(file)));
+  const sourceFiles = files(path.join(root, "src")).filter((file) => !skipFiles.some((re) => re.test(relative(root, file))));
   for (const file of sourceFiles) {
     const text = fs.readFileSync(file, "utf8");
     if (/^["']use server["']/.test(text)) continue;
-    visit(parse(file, text), path.relative(root, file));
+    visit(parse(file, text), relative(root, file));
   }
   return Object.fromEntries([...keys.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([key, set]) => [key, [...set].sort()]));
 }
@@ -263,7 +266,7 @@ export function browserFiles(root) {
     else node.imports.forEach(server);
   };
   for (const file of graph.keys()) {
-    const name = path.relative(root, file);
+    const name = relative(root, file);
     if (!/(^|\/)(page|layout|not-found|error)\.tsx$/.test(name)) continue;
     if (!FULL_DICTIONARY_SEGMENTS.some((segment) => name.startsWith(segment))) server(file);
   }
@@ -275,7 +278,7 @@ export function browserFiles(root) {
     node.imports.forEach(browser);
   };
   entries.forEach(browser);
-  return [...new Set([...reached].map((file) => path.relative(root, file)).concat(HANDED_TO_BROWSER))].sort();
+  return [...new Set([...reached].map((file) => relative(root, file)).concat(HANDED_TO_BROWSER))].sort();
 }
 
 /** The catalog keys the browser needs on such a page. */

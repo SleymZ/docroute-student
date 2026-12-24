@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, LogIn, MapPinned, RefreshCw } from "lucide-react";
 
+import { stripLocalePrefix } from "@/i18n/config";
 import {
   clampTitle,
   isSameRoute,
@@ -56,7 +57,10 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
   const routePath = useMemo(
     () =>
       normaliseRoutePath(
-        pathOverride ?? `${pathname}${searchParams.size ? `?${searchParams.toString()}` : ""}`,
+        // /ru/route/… and /route/… are one route: it is saved without the language.
+        stripLocalePrefix(
+          pathOverride ?? `${pathname}${searchParams.size ? `?${searchParams.toString()}` : ""}`,
+        ),
       ),
     [pathOverride, pathname, searchParams],
   );

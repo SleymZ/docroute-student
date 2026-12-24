@@ -3,7 +3,10 @@ import Link from "next/link";
 
 import { CoverageSign } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
+import { HouseWindow } from "@/components/house/HouseWindow";
+import house from "@/components/house/House.module.css";
 import page from "@/components/page/Page.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { matchStatusLabels } from "@/lib/match-programs";
@@ -89,45 +92,52 @@ export default async function HowItWorksPage() {
   return (
     <main>
       <Header />
-      <div className={`page-container ${page.page}`}>
-        <header className={page.head}>
-          <h1>How your dates are counted</h1>
-          <p className={page.lead}>
-            You choose the day you want to live in the new country. We count back from it, using the longest time the
-            authority gives itself and how old each paper may be.
-          </p>
-        </header>
-
-        {example.fileBy && record?.from ? (
-          <section className={styles.example} aria-labelledby="example-title">
-            <h2 id="example-title">Studying in Slovakia, for example</h2>
-            <ol>
-              <li>
-                <b translate="no">{fullDay(example.query.on, locale)}</b>
-                <div>
+      <PageHead
+        country="CH"
+        below={
+          example.fileBy && record?.from ? (
+            <section className={styles.example} aria-labelledby="example-title">
+              <h2 id="example-title">Studying in Slovakia, for example</h2>
+              <ol>
+                <li>
+                  <HouseWindow set="arrive" sizes="(max-width: 700px) 92vw, 500px" />
+                  <p className={house.plate} translate="no">
+                    <b>{fullDay(example.query.on, locale)}</b>
+                  </p>
                   <h3>The day you want to be there</h3>
                   <p>You choose it. Everything else follows from it.</p>
-                </div>
-              </li>
-              <li>
-                <b translate="no">{fullDay(example.fileBy, locale)}</b>
-                <div>
+                </li>
+                <li>
+                  <HouseWindow set="step" name="file" sizes="(max-width: 700px) 60vw, 270px" />
+                  <p className={house.plate} translate="no">
+                    <b>{fullDay(example.fileBy, locale)}</b>
+                  </p>
                   <h3>The last day to hand in your papers</h3>
                   <p>The authority may take up to {example.decisionDays} days to decide, so it is that many days earlier.</p>
-                </div>
-              </li>
-              <li>
-                <b translate="no">{fullDay(record.from, locale)}</b>
-                <div>
+                </li>
+                <li>
+                  <HouseWindow set="step" name="record" sizes="(max-width: 700px) 60vw, 270px" />
+                  <p className={house.plate} translate="no">
+                    <b>{fullDay(record.from, locale)}</b>
+                  </p>
                   <h3>The first day to order the criminal record</h3>
                   <p>On the day you apply it may not be older than 90 days. Ordered sooner, it has to be done again.</p>
-                </div>
-              </li>
-            </ol>
-            <Link href="/">Make my timetable</Link>
-          </section>
-        ) : null}
-
+                </li>
+              </ol>
+              <Link href="/" className="primary-button">
+                Make my timetable
+              </Link>
+            </section>
+          ) : null
+        }
+      >
+        <h1>How your dates are counted</h1>
+        <p>
+          You choose the day you want to live in the new country. We count back from it, using the longest time the
+          authority gives itself and how old each paper may be.
+        </p>
+      </PageHead>
+      <div className={`page-container ${page.page}`}>
         <section className={page.section} aria-labelledby="levels-title">
           <h2 id="levels-title">Three levels of what we know</h2>
           <dl className={styles.terms}>

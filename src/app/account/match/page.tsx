@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Cloud, RotateCcw } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz, type MatchPrefill } from "@/components/match/CountryMatchQuiz";
@@ -17,6 +17,7 @@ import { loadMoveProfile, type SavedMoveProfile } from "@/lib/supabase/move-prof
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import accountStyles from "../AccountPage.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/match/CountryMatch.module.css";
 
 const metadata: Metadata = {
@@ -39,11 +40,10 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
     return (
       <main>
         <Header />
-        <section className={accountStyles.emptyState}>
-          <Cloud size={34} aria-hidden="true" />
+        <PageHead unlit>
           <h1>Connect Supabase to activate profiles</h1>
           <p>Add the project URL and publishable key to your local environment.</p>
-        </section>
+        </PageHead>
       </main>
     );
   }
@@ -72,26 +72,26 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
     return (
       <main>
         <Header />
-        <div className={`${accountStyles.page} ${styles.page}`}>
-          <nav className={styles.breadcrumb}>
+        <PageHead country="PL" thing="report">
+          <nav>
             <Link href="/account">
               <ArrowLeft size={16} aria-hidden="true" />
               Profile
             </Link>
           </nav>
-          <header className={styles.hero}>
-            <h1>
-              Your three EU <span>countries.</span>
-            </h1>
-            <p className={styles.heroLead}>
-              One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
-              to see why and what to do next.
-            </p>
-            <Link href="/account/match?edit=1" className={styles.retake}>
-              <RotateCcw size={16} aria-hidden="true" />
-              Change answers
-            </Link>
-          </header>
+          <h1>
+            Your three EU <span>countries.</span>
+          </h1>
+          <p>
+            One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
+            to see why and what to do next.
+          </p>
+          <Link href="/account/match?edit=1" className={styles.retake}>
+            <RotateCcw size={16} aria-hidden="true" />
+            Change answers
+          </Link>
+        </PageHead>
+        <div className={`${accountStyles.page} ${styles.page}`}>
           <CountryMatchResults result={result} answers={saved.answers} updatedAt={saved.updatedAt} />
         </div>
       </main>
@@ -116,22 +116,22 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
   return (
     <main>
       <Header />
-      <div className={`${accountStyles.page} ${styles.page}`}>
-        <nav className={styles.breadcrumb}>
+      <PageHead country="PL" thing="official">
+        <nav>
           <Link href={saved ? "/account/match" : "/account"}>
             <ArrowLeft size={16} aria-hidden="true" />
             {saved ? "My countries" : "Profile"}
           </Link>
         </nav>
-        <header className={styles.hero}>
-          <h1>
-            Where in the EU should you <span>move?</span>
-          </h1>
-          <p className={styles.heroLead}>
-            Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
-            countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
-          </p>
-        </header>
+        <h1>
+          Where in the EU should you <span>move?</span>
+        </h1>
+        <p>
+          Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
+          countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
+        </p>
+      </PageHead>
+      <div className={`${accountStyles.page} ${styles.page}`}>
         <CountryMatchQuiz
           userId={user.id}
           initial={saved?.answers ?? null}

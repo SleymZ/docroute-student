@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { test } from "node:test";
 
 import { LOCALES, localizedPath } from "@/i18n/config";
@@ -17,7 +18,10 @@ test("the welcome email exists in every site language with working links", () =>
       // Links open in the language of the email.
       assert.ok(mail.html.includes(`href="${SITE}${localizedPath(path, locale)}"`), `${locale}: ${path}`);
     }
-    assert.ok(mail.html.includes(`${SITE}/email/docroute-logo.png`), locale);
+    for (const picture of ["docroute-logo.png", "house.jpg"]) {
+      assert.ok(mail.html.includes(`${SITE}/email/${picture}`), `${locale}: ${picture}`);
+      assert.ok(statSync(`${process.env.REPO_ROOT ?? process.cwd()}/public/email/${picture}`).size > 1000, picture);
+    }
     assert.ok(!mail.html.includes(SITE + "//"), `${locale}: double slash`);
     assert.ok(mail.text.includes(SITE), locale);
     assert.ok(mail.html.includes("docroutestu@gmail.com"), locale);

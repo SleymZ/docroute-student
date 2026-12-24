@@ -1,22 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
-  Compass,
   ExternalLink,
   Info,
   MapPin,
   Pencil,
-  Sparkles,
-  Trophy,
   TriangleAlert,
 } from "lucide-react";
 
+import { HouseWindow } from "@/components/house/HouseWindow";
+import houseStyles from "@/components/house/House.module.css";
 import { REGION_NAMES } from "@/data/region-names";
 import { languageName, type MatchAnswers } from "@/lib/country-match-answers";
 import { isWarning, type CountryPick, type EaseFactor, type LifestyleReason, type MatchResult, type MatchRole } from "@/lib/country-match";
 import { flagSrc } from "@/lib/flags";
+import { flatAt, paint } from "@/lib/house";
 import type { RouteSource } from "@/types/route-preview";
 
 import {
@@ -32,21 +31,18 @@ import {
 } from "./labels";
 import styles from "./CountryMatch.module.css";
 
-const roles: Record<MatchRole, { label: string; text: string; icon: typeof Compass }> = {
+const roles: Record<MatchRole, { label: string; text: string }> = {
   easiest: {
     label: roleLabels.easiest,
     text: "Your passport, your plan and the rules DocRoute checked on official websites.",
-    icon: Compass,
   },
   lifestyle: {
     label: roleLabels.lifestyle,
     text: "Your answers about daily life, compared with official Eurostat statistics.",
-    icon: Sparkles,
   },
   overall: {
     label: roleLabels.overall,
     text: "A good balance of an easier move and the life you described.",
-    icon: Trophy,
   },
 };
 
@@ -124,7 +120,6 @@ function routeAction(pick: CountryPick, purpose: MatchAnswers["purpose"]) {
 
 function PickCard({ pick, purpose, index }: { pick: CountryPick; purpose: MatchAnswers["purpose"]; index: number }) {
   const role = roles[pick.role];
-  const RoleIcon = role.icon;
   const easeFirst = pick.role !== "lifestyle";
   const ease = pick.easeFactors.map((factor) => (
     <li key={`ease-${factor.kind}`} data-tone={isWarning(factor) ? "warn" : undefined}>
@@ -147,16 +142,19 @@ function PickCard({ pick, purpose, index }: { pick: CountryPick; purpose: MatchA
     </li>
   ));
   return (
-    <article className={styles.pick} data-role={pick.role}>
-      <p className={styles.pickRole}>
-        <span className={styles.pickNumber}>{index + 1}</span>
-        <RoleIcon size={16} aria-hidden="true" />
-        {role.label}
-      </p>
-      <h2 className={styles.pickCountry}>
-        <Image src={flagSrc(pick.code)} alt="" width={40} height={30} unoptimized />
-        <span>{pick.name}</span>
-      </h2>
+    <article className={styles.pick}>
+      <header className={`painted ${styles.pickHouse}`} style={paint(pick.code)}>
+        <h2 className={styles.pickCountry}>
+          <Image src={flagSrc(pick.code)} alt="" width={40} height={30} unoptimized />
+          <span>{pick.name}</span>
+        </h2>
+        <div className={styles.pickWindows} aria-hidden="true">
+          {[0, 1, 2].map((bay) => (
+            <HouseWindow key={bay} set="house" name={flatAt(index * 3 + bay)} sizes="110px" />
+          ))}
+        </div>
+        <p className={`${houseStyles.plate} ${styles.pickRole}`}>{role.label}</p>
+      </header>
       <p className={styles.pickWhy}>{role.text}</p>
       <ul className={styles.reasons}>{easeFirst ? [...ease, ...life] : [...life, ...ease]}</ul>
       {!ease.length && !life.length && (
@@ -165,7 +163,6 @@ function PickCard({ pick, purpose, index }: { pick: CountryPick; purpose: MatchA
       <div className={styles.pickActions}>
         <Link href={pick.route.href} className={styles.primary}>
           {routeAction(pick, purpose)}
-          <ArrowRight size={16} aria-hidden="true" />
         </Link>
         {pick.route.href !== pick.countryHref && (
           <Link href={pick.countryHref} className={styles.secondary}>
@@ -246,7 +243,7 @@ export function MoveProfileSummary({ answers }: { answers: MatchAnswers }) {
             ? answers.languages.map((language) => (
                 <span key={language.code}>
                   <span>{languageName(language.code)}</span>
-                  {" · "}
+                  {", "}
                   <span>{labelOf(levelChoices, language.level)}</span>
                 </span>
               ))
@@ -383,7 +380,7 @@ export function CountryMatchResults({
                     <ExternalLink size={13} aria-hidden="true" />
                   </a>
                   <small>
-                    {source.publisher} · checked {source.checkedAt}
+                    {source.publisher}, checked {source.checkedAt}
                   </small>
                 </li>
               ))}

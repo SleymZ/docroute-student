@@ -1,49 +1,76 @@
+/* The enamel plate at the end of every page: the same sign as under the
+   windows, as large as the street. */
 .footer {
   margin-top: auto;
-  border-top: 1px solid var(--border);
-  background: var(--panel-light);
+  padding: 12px;
+  background: light-dark(#c4cad6, #161f49);
 }
 
 .inner {
+  --muted: #cfdaf5;
+  --text: #ffffff;
+  --cyan: #ffd693;
+  --panel: #12327f;
+  --panel-light: #1d469f;
+  --border: rgba(255, 255, 255, 0.5);
+  --rule: #ffffff;
+  --coral: #ffb8a4;
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
-  margin-inline: auto;
-  padding: 40px 0 44px;
+  gap: 32px clamp(24px, 4vw, 64px);
+  padding: clamp(34px, 4vw, 58px) max(clamp(24px, 4vw, 56px), calc((100% - 1400px) / 2)) clamp(36px, 4vw, 60px);
+  border-radius: 20px;
+  background: var(--enamel);
+  color: var(--enamel-ink);
+}
+
+.inner::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2.5px solid #ffffff;
+  border-radius: 14px;
+  pointer-events: none;
 }
 
 .about {
   display: grid;
   align-content: start;
   gap: 14px;
-  max-width: 46ch;
+  max-width: 48ch;
 }
 
 .notice,
 .translation {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.55;
 }
 
 .controls {
+  position: relative;
   display: flex;
   gap: 10px;
   margin-top: 6px;
 }
 
 .links {
+  position: relative;
   display: grid;
   align-content: start;
   justify-items: start;
 }
 
 .links h2 {
-  margin: 0 0 6px;
-  font-size: 20px;
-  line-height: 1.2;
+  margin: 0 0 8px;
+  font-family: var(--font-sign);
+  font-size: 23px;
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: max(1.15, var(--lead));
 }
 
 .links a {
@@ -51,7 +78,7 @@
   align-items: center;
   min-height: 34px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 15.5px;
 }
 
 .links a:hover {
@@ -63,7 +90,7 @@
   .inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 20px;
-    padding: 32px 0 36px;
+    padding: 32px 24px 36px;
   }
 
   .about {
@@ -73,5 +100,16 @@
 
   .links a {
     min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer {
+    padding: 8px;
+  }
+
+  .links h2 {
+    font-size: 21px;
+    overflow-wrap: anywhere;
   }
 }

@@ -10,9 +10,7 @@
 
 .box[data-loading="true"] {
   min-height: 72px;
-  border-style: dashed;
-  background: transparent;
-  opacity: 0.4;
+  visibility: hidden;
 }
 
 .box[data-confirmed="true"] {

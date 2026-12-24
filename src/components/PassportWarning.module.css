@@ -10,8 +10,7 @@
   display: grid;
   gap: 6px;
   padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--alert);
+  border: 2px solid var(--alert);
   border-radius: 8px;
   background: var(--panel);
   color: var(--alert);
@@ -19,7 +18,7 @@
 }
 
 .warning[data-severity="restricted"] {
-  border-left-width: 3px;
+  border-width: 1px;
 }
 
 .kicker {
@@ -70,7 +69,6 @@
   gap: 8px;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--border);
   border-radius: 8px;
   background: var(--panel);
   color: var(--green);
