@@ -134,7 +134,7 @@
 .avatar[data-square] {
   border-radius: 0;
   background: light-dark(#f3b153, #d98f35);
-  color: #0f1a3f;
+  color: #17213a;
 }
 
 .avatar img {
@@ -643,7 +643,7 @@
 /* The lamp is on behind the letter, by day and at night. */
 .storyBy .avatar {
   background: light-dark(#f3b153, #d98f35);
-  color: #0f1a3f;
+  color: #17213a;
 }
 
 .storyArticle .body {

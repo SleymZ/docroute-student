@@ -2,49 +2,51 @@ import type { CSSProperties } from "react";
 
 import type { Stop } from "@/lib/timetable";
 
-// The house the site is painted on (2026-12-24): what stands behind each
-// picture in public/house and which paint each country gets. The pictures
-// come from design/house/house.py.
+// What stands behind each picture in public/house, and which plaster each
+// country gets. The pictures come from design/house/house.py; the whole
+// houses of the home page are in src/lib/street.ts.
 
-/** Paint of a facade by day and under the moon. Light enough by day for dark
- *  lettering, dark enough at night for light lettering: 6:1 and more. */
+/** Plaster of a facade in the sun and in the evening. The first seven are the
+ *  walls of the street on the home page (design/house/street.py), so a plan
+ *  stands on the house it belongs to. All of them are quiet: text is read on
+ *  them. 9:1 and more with the ink of the theme. */
 const pigments: Record<string, readonly [day: string, night: string]> = {
   // The Blue Church in Bratislava, and the site itself.
-  SK: ["#8dbbe2", "#20356f"],
+  SK: ["#bed0dc", "#26334b"],
   // The apricot arcades of Telč.
-  CZ: ["#f2b98c", "#51304f"],
+  CZ: ["#e4cbb4", "#3e2d23"],
   // Schönbrunn yellow.
-  AT: ["#f3d077", "#47432f"],
-  DE: ["#b6d09e", "#1f4438"],
-  CH: ["#9dd3c2", "#0f4650"],
+  AT: ["#e2d1af", "#403223"],
+  DE: ["#dbd6ca", "#3c3a3f"],
+  CH: ["#d8c4b1", "#35241b"],
   // The old town squares of Wrocław and Poznań.
-  PL: ["#f2a79d", "#5a2a45"],
+  PL: ["#e1cac3", "#3c2b30"],
   // Brick.
-  NL: ["#e59c80", "#57303a"],
-  BE: ["#e6ab8d", "#523036"],
-  BG: ["#d6b5dc", "#42305f"],
-  CY: ["#f3c992", "#4a3a33"],
-  DK: ["#f2a581", "#533038"],
-  EE: ["#f1b5b0", "#54304a"],
-  ES: ["#f5c86f", "#48402f"],
-  FI: ["#f2d78c", "#424234"],
-  FR: ["#cbc6ea", "#36336c"],
-  GR: ["#9ccaee", "#1b3b72"],
-  HR: ["#f1b481", "#50323a"],
-  HU: ["#f0c36f", "#4a3d30"],
-  IE: ["#8fd1b6", "#13473f"],
-  IS: ["#a1c9de", "#1d3e63"],
-  IT: ["#eeaa76", "#503138"],
-  LI: ["#aac8e3", "#20396c"],
-  LT: ["#f2d17e", "#444030"],
-  LU: ["#cfc4e4", "#3b3068"],
-  LV: ["#a9d1a6", "#1c443c"],
-  MT: ["#f2d18b", "#463f31"],
-  NO: ["#eca093", "#552c42"],
-  PT: ["#93c3e6", "#1c3b70"],
-  RO: ["#e9b2bb", "#502b4c"],
-  SE: ["#efa28b", "#54303e"],
-  SI: ["#aad5b3", "#174540"],
+  NL: ["#dfbfb2", "#3b211c"],
+  BE: ["#e6c6b7", "#3a2b24"],
+  BG: ["#dbc5df", "#352b37"],
+  CY: ["#dfcab0", "#372d20"],
+  DK: ["#e6c6b7", "#3a2b24"],
+  EE: ["#e8c4c0", "#3b2a28"],
+  ES: ["#dbccaf", "#352e20"],
+  FI: ["#d8cdaf", "#342f20"],
+  FR: ["#cec9e8", "#2f2d3b"],
+  GR: ["#b7d2e7", "#23313b"],
+  HR: ["#e3c8b3", "#392c22"],
+  HU: ["#dbccaf", "#362e20"],
+  IE: ["#b5d7c8", "#22332c"],
+  IS: ["#b3d3e5", "#22313a"],
+  IT: ["#e3c8b3", "#392c22"],
+  LI: ["#b8d1e8", "#24313c"],
+  LT: ["#d9cdaf", "#342f20"],
+  LU: ["#d2c8e6", "#312c3a"],
+  LV: ["#bed5bc", "#273327"],
+  MT: ["#daccaf", "#352e20"],
+  NO: ["#e8c4be", "#3b2a27"],
+  PT: ["#b6d2e7", "#23313b"],
+  RO: ["#e7c3c9", "#3b2a2d"],
+  SE: ["#e7c5bb", "#3b2b26"],
+  SI: ["#bbd6c0", "#263328"],
 };
 
 export const pigmentOf = (country: string) => pigments[country] ?? pigments.SK;
@@ -72,13 +74,16 @@ export type SillThing =
   | "civil"
   | "contract"
   | "entrance"
+  | "fee"
   | "file"
   | "insurance"
   | "legalise"
+  | "letter"
   | "medical"
   | "money"
   | "official"
   | "online"
+  | "photos"
   | "record"
   | "report"
   | "setup"

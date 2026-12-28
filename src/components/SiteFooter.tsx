@@ -9,6 +9,7 @@ import styles from "./SiteFooter.module.css";
 
 const plan = [
   { label: "My timetable", href: "/" },
+  { label: "Check my papers", href: "/check" },
   { label: "Application deadlines", href: "/deadlines" },
   { label: "Find my country", href: "/match" },
   { label: "Countries", href: "/countries" },

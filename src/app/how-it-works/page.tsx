@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CoverageSign } from "@/components/CoverageTable";
+import { DecisionTimes } from "@/components/DecisionTimes";
 import { Header } from "@/components/Header";
 import { HouseWindow } from "@/components/house/HouseWindow";
 import house from "@/components/house/House.module.css";
@@ -138,6 +139,15 @@ export default async function HowItWorksPage() {
         </p>
       </PageHead>
       <div className={`page-container ${page.page}`}>
+        <section className={page.section} aria-labelledby="waiting-title">
+          <h2 id="waiting-title">How long you may wait for an answer</h2>
+          <p className={page.lead}>
+            The longest time each authority has to decide. Your papers must be in at least this many days before you move. One
+            window is ten days.
+          </p>
+          <DecisionTimes locale={locale} />
+        </section>
+
         <section className={page.section} aria-labelledby="levels-title">
           <h2 id="levels-title">Three levels of what we know</h2>
           <dl className={styles.terms}>

@@ -85,13 +85,14 @@
   margin: 0 0 14px;
 }
 
-.body ul,
-.body ol {
+/* Weak on purpose: a list with a look of its own (/contact) keeps it. */
+:where(.body) ul,
+:where(.body) ol {
   padding-left: 22px;
   list-style: disc;
 }
 
-.body ol {
+:where(.body) ol {
   list-style: decimal;
 }
 

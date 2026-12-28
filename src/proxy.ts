@@ -105,9 +105,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Image lookup APIs are public and cached, and the Whop webhook, the
+    // The photo lookup is public and cached, and the Whop webhook, the
     // /go short links, the calendar file and the share picture have no
     // visitor session; they skip the Supabase round trip.
-    "/((?!_next/static|_next/image|favicon.ico|api/university-image|api/country-image|api/timetable-image|api/webhooks|go/|timetable.ics|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/university-image|api/timetable-image|api/webhooks|go/|timetable.ics|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

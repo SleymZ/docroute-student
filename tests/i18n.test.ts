@@ -42,6 +42,17 @@ test("templates translate as a whole, with their parts translated too", () => {
   assert.equal(translateChildren(catalog, [3, " of ", 10, " steps done"]), "Выполнено шагов: 3 из 10");
 });
 
+test("a template whose first word runs into a variable is found", () => {
+  const catalog = buildCatalog("ru", {
+    "#{0} in Europe's top 100": "№ {0} в топ-100 Европы",
+    "({0} waiting)": "({0} ждут)",
+    "In Europe's top 100:": "В топ-100 Европы:",
+  });
+  assert.equal(translateText(catalog, "#78 in Europe's top 100"), "№ 78 в топ-100 Европы");
+  assert.equal(translateText(catalog, "(3 waiting)"), "(3 ждут)");
+  assert.equal(translateText(catalog, "In Europe's top 100:"), "В топ-100 Европы:");
+});
+
 test("catalogs keep every variable and element of the English text", () => {
   const slot = /\{\d+\}|<\d+\/>/g;
   for (const locale of LOCALES.filter((code) => code !== "en")) {
@@ -84,4 +95,10 @@ test("a template variable is a name, number or date, not an English phrase", () 
   assert.equal(translateText(catalog, "Before 1 September 2027"), "До 1 сентября 2027");
   assert.equal(translateText(catalog, "Before the entry visa expires"), "Before the entry visa expires");
   assert.equal(translateText(catalog, "Programmes at Faculty of Arts and Letters of the University"), "Программы: Faculty of Arts and Letters of the University");
+});
+
+test("a list in a variable is translated word by word, or not at all", () => {
+  const catalog = buildCatalog("ru", { "Taught in {0}": "Язык обучения: {0}", Slovak: "Словацкий", French: "Французский" });
+  assert.equal(translateText(catalog, "Taught in Slovak, French"), "Язык обучения: Словацкий, Французский");
+  assert.equal(translateText(catalog, "Taught in Slovak, Latin"), "Язык обучения: Slovak, Latin");
 });

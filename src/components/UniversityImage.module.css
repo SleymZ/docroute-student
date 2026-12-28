@@ -37,6 +37,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  background: var(--panel-light);
   opacity: 0;
   transform: scale(1.045);
   transition:
@@ -48,21 +49,6 @@
 .photoLoaded {
   opacity: 1;
   transform: scale(1.01);
-}
-
-.visualLabel {
-  position: absolute;
-  bottom: 13px;
-  left: 13px;
-  z-index: 3;
-  padding: 6px 9px;
-  border: 1px solid
-    var(--border);
-  border-radius: 8px;
-  background: rgba(13, 13, 13, 0.68);
-  color: #dddfe1;
-  font-size: 13.5px;
-  line-height: 1.2;
 }
 
 .credit {
@@ -91,6 +77,17 @@
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A long name is shortened, the licence never is. */
+.credit > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.credit > :last-child:not(:first-child) {
+  flex: none;
 }
 
 .credit a:hover {

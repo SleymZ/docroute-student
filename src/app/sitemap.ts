@@ -49,6 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...inEveryLanguage("/", "weekly", 1),
     ...inEveryLanguage("/deadlines", "daily", 0.9),
+    ...inEveryLanguage("/check", "weekly", 0.9),
     ...plans.flatMap(({ path, locales }) => inEveryLanguage(path, "weekly", 0.85, locales)),
     ...inEveryLanguage("/match", "monthly", 0.8),
     ...inEveryLanguage("/countries", "weekly", 0.8),

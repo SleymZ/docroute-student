@@ -95,7 +95,7 @@ export function UpdatePasswordScreen() {
             Back to login
           </Link>
         </section>
-        <HouseWindow set="step" name="report" sizes="250px" className={styles.view} />
+        <HouseWindow set="step" name="report" sizes="250px" className={styles.alone} />
       </div>
     </main>
   );

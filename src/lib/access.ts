@@ -11,6 +11,9 @@
 // - free: the first and the "Needs attention" steps of each stage, no dates,
 //   no PDF/PNG, no My route.
 // - plus: everything.
+//
+// The check of the papers (/check, 2026-12-28) is the thing people would pay
+// for: docs/PAYMENTS.md. It is open to everyone during the beta too.
 
 /** Everything open and nothing sold. The database function has_plus()
  *  follows it (migration 20261223120000_open_beta.sql): switch both. */
@@ -23,6 +26,7 @@ export type PlanFeature =
   | "buildRoute"
   | "fullChecklist"
   | "dates"
+  | "paperCheck"
   | "saveMyRoute"
   | "exportFiles"
   | "emailReminders";
@@ -32,6 +36,7 @@ const featureTiers: Record<PlanFeature, readonly AccessTier[]> = {
   buildRoute: ["free", "plus"],
   fullChecklist: ["plus"],
   dates: ["plus"],
+  paperCheck: ["plus"],
   saveMyRoute: ["plus"],
   exportFiles: ["plus"],
   emailReminders: ["plus"],

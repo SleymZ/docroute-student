@@ -13,6 +13,7 @@ import type {
   RouteStage,
   RouteTask,
 } from "@/types/route-preview";
+import { documentDue } from "@/lib/document-due";
 import { matchesStudyChoice, slovakTestRule } from "@/lib/match-programs";
 import { studyResidenceForProgram } from "@/lib/full-path";
 
@@ -131,7 +132,7 @@ export function buildRoutePreview(
       title: "Complete language and entrance requirements",
       description:
         "This stage changes directly with the languages and evidence in your applicant profile.",
-      timing: program.genericRules ? `Key date: ${admissionDate}` : `Admission day: ${admissionDate}`,
+      timing: program.genericRules ? `Key date: ${admissionDate}` : `Entrance exam: ${admissionDate}`,
       tasks: [
         ...(studyLanguageCheck ? [{
           id: "route-study-language",
@@ -190,7 +191,7 @@ export function buildRoutePreview(
           title: document.title,
           description: document.conditional ? `Only if this entrance route is confirmed: ${document.description}` : document.description,
           status: document.conditional ? "attention" as const : "action" as const,
-          dueLabel: document.dueLabel ?? `By ${admissionDate}`,
+          dueLabel: documentDue(program, document),
           sourceIds: document.sourceIds,
         })),
       ],

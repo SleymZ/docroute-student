@@ -233,7 +233,7 @@
 .tick[aria-pressed="true"] {
   border-color: var(--green);
   background: var(--green);
-  color: light-dark(#ffffff, #0f1a3f);
+  color: light-dark(#ffffff, #17213a);
 }
 
 .infoMark {

@@ -1,8 +1,8 @@
-/* The top floor of an inner page, see PageHead.tsx. The wall starts behind
-   the cornice, which hangs 62px below the sky (Header.module.css). */
+/* The wall with the heading of an inner page, see PageHead.tsx. It begins
+   at the very top, behind the header (Header.module.css). */
 .head {
-  margin-top: -62px;
-  padding-top: 62px;
+  margin-top: calc(-1 * var(--header-height));
+  padding-top: var(--header-height);
 }
 
 .inner {

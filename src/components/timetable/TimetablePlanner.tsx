@@ -36,31 +36,31 @@ const coverageLabels = {
 } as const;
 
 /**
- * The form of the timetable, a white plate on the wall. Every answer goes
- * into the address and the server sends the new plan back, so a plan can be
+ * The answers behind a plan, on one plate above it. Every answer goes into
+ * the address and the server sends the new plan back, so a plan can be
  * shared, reloaded and opened without JavaScript (the form is a plain GET
- * form). The button leads down to the plan.
+ * form, and only then it has a button).
  */
 export function TimetablePlanner({
   answers,
   dateChosen,
+  example,
   minDate,
   passports,
   destinations,
   fields,
-  between,
   children,
 }: {
   answers: PlannerAnswers;
   /** The date is the person's own, not the one the form suggests. */
   dateChosen: boolean;
+  /** Nothing is chosen yet: the plan below is only an example. */
+  example: boolean;
   minDate: string;
   passports: readonly CountryOption[];
   destinations: readonly PlannerDestination[];
   /** Fields of study with an open deadline in the chosen country. */
   fields: readonly string[];
-  /** Floors of the house between the form and the plan. */
-  between?: ReactNode;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -96,23 +96,21 @@ export function TimetablePlanner({
       .sort((a, b) => (coverage === "links" ? collator.compare(t(a.name), t(b.name)) : 0)),
   }));
 
-  function showPlan() {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("plan")?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-  }
-
   return (
     <>
+      {example ? (
+        <p className={styles.example}>
+          This is an example. Press your window above, or change the answers here.
+        </p>
+      ) : null}
       <div className={styles.stand}>
         <form
           className={`desk ${styles.form}`}
           action={`${pathname}#plan`}
           method="get"
           aria-label="Your move"
-          onSubmit={(event) => {
-            event.preventDefault();
-            showPlan();
-          }}
+          // Every change is already in the plan.
+          onSubmit={(event) => event.preventDefault()}
         >
           <div className={styles.passport}>
             <CountryPicker
@@ -211,13 +209,14 @@ export function TimetablePlanner({
               </span>
             </div>
           ) : null}
-          <button type="submit" className={`primary-button ${styles.submit}`}>
-            Show my plan
-          </button>
+          <noscript>
+            <button type="submit" className={`primary-button ${styles.submit}`}>
+              Show my plan
+            </button>
+          </noscript>
         </form>
       </div>
-      {between}
-      <div className={styles.result} id="plan" aria-busy={pending} data-pending={pending || undefined}>
+      <div className={styles.result} aria-busy={pending} data-pending={pending || undefined}>
         {children}
       </div>
     </>

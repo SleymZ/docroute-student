@@ -50,7 +50,7 @@
 
 .deadlines a {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
   align-items: center;
   gap: 18px;
   min-height: 66px;
@@ -62,6 +62,7 @@
   font-size: 25px;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .deadlines strong {
@@ -128,12 +129,12 @@
   }
 
   .deadlines a {
-    grid-template-columns: 70px minmax(0, 1fr) auto;
+    grid-template-columns: 78px minmax(0, 1fr) auto;
     gap: 12px;
   }
 
   .deadlines b {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .deadlines strong {

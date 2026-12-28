@@ -1,11 +1,18 @@
 ---
 name: DocRoute
-description: Europe as one street of painted houses; every lit window is a door that is still open.
+description: A street where every house is a country and every lit window is a move we have checked.
 colors:
-  wall-day: "#8dbbe2"
-  wall-night: "#20356f"
-  ink: "#0f1a3f"
-  cream: "#fff0d4"
+  sky-day: "#bdd4e4"
+  sky-low-day: "#e3ecf0"
+  sky-night: "#0b1129"
+  sky-low-night: "#25345f"
+  wall-day: "#bed0dc"
+  wall-night: "#26334b"
+  ground-day: "#f4f4f1"
+  ground-night: "#161a28"
+  ink: "#17213a"
+  cream: "#ece8df"
+  wall-cream: "#fbeed6"
   enamel: "#153e9e"
   enamel-night: "#1b48b4"
   enamel-ink: "#ffffff"
@@ -13,15 +20,12 @@ colors:
   action-night: "#ff795f"
   logo-coral: "#d4502f"
   lamp: "#ffc56b"
-  plaster-day: "#eef5fc"
-  plaster-night: "#101a45"
   panel-day: "#ffffff"
-  panel-night: "#1a2659"
-  desk-night: "#fff8ea"
-  muted-day: "#46527a"
-  muted-night: "#b9c1de"
-  border-day: "#c3d2e6"
-  border-night: "#3a4a88"
+  panel-night: "#212739"
+  muted-day: "#4d576b"
+  muted-night: "#b3b8c7"
+  border-day: "#ccd2d6"
+  border-night: "#3c445b"
 typography:
   sign:
     fontFamily: "Commissioner, Arial, Helvetica, sans-serif"
@@ -49,7 +53,7 @@ typography:
     lineHeight: 1.15
 rounded:
   control: "8px"
-  panel: "10px"
+  panel: "12px"
   plate: "7px"
 spacing:
   gutter: "40px"
@@ -60,8 +64,8 @@ components:
     backgroundColor: "{colors.action}"
     textColor: "{colors.enamel-ink}"
     rounded: "{rounded.control}"
-    padding: "0 18px"
-    height: "52px"
+    padding: "11px 20px"
+    height: "48px"
   plate:
     backgroundColor: "{colors.enamel}"
     textColor: "{colors.enamel-ink}"
@@ -78,201 +82,219 @@ components:
 
 ## Overview
 
-**Creative North Star: "A window to Europe"**
+**Creative North Star: "Find your window to Europe"**
 
-The site is a street of European apartment houses, seen straight from the
-front. The home page is one house read from the roof down to the street:
-sky, cornice, a floor of lit windows, the headline lettered on the wall
-between two floors, the form as a white plate, more floors, then the
-visitor's own floor with one big window for every paper, the front door with
-the questions, and a street where every house is a country.
+The first screen is a street. Seven houses, each built the way people build in
+that country, each with four windows: study, work, family, business. You press
+the window that is yours, and your plan opens on the wall of that house, one
+window for every paper, with its day on an enamel plate.
 
-A window always means something. On the first floors a window is a faculty
-that still takes applications, and the enamel plate under it says the city
-and the last day. In a plan a window is a paper with its day. In a route a
-window is a stage or a step, and its light goes on when the step is ticked.
-A dark window is a university or a country whose rules are not checked yet, a
-page that waits for an answer, or one that does not exist. Nothing in the
-picture is decoration without a fact behind it.
+A window always means something, and it is the same thing on every page:
 
-Day and night are the two themes. The switch in the header turns the sun off
-and the lamps on: walls go dark, windows glow, letters turn from ink to
-cream.
+- **Lit**: we have checked what is behind it. In the street that is a country
+  and a reason to move; in a plan a paper with its day; in a route a step that
+  is done; in the check of the papers a paper that is in order for the day you
+  apply.
+- **Dark**: not checked yet, not done yet, or not in order. A window is never
+  lit to make a picture prettier.
+
+Day and night are the two themes. The switch turns the sun off and the lamps
+on.
 
 **Key characteristics:**
 
-- One rendered house, one light, one set of windows on every page.
-- Painted plaster in the country's own colour behind every heading.
-- Dates on cobalt enamel plates, like house numbers.
+- The pictures carry the colour. Everything around them is quiet.
+- One ground for reading on every page, never tinted with a country's paint.
+- Dates and signs on cobalt enamel plates, like house numbers.
 - Heavy flared lettering for headings, the same face without flares for text.
-- Calm, almost white (or midnight blue) plaster under everything people read.
+- One thing to press on every screen, and the text above it says what happens.
 
 ## Colors
 
-Painted plaster, cobalt enamel, lamplight, one red-orange for the thing to
-press. Every colour is written `light-dark(<day>, <night>)` in
-`src/app/globals.css`.
+Every colour is written `light-dark(<day>, <night>)` in `src/app/globals.css`.
 
-### Primary
+### The three surfaces
 
-- **House paint** (#8dbbe2 day, #20356f night): the wall of the site and of
-  Slovakia. Each of the 31 countries has its own pair (`pigments` in
-  `src/lib/house.ts`), taken from buildings people know there: Telč apricot,
-  Schönbrunn yellow, Dutch brick. `paint(code)` puts it on a wall.
-- **Enamel** (#153e9e day, #1b48b4 night, white letters): house plates with
-  dates and places, the chosen option in every form, the footer, the map.
+- **Sky** (`--sky` to `--sky-low`): only behind the street on the home page.
+  It is the one gradient of the site, because a sky is one.
+- **Wall** (`--pigment`, `--pigment-night`, class `.wall`): the plaster of one
+  house, behind the heading of a page and behind a plan. Each of the 31
+  countries has its own pair (`pigments` in `src/lib/house.ts`); the first
+  seven are the walls of the street, so a plan stands on the house it belongs
+  to. All of them are greyed down until text on them is easy to read.
+- **Ground** (`--background`, #f4f4f1 day, #161a28 night): everything that is
+  read. Neutral on purpose: it goes with all the walls.
 
-### Secondary
+### Things
 
+- **Enamel** (#153e9e day, #1b48b4 night, white letters): plates with dates
+  and names, the map, and the chosen option in a form. Nothing else is this
+  blue.
 - **Red-orange** (#c4421e day, #ff795f night): the one main button of a view.
   The logo keeps its own #d4502f / #ff795f.
-- **Lamplight** (#ffc56b, #ffe4a8 for quiet fills): light in the windows and
-  small notes such as "needs attention".
-
-### Neutral
-
-- **Ink** (#0f1a3f) by day and **cream** (#fff0d4 on walls, #f8f1e4 in text)
-  at night. Never pure black.
-- **Plaster** (#eef5fc day, #101a45 night): the ground of inner pages.
-- **Panel** (#ffffff day, #1a2659 night) with a 1px border (#c3d2e6 /
-  #3a4a88).
+- **Lamplight** (#ffc56b): light in the windows and in small counts of them.
+- **Ink** (#17213a) by day, **cream** at night (#ece8df on the ground, #fbeed6
+  on a wall). Never pure black or pure white text.
+- **Alert** (#a5300f / #ffa892) and **ready** (#14704a / #84e5b3) always come
+  with an icon and words.
 
 ### Named Rules
 
 **The One Paint Rule.** A page about a country wears that country's paint; a
-page about none wears the site's own or one fixed house colour. Two paints
-meet only where two countries are compared.
+page about none wears the site's own or one fixed house colour.
 
-**The Six To One Rule.** Letters on a wall have at least 6:1 contrast, by day
-and at night. Text elsewhere has at least 4.5:1.
+**The Contrast Rule.** Letters on any wall have at least 6.5:1, headings 9:1.
+Text on the ground has at least 5:1. Measured 2026-12-28 for all 31 walls.
+
+**The No Strip Rule.** Nothing lies across the top of a page. The header has no
+colour of its own: it stands on the sky or on the wall that begins under it
+(`Header.module.css`, `PageHead.module.css`).
 
 ## Typography
 
-**Display and body font:** Commissioner (variable, with Latin, Latin
-Extended and Cyrillic), then Arial. Hindi and Chinese use the system face.
+**Display and body font:** Commissioner (variable, with Latin, Latin Extended
+and Cyrillic), then Arial. Hindi and Chinese use the system face.
 
 One family does both jobs. For headings the flare axes are switched on
 (`FLAR` 100, `VOLM` 100, weight 800), so they look cut for a shop front; text
 uses the same letters without flares.
 
-### Hierarchy
-
-- **House line** (800, as wide as the wall, up to 142px): only the headline
-  of the home page. The font size is worked out from the width of the words
-  (`lineWidth` in `src/lib/open-windows.ts`), so the line fills the wall in
-  every language.
-- **Sign** (800, clamp(33px, 4.5vw, 60px), 0.98): the heading of an inner page.
+- **Sign** (800, clamp(33px, 4.5vw, 60px), 0.98): the heading of a page.
 - **Headline** (800, clamp(25px, 2.7vw, 36px)): sections.
+- **Names in the street**: sized in `cqw`, by the width of the house.
 - **Body** (400, 16 to 18px, 1.5): at most 58 to 66ch wide.
-- **Plate** (750, tabular figures): dates and places on enamel.
-- Smallest text: 12px, and 11.5px on the small plates of the home page.
+- **Plate** (750, tabular figures): dates and names on enamel.
 
-### Named Rules
+**The Lead Rule.** Hindi and Chinese headings need more room: line heights are
+written `max(1.06, var(--lead))`, and `--lead` depends on the language.
 
-**The Lead Rule.** Hindi and Chinese headings need more room: line heights
-are written `max(1.06, var(--lead))`, and `--lead` depends on the language.
+**The Whole Date Rule.** A date never breaks into two lines. A range may break
+after its dash.
 
 ## Layout
 
-- Content is 1240px wide with gutters of 40px (16px on phones). The house of
-  the home page runs to 1960px.
-- An inner page is always: sky with the header, cornice, painted wall with
-  the heading on the left and one window on the right (`PageHead`), a
-  moulding (`.belt`), then content on plaster.
-- The floors of the home page have 14 windows. Under 1200px a floor runs past
-  the edge of the screen and is walked along sideways.
-- The form is one row from 1351px, two even rows below, two columns on
-  phones.
-- On phones the window of a heading stands beside the first lines and the
-  text runs on under it.
+- Content is 1240px wide with gutters of 40px (16px on phones). The street
+  runs across the whole screen.
+- **Home**: sky with the header, one line of what to do, the street; the plan
+  on the wall of the chosen house; the check of the papers; the deadlines that
+  come first; questions beside the front door; the pavement (footer).
+- **Any other page**: wall with the header, the heading and one window
+  (`PageHead`), then the ground.
+- The street is one row from 1080px, two rows with a square at the end from
+  620px, and a street to walk along sideways on phones.
+- **Plan**: four windows in a row and beside them what to do with the plan;
+  the note about the dates stands on the wall after the last window. On phones
+  a window stands on the left and its words on the right.
+- **Check of the papers**: the list on the left, the house on the right. The
+  house stays on the screen while the list scrolls; on phones a bar at the
+  bottom counts the windows.
+- The menu is five links from 1221px and one button below that.
 
 ## Elevation & Depth
 
-Depth comes from the renders: windows have real recesses, sills throw real
-shadows, light falls from the upper left. The interface itself is flat, with
-three exceptions.
+Depth comes from the renders: real recesses, real shadows, light from the upper
+left. The interface itself is flat, with three exceptions.
 
-- **Plate** (`0 1px 2px rgba(7, 12, 34, 0.35), 0 3px 8px rgba(7, 12, 34, 0.18)`):
-  enamel screwed to the wall.
-- **Desk** (`.desk`): the white plate with a form in front of a wall.
-- **Note** (`0 8px 24px rgba(7, 12, 34, 0.32)`): the short note over a window
-  under the pointer.
+- **Plate**: enamel screwed to the wall, a short dark shadow.
+- **Desk** (`.desk`): the white plate that holds a form in front of a wall.
+- **Sheet** (`OfficeSheet`): the page one prints, lying on the ground.
 
 ## Shapes
 
-- Controls 8px, panels 10px, plates 7px with a white line 2px inside the
+- Controls 8px, panels 10 to 12px, plates 7px with a white line 2px inside the
   edge, as on enamel street signs.
-- Lists are rows between thin rules, opened by one thick rule (2 to 3px, ink).
-  Panels are for forms and for things that can be picked up.
+- Lists are rows between thin rules. Panels are for forms and for things that
+  can be picked up.
 
 ## Components
 
+### Street
+
+`Street` draws the houses from `src/lib/street.ts`: the level of every window
+comes from `coverageRows()`, the place of every window from
+`src/data/street.json`, which `design/house/street.py` writes together with the
+pictures. Every house has a lit and a dark picture; pieces of the dark one are
+laid over the lit one, so checking a new country needs no new picture. The
+person with the suitcase stands at the left end, then in front of the house
+that was chosen. For everybody whose country has no house there is a signpost
+on the square and the same two links under the street.
+
 ### Window
 
-`HouseWindow`: a day and a night picture of the same window. Sets: `house`
-(20 flats), `closed` (4 dark windows), `step` (one thing on the sill for each
-kind of paper), `arrive` (the balcony, the day of arrival), `gable` (the top
-of a country's house). `StageWindow` is a dark window whose light goes on,
-`StageMark` the same beside a heading, `OpenWindows` a floor with plates.
+`HouseWindow`: a day and a night picture of the same window. Sets: `step` (one
+thing on the sill for each kind of paper), `arrive` (the balcony, the day of
+arrival), `house` (20 flats), `closed` (4 dark windows), `gable` (the roof of
+the house in the check). `StageWindow` is a dark window whose light goes on,
+`StageMark` the same beside a heading.
+
+### The house of the papers
+
+`PaperHouse`: the house of the country where one applies, with one window for
+every paper. The window lights up when the paper is in order for that day; at
+night the attic does too when all of them are. It is the progress bar of the
+page.
+
+### The page of a university
+Under the name hang the facts one asks for first: the last day to apply on a
+plate, then the fee and the language as plain words. Rules and documents are
+rows under one dark line, the documents grouped by the day they are due. The
+official page of a row is a small number, as in the notes of a book, and the
+pages themselves are listed at the end. What comes after admission is a piece of
+that country's wall beside the text, its window lit only where the steps are
+checked. Without a photo of the university there are two windows on the wall,
+with no frame around them.
 
 ### Plate
 
-Cobalt with white letters and an inner white line. Carries a date, a place or
-the name of a purpose. Never a button.
+Cobalt with white letters and an inner white line. Carries a date or a name.
+Never a button, except the two boards of the signpost, which are signs.
 
 ### Buttons
 
 - **Main**: red-orange, white letters (dark letters at night), one per view.
-- **Second**: white panel with a border; on a wall an outline in the colour
-  of the letters.
+- **Second**: white panel with a border; on a wall an outline in the colour of
+  the letters.
 - Focus is a 2 to 3px outline outside the control.
 
-### Choices
+### Choices and inputs
 
 Chosen is enamel with white letters. Filter chips are ink by day and cream at
-night, because they narrow a list and do not answer a question.
-
-### Inputs
-
-52px high in forms, never under 44px in tools, 1px border #7683a4 / #7f8cc0,
-label above, never only a placeholder.
-
-### Header and footer
-
-The header is the sky and the cornice of the house. The footer is one large
-enamel plate on the plinth, so the house stands on the pavement.
+night, because they narrow a list and do not answer a question. Inputs are 52px
+high in forms, never under 44px, with the label above.
 
 ### Share picture and email
 
 `/api/timetable-image` draws the visitor's floor in the colour of the
-destination; the pictures come from `src/assets/share`. The welcome email
-starts with the night house (`public/email/house.jpg`).
+destination; the pictures come from `src/assets/share` (`pack.mjs share`). The
+welcome email starts with the night house (`public/email/house.jpg`).
 
 ### Motion
 
-One staged moment: the windows of the home page light up in the order in
-which they will close. It plays once, when the page opens, and not again when the
-theme changes. Everything else only answers an action (a tick turns a light
-on). With reduced motion the lights are simply on.
+Motion only answers an action: a tick turns a light on. Nothing plays by
+itself. With reduced motion the lights are simply on.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** render new windows and things with `design/house/house.py` and pack
-  them with `design/house/pack.mjs`, so light and scale stay the same.
+- **Do** make new windows, houses and things in `design/house/*.py` (Blender)
+  and pack them with `design/house/pack.mjs`, so light and scale stay the same.
+- **Do** say what will happen before asking for a click, in words a person
+  would use: "Press yours: you will see which papers you need and by what day."
 - **Do** put a real date, place or name under a window.
-- **Do** check both themes, 1440 and 390px, and Russian, whose words are the
-  longest.
+- **Do** check both themes, 1440, 846 and 390px, and Russian and Spanish, whose
+  words are the longest.
 - **Do** write colours as `light-dark(<day>, <night>)`.
 
 ### Don't:
 
-- **Don't** use stock photos, generated pictures or icons in place of a
-  window. Photos are only of real universities, with the author named.
-- **Don't** add small labels above headings, all-caps labels, gradient text,
-  coloured side bars, glass panels or rows of identical icon cards.
-- **Don't** put "→" after the words of a button, or join facts with "·".
+- **Don't** use stock photos, generated pictures or icons in place of a window.
+  Photos are only of real universities, with the author named.
 - **Don't** light a window for something that is not checked.
-- **Don't** colour a single word of a heading. The logo is the only
-  two-coloured name.
+- **Don't** put one paint under a whole page, or a coloured strip on top of it.
+- **Don't** add small labels above headings, all-caps labels, gradient text,
+  coloured side bars, glass panels, numbers 01, 02, 03 or rows of identical icon
+  cards.
+- **Don't** put "→" after the words of a button, or join facts with "·".
+- **Don't** colour a single word of a heading. The logo is the only two-coloured
+  name.

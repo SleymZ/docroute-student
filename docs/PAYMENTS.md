@@ -5,6 +5,45 @@ record for the payment (it charges the card, collects and pays EU/UK VAT with
 the "Whop collects and remits tax" option, sends the receipt and renews the
 subscription). DocRoute provides Plus itself and never sees card details.
 
+## What to sell (proposal 2026-12-28, the owner decides)
+
+The owner asked whether anybody would really pay. For what the site had, the
+honest answer is no: dates and lists of papers are free on official pages and in
+other guides, a person needs them once, and a monthly subscription does not fit
+a move that happens once. What people do pay for is to know that their own
+folder will be accepted, or to have somebody do it. Prices seen on 2026-12-28 in
+search results (the pages themselves were not opened, check them before quoting):
+a London law firm asks £550 plus VAT for a student visa, an agency $200 for help
+with one, American form services $249 to $699 and more for a family case.
+
+So the check of the papers (`/check`) was built as the part worth money:
+
+- **Product:** the check for one move, about 12 months, all papers, every
+  change of date, the list for the office and the letter to the embassy.
+- **Price to test:** 19 € once, no subscription. The code and the texts about
+  renewal on `/plus` and in `/terms#plus` were written for a price that
+  renews; they have to change with it.
+- **Stays free:** the street, the timetable, dates, lists, sources, warnings.
+- **Not sold:** certainty. The office decides, and the page says so.
+
+`/check` asks everybody who used it what it is worth to them (0, 9, 19 or
+39 €). The answers are lines of the anonymous `feedback` table; nothing about
+the person or the papers is in them. To read them in the Supabase SQL editor:
+
+```sql
+select substring(message from 'worth: ([0-9]+) EUR') as eur,
+       substring(message from '\((.+)\)') as move,
+       count(*)
+from public.feedback
+where message like 'Paper check, worth:%'
+group by 1, 2
+order by 1, 2;
+```
+
+A click is not a payment: treat the numbers as a hint. Before money is taken, the
+check needs a gate on the server (docs/ACCESS.md, "Limits") and everything in
+"Before real money" below.
+
 ## How it works
 
 1. `/plus` (signed in, Free) shows the price from Whop, one consent box

@@ -1,4 +1,3 @@
-import { apostilleEntryIntoForce, apostilleObjections, apostilleParties } from "@/data/citizenship-lists";
 import { czechiaResidenceRules, czechiaSources } from "@/data/czechia-residence";
 import { movePurposes, type MovePurpose } from "@/data/move-purposes";
 import { isCitizenshipCode, regionName } from "@/data/region-names";
@@ -12,6 +11,7 @@ import { verifiedPrograms } from "@/data/verified-programs";
 import { countryHref, countryPages, findCountryPage } from "@/lib/country-list";
 import { familyMayApply } from "@/lib/country-match";
 import { daysUntil, DEADLINE_FIELDS, openDeadline } from "@/lib/deadline-list";
+import { legalisationFor } from "@/lib/legalisation";
 import { isEuEeaSwiss } from "@/lib/passport-track";
 import { findCountryGuide } from "@/lib/residence/country-guides";
 import { addDays, addWorkingDays, isIsoDate, subtractWorkingDays } from "@/lib/residence/deadlines";
@@ -359,19 +359,6 @@ export function nextEvent(timetable: Pick<Timetable, "stops" | "today">): NextEv
       return [{ stop, date, days: daysUntil(today, date), opens: opens && stop.id === "record" }];
     });
   return events.sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
-}
-
-type Legalisation = "apostille" | "legalisation" | "either";
-
-/** Whether this passport's official papers get an apostille for this
- *  country or need the longer legalisation (Hague Conference status table). */
-export function legalisationFor(from: string, to: string, asOf: string): Legalisation {
-  if (from === "ZZ") return "either";
-  const inForceFrom = apostilleEntryIntoForce[from];
-  if (inForceFrom && asOf < inForceFrom) return "legalisation";
-  if (!apostilleParties.includes(from)) return "legalisation";
-  if (apostilleObjections[from]?.includes(to)) return "legalisation";
-  return "apostille";
 }
 
 function studyStops(query: TimetableQuery, window: StudyWindow | null, toName: string): Stop[] {

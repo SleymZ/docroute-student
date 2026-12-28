@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, CalendarClock, FileImage, ListChecks, LockKeyhole, MapPinned, Sparkles } from "lucide-react";
+import { BellRing, CalendarClock, FileImage, FolderCheck, ListChecks, LockKeyhole, MapPinned, Sparkles } from "lucide-react";
 
 import styles from "./Plus.module.css";
 
@@ -56,6 +56,11 @@ const featureText = {
     icon: CalendarClock,
     title: "Your dates are part of Plus",
     text: "Set your move or start date and get a date for every step. Email reminders are coming soon.",
+  },
+  check: {
+    icon: FolderCheck,
+    title: "The check of your papers is part of Plus",
+    text: "Tick what you have. The check counts the age of every paper for the day you apply and says what to order and when.",
   },
   export: {
     icon: FileImage,

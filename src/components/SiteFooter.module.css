@@ -1,37 +1,21 @@
-/* The enamel plate at the end of every page: the same sign as under the
-   windows, as large as the street. */
+/* The pavement in front of the houses: the quiet end of every page. */
 .footer {
   margin-top: auto;
-  padding: 12px;
-  background: light-dark(#c4cad6, #161f49);
+  background: light-dark(#dfe2e3, #10131e);
 }
 
 .inner {
-  --muted: #cfdaf5;
-  --text: #ffffff;
-  --cyan: #ffd693;
-  --panel: #12327f;
-  --panel-light: #1d469f;
-  --border: rgba(255, 255, 255, 0.5);
-  --rule: #ffffff;
-  --coral: #ffb8a4;
-  position: relative;
+  --muted: light-dark(#434d63, #b4bac9);
+  --border: light-dark(#a9b0ba, #3d4458);
+  --panel: light-dark(#f0f1f0, #1a1f2d);
+  --panel-light: light-dark(#ffffff, #232a3b);
   display: grid;
   grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
   gap: 32px clamp(24px, 4vw, 64px);
-  padding: clamp(34px, 4vw, 58px) max(clamp(24px, 4vw, 56px), calc((100% - 1400px) / 2)) clamp(36px, 4vw, 60px);
-  border-radius: 20px;
-  background: var(--enamel);
-  color: var(--enamel-ink);
-}
-
-.inner::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 2.5px solid #ffffff;
-  border-radius: 14px;
-  pointer-events: none;
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+  padding-block: clamp(34px, 4vw, 56px) clamp(36px, 4vw, 60px);
+  color: var(--text);
 }
 
 .about {
@@ -50,14 +34,12 @@
 }
 
 .controls {
-  position: relative;
   display: flex;
   gap: 10px;
   margin-top: 6px;
 }
 
 .links {
-  position: relative;
   display: grid;
   align-content: start;
   justify-items: start;
@@ -90,7 +72,6 @@
   .inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 20px;
-    padding: 32px 24px 36px;
   }
 
   .about {
@@ -104,10 +85,6 @@
 }
 
 @media (max-width: 480px) {
-  .footer {
-    padding: 8px;
-  }
-
   .links h2 {
     font-size: 21px;
     overflow-wrap: anywhere;

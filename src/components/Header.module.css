@@ -1,27 +1,12 @@
-/* The sky above the house, and the cornice where its wall begins. The wall
-   itself is the background of the page. */
+/* No strip of its own: the header stands on whatever begins under it, the
+   sky on the home page and the wall of the heading everywhere else
+   (PageHead.module.css pulls itself up behind it). */
 .header {
   position: relative;
   z-index: 30;
-  padding-bottom: 62px;
-  background: linear-gradient(var(--sky) 0 0) 0 0 / 100% var(--header-height) no-repeat;
-  color: light-dark(#0f1a3f, #f8f1e4);
-  /* The header keeps the ink of the sky on every wall. */
-  --text: light-dark(#0f1a3f, #f8f1e4);
-  --muted: light-dark(#46527a, #b9c1de);
-  --border: light-dark(#a9bfda, #3a4a88);
-  --rule: light-dark(#0f1a3f, #f8f1e4);
-}
-
-.header::after {
-  content: "";
-  position: absolute;
-  top: calc(var(--header-height) - 5px);
-  right: 0;
-  left: 0;
-  height: 88px;
-  background: var(--pic-cornice) 50% 0 / 96px auto repeat-x;
-  pointer-events: none;
+  color: var(--text);
+  --border: var(--wall-line);
+  --rule: var(--text);
 }
 
 .inner {
@@ -136,7 +121,14 @@
   }
 }
 
-@media (max-width: 960px) {
+/* Six links (with "My route") have to fit in Russian and in Spanish. */
+@media (max-width: 1300px) {
+  .navLink {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 1220px) {
   .menuButton {
     display: inline-flex;
   }
@@ -153,7 +145,7 @@
     gap: 14px;
     padding: 10px var(--page-gutter) 20px;
     border-bottom: 1px solid var(--border);
-    background: var(--sky);
+    background: var(--background);
     box-shadow: 0 18px 30px rgba(7, 12, 34, 0.22);
   }
 
@@ -184,6 +176,19 @@
     justify-content: center;
     min-height: 48px;
     font-size: 16px;
+  }
+}
+
+/* On a tablet the menu is a sheet under its button, not a second page. */
+@media (min-width: 701px) and (max-width: 1220px) {
+  .panel {
+    right: var(--page-gutter);
+    left: auto;
+    width: 340px;
+    padding: 6px 20px 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
   }
 }
 

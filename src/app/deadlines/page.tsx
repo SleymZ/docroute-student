@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -84,7 +85,14 @@ function Row({ row, locale }: { row: FacultyDeadline; locale: Locale }) {
           <img src={flagSrc(row.countryCode)} alt="" width={20} height={15} />
           <span>{COUNTRY_NAMES[row.countryCode]}</span>, <span>{row.city}</span>, <span>{row.faculty}</span>
         </p>
-        <p className={styles.programmes}>{row.programmes.join(", ")}</p>
+        <p className={styles.programmes}>
+          {row.programmes.map((name, index) => (
+            <Fragment key={name}>
+              {index > 0 ? ", " : null}
+              <span>{name}</span>
+            </Fragment>
+          ))}
+        </p>
         <ul className={styles.facts}>
           <li>{row.category}</li>
           <li>Taught in {row.languages.join(", ")}</li>

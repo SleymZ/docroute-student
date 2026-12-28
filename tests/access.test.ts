@@ -10,7 +10,7 @@ const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 test("open beta: a guest gets every route, step, date and file; storing needs an account", () => {
   assert.equal(OPEN_BETA, true);
-  for (const feature of ["browse", "buildRoute", "fullChecklist", "dates", "exportFiles"] as const) {
+  for (const feature of ["browse", "buildRoute", "fullChecklist", "dates", "paperCheck", "exportFiles"] as const) {
     assert.equal(canUse("guest", feature), true, feature);
     assert.equal(canUse("free", feature), true, feature);
   }
@@ -28,7 +28,7 @@ test("after the beta: guests browse; free builds a short route; plus gets everyt
   assert.equal(canUse("guest", "browse", false), true);
   assert.equal(canUse("guest", "buildRoute", false), false);
   assert.equal(canUse("free", "buildRoute", false), true);
-  for (const feature of ["fullChecklist", "dates", "saveMyRoute", "exportFiles", "emailReminders"] as const) {
+  for (const feature of ["fullChecklist", "dates", "paperCheck", "saveMyRoute", "exportFiles", "emailReminders"] as const) {
     assert.equal(canUse("free", feature, false), false, feature);
     assert.equal(canUse("plus", feature, false), true, feature);
   }

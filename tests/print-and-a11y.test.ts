@@ -27,11 +27,11 @@ test("printing hides site chrome and uses the light theme", () => {
 
 test("the university image role does not contain the credit links", () => {
   const source = read("src/components/UniversityImage.tsx");
-  const roleAt = source.indexOf('role="img"');
-  const creditAt = source.indexOf("{shouldShowCredit");
+  const roleAt = source.indexOf('role={url ? "img"');
+  const creditAt = source.indexOf("className={styles.credit}");
   assert.ok(roleAt > 0 && creditAt > roleAt);
   // The element with role="img" closes before the credit block starts.
-  const between = source.slice(roleAt, creditAt);
+  const between = source.slice(roleAt, source.lastIndexOf("<div", creditAt));
   const opens = (between.match(/<div\b(?![^>]*\/>)/g) ?? []).length;
   const closes = (between.match(/<\/div>/g) ?? []).length;
   assert.ok(closes > opens, "credit is outside the image element");

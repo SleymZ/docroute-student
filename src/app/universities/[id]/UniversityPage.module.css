@@ -1,8 +1,23 @@
+/* The page of one university: its photo in a window on the country's wall,
+   then what one has to do and by what day. Text between thin rules; the only
+   things in a frame are the plate with the last day and the piece of wall
+   about what comes after admission. */
+
 .page {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  align-items: start;
+  gap: 44px clamp(36px, 5.6vw, 84px);
   width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
   margin-inline: auto;
-  padding: 34px 0 80px;
+  padding: clamp(30px, 4vw, 54px) 0 clamp(40px, 5vw, 72px);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(46px, 5.4vw, 74px);
+  max-width: 850px;
 }
 
 /* The photo hangs in a white window frame on the country's wall. */
@@ -10,8 +25,25 @@
   position: relative;
   aspect-ratio: 4 / 3;
   margin: 6px 14px 40px;
-  border: clamp(9px, 1.1vw, 15px) solid var(--stucco);
+  border: clamp(9px, 1.1vw, 15px) solid var(--panel);
   box-shadow: 0 1px 0 1px rgba(15, 26, 63, 0.14), 12px 16px 26px -8px rgba(7, 12, 34, 0.42);
+}
+
+/* Until there is a photo there is nothing to frame: its two windows stand on
+   the wall of the page itself. */
+.photo:not(:has([data-photo])) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.photo:not(:has([data-photo]))::before,
+.photo:not(:has([data-photo]))::after {
+  display: none;
+}
+
+.photo:not(:has([data-photo])) > div,
+.photo:not(:has([data-photo])) :global(.painted) {
+  background: none;
 }
 
 /* The frame throws a little shade on the glass. */
@@ -31,7 +63,7 @@
   inset: auto -28px -34px;
   height: 20px;
   border-radius: 2px;
-  background: var(--stucco);
+  background: var(--panel);
   box-shadow: 0 1px 0 rgba(15, 26, 63, 0.16), 6px 12px 18px -4px rgba(7, 12, 34, 0.4);
 }
 
@@ -55,7 +87,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
+  gap: 10px 14px;
   margin-top: 6px;
 }
 
@@ -65,7 +97,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding-inline: 6px;
+  margin-right: 8px;
   color: var(--wall-ink);
   font-size: 16px;
   font-weight: 650;
@@ -91,556 +123,437 @@
   color: var(--on-action);
 }
 
-.facts {
+/* ----------------------------------------------- the programme, on the wall */
+
+.programme {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 32px;
-  border-top: 3px solid var(--rule);
+  gap: 2px;
+  color: var(--wall-soft);
+  font-size: 16.5px;
+  line-height: 1.45;
 }
 
-.facts article {
-  padding: 16px 0 20px;
-  border-bottom: 1px solid var(--border);
+.programme strong {
+  color: var(--wall-ink);
+  font-size: 23px;
+  font-weight: 750;
+  line-height: max(1.25, var(--lead));
 }
 
-.facts small,
-.facts strong,
-.facts p {
-  display: block;
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 30px;
+  margin: 8px 0 6px;
 }
 
-.facts small {
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 15px;
+.key dt {
+  font-size: 14.5px;
+  font-weight: 500;
 }
 
-.facts strong {
-  color: var(--text);
-  font-size: 19px;
+.key > div:not([class]) dt {
+  color: var(--wall-soft);
+}
+
+.key dd {
+  max-width: 24ch;
+  margin: 0;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.3;
 }
 
-.facts p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.45;
+.key > [data-long] dd {
+  max-width: 32ch;
+  font-size: 15.5px;
+  font-weight: 600;
 }
 
-.contentLayout {
+.key > [class] dd {
+  font-size: 21px;
+  font-weight: 780;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- the text */
+
+.part {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.7fr);
-  align-items: start;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3.2vw, 40px);
+}
+
+.part h2 {
+  margin: 0;
+  font-size: var(--h2);
+}
+
+.about {
+  max-width: 66ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+/* When we read the rules, beside the heading they belong to. */
+.checked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.checked svg {
+  flex: none;
+}
+
+.block h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: max(1.25, var(--lead));
+}
+
+.block > .about {
+  margin-top: 6px;
+}
+
+.block > :is(dl, ul, ol, div) {
   margin-top: 16px;
 }
 
-.requirementsPanel,
-.verifiedProgramTitle {
-  display: grid;
-  gap: 7px;
-  margin: 8px 0 22px;
-  color: var(--muted);
-  font-size: 14.5px;
-}
-
-.verifiedProgramTitle strong {
-  color: var(--text);
-  font-size: 22px;
-  font-weight: 500;
-}
-
-.verifiedStatus {
-  padding: 7px 10px;
-  border-radius: 6px;
-  background: var(--panel-light);
-  color: var(--text);
-  font-size: 13.5px;
-}
-
-.matchSummary {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel-light);
-}
-
-.matchSummary > span {
-  color: var(--text);
-}
-
-.matchSummary h3 {
+.rows {
   margin: 0;
-  font-size: 16.5px;
+  border-top: 2px solid var(--rule);
 }
 
-.matchSummary p,
-.detailHeading p,
-.checkList p,
-.documentList p {
-  margin: 7px 0 0;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.7;
-}
-
-.deadlineGrid {
+.rows > div {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 20px;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  gap: 6px 30px;
+  padding: 16px 0 17px;
+  border-bottom: 1px solid var(--border);
 }
 
-.deadlineGrid article {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.deadlineGrid svg {
-  color: var(--text);
-}
-
-.deadlineGrid small {
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-.deadlineGrid strong {
-  font-size: 16.5px;
-}
-
-.detailSection {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-
-.detailHeading h3 {
-  margin: 8px 0 0;
-  font-size: 21px;
-  font-weight: 500;
-}
-
-.detailSection > ol {
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.7;
-}
-
-.checkList,
-.documentList,
-.sourceList {
-  display: grid;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.checkList article {
+.rows dt {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  gap: 9px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
-.checkList strong,
-.documentList strong {
-  color: var(--text);
-  font-size: 14.5px;
+.rows dt svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
 }
 
-.checkIcon {
-  flex: 0 0 auto;
-  color: var(--warn);
-}
-
-.checkMet {
+.rows dt svg[data-status="met"] {
   color: var(--green);
 }
 
-.checkMissing {
-  color: var(--text);
+.rows dt svg[data-status="missing"] {
+  color: var(--warn);
 }
 
-.checkAction {
-  color: var(--text);
+.rows dd {
+  margin: 0;
 }
 
-.documentList {
+.rows p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+/* Several papers for one day: the day is said once. */
+.papers {
+  display: grid;
+  gap: 18px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.documentList li {
+.papers h4 {
+  margin: 0 0 3px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.next {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 8px 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: 17px;
+  line-height: 1.5;
+  list-style: disc;
 }
 
-.documentList li > span {
-  color: var(--text);
-  font-size: 13.5px;
-}
-
-.documentList li > small {
-  grid-column: 2;
-  color: var(--warn);
-  font-size: 13.5px;
-}
-
-.sourceList > a {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 14.5px;
-}
-
-.sourceList small {
-  display: block;
-  margin-top: 6px;
+.next li::marker {
   color: var(--muted);
-  font-size: 13.5px;
 }
 
-.routePanel {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.requirementsPanel {
-  padding: 18px 0;
-}
-
-.sectionHeading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.sectionHeading h2,
-.routePanel h2 {
-  margin: 0;
-  color: var(--text);
-  font-size: clamp(21px, 2vw, 27px);
-}
-
-.pendingStatus {
-  flex: 0 0 auto;
-  padding: 7px 10px;
-  border-radius: 6px;
-  background: var(--tint-warn);
-  color: var(--warn);
-  font-size: 13.5px;
-}
-
-.pendingBox {
-  display: flex;
-  gap: 15px;
-  margin-top: 28px;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+/* The number of an official page, as in the notes of a book. */
+.refs a {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 4px;
+  padding: 1px 5px;
+  border-radius: 5px;
   background: var(--panel-light);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.pendingIcon {
+.refs a:hover {
+  background: var(--text);
+  color: var(--background);
+}
+
+.sources {
   display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background: var(--panel-light);
-  color: var(--text);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.pendingBox h3 {
-  margin: 0;
+ol.sources {
+  padding-left: 26px;
+  list-style: decimal;
+}
+
+ol.sources > li::marker {
+  font-weight: 650;
+}
+
+.sources a {
   color: var(--text);
   font-size: 16.5px;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.pendingBox p {
-  max-width: 650px;
-  margin: 8px 0 0;
+.sources svg {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -1px;
+}
+
+.sources small {
+  display: block;
+  margin-top: 2px;
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.65;
+  font-size: 15px;
 }
 
-.requirementPreview {
+.notice {
+  max-width: 68ch;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------- checked programmes */
+
+.programmes {
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--rule);
+  list-style: none;
+}
+
+.programmes > li {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 18px;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 30px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--border);
 }
 
-.requirementPreview div {
-  min-height: 112px;
-  padding: 17px;
-  border: 1px dashed var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.requirementPreview span {
-  color: var(--text);
+.programmes > li > p {
+  justify-self: start;
+  margin: 0;
   font-size: 13.5px;
+  font-weight: 500;
 }
 
-.requirementPreview p {
-  margin: 22px 0 0;
+.programmes > li > p strong {
+  font-size: 17px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.programmes > li > .closed {
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 16px;
+  font-weight: 650;
 }
 
-.requirementGroupTitle {
-  margin: 22px 0 -8px;
-  color: var(--text);
-  font-size: 14.5px;
-  font-weight: 700;
-}
-
-.requirementPreviewFilled div {
-  border-style: solid;
-}
-
-.requirementPreviewFilled span {
-  font-size: 14.5px;
-}
-
-.requirementPreviewFilled p {
-  margin-top: 10px;
-  color: var(--text);
-  font-size: 14.5px;
-  font-weight: 600;
-}
-
-.requirementPreviewFilled ul {
-  display: grid;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding-left: 16px;
+.programmes h4 {
+  margin: 0;
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: 15.5px;
+  font-weight: 500;
   line-height: 1.45;
 }
 
-.routePanel {
-  position: sticky;
-  top: 20px;
-  padding: 28px;
-}
-
-.routeSteps {
+.programmes ul {
   display: grid;
-  gap: 0;
-  margin: 28px 0;
+  gap: 10px;
+  margin: 7px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.routeSteps li {
-  position: relative;
-  display: flex;
-  gap: 14px;
-  padding-bottom: 25px;
+.programmes a {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
-.routeSteps li:not(:last-child)::after {
-  position: absolute;
-  top: 31px;
-  bottom: 5px;
-  left: 15px;
-  width: 1px;
-  background: var(--panel-light);
-  content: "";
+.programmes a:hover {
+  text-decoration-color: currentColor;
 }
 
-.routeSteps li > span {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 31px;
-  height: 31px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 13.5px;
-}
-
-.routeSteps strong {
-  color: var(--text);
-  font-size: 14.5px;
-  font-weight: 600;
-}
-
-.routeSteps p {
-  margin: 6px 0 0;
+.programmes small {
+  display: block;
+  margin-top: 3px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 15px;
+}
+
+.programmes .apart {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+/* ------------------------------------------------ Europe's top hundred */
+
+.topBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.topLink {
+  justify-self: start;
+  font-size: 16px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* -------------------------------------------------------- what comes next */
+
+.after {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: end;
+  gap: 0 18px;
+  padding: 20px 22px 24px;
+  border-radius: 10px;
+}
+
+.after h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.after > div {
+  padding-bottom: 14px;
+}
+
+.after > p {
+  grid-column: 1 / -1;
+  margin: 8px 0 18px;
+  color: var(--wall-soft);
+  font-size: 16px;
   line-height: 1.5;
 }
 
-.routeNotice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding-top: 19px;
-  border-top: 1px solid var(--border);
-  color: var(--green);
+.after > a {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
-.routeNotice svg {
-  flex: 0 0 auto;
+.after .wait {
+  margin: 8px 0 0;
+  color: var(--wall-soft);
+  font-size: 15.5px;
+  line-height: 1.35;
 }
 
-.routeNotice p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.6;
+.wait b {
+  display: block;
+  color: var(--wall-ink);
+  font-size: 18px;
 }
 
 @media (hover: hover) {
-
   .primaryAction:hover {
-    background: var(--action);
     transform: translateY(-1px);
   }
 }
 
-@media (max-width: 920px) {
-
-  .facts {
+@media (max-width: 1000px) {
+  .page {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .contentLayout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .routePanel {
+  .after {
     position: static;
+    max-width: 560px;
   }
 }
 
 @media (max-width: 620px) {
-  .deadlineGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .page {
-    padding-top: 24px;
-  }
-
   .heroActions,
-  .primaryAction {
+  .heroActions .primaryAction {
     width: 100%;
   }
 
-  .sectionHeading {
-    flex-direction: column;
-  }
-
-  .requirementPreview {
+  .rows > div,
+  .programmes > li {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .routePanel {
-    padding: 21px;
+  .rows > div {
+    padding: 14px 0 15px;
   }
-}
 
-/* Top 100 reference facts (same content as the /explore/top card) */
-.topPanel {
-  margin-top: 16px;
-  padding: clamp(20px, 3.5vw, 32px);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.topHeading {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-}
-
-.topHeading h2 {
-  margin: 0;
-  color: var(--text);
-  font-size: clamp(19px, 2vw, 23px);
-}
-
-.topRank {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 64px;
-  height: 64px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.topMeta {
-  max-width: 760px;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.55;
-}
-
-.topBody {
-  display: grid;
-  gap: 14px;
-  margin-top: 22px;
-}
-
-.topLink {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 6px;
-  color: var(--text);
-  font-size: 14.5px;
-  font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .topHeading {
-    flex-direction: column;
-    gap: 12px;
+  .key {
+    gap: 14px 24px;
   }
 }
 
@@ -649,7 +562,25 @@
   display: none;
 }
 
-/* Main route action, always on screen (the page is long). */
+/* The main action stays at hand on a long page. It comes when the same button
+   under the name has scrolled away: two of them at once would ask which one
+   to press. A browser without scroll timelines shows it from the start. */
+@supports (animation-timeline: scroll()) {
+  .stickyAction {
+    animation: stickyAction linear both;
+    animation-timeline: scroll(root);
+    animation-range: 430px 500px;
+  }
+}
+
+@keyframes stickyAction {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
 .stickyAction {
   position: fixed;
   right: 20px;
@@ -692,7 +623,7 @@
 }
 
 .withStickyAction {
-  padding-bottom: 110px;
+  padding-bottom: 40px;
 }
 
 @media (max-width: 620px) {
@@ -723,22 +654,4 @@
   .stickyAction {
     display: none;
   }
-}
-
-.routeApply {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  margin-top: 16px;
-  padding: 0 18px;
-  border: 1px solid var(--field-border);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 15.5px;
-  font-weight: 600;
-}
-
-.routeApply:hover {
-  border-color: var(--rule);
 }

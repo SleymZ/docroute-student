@@ -1,5 +1,6 @@
 import { citizenshipStage, isExistingResidentStatus } from "@/data/citizenship-notes";
 import { czechiaSources } from "@/data/czechia-residence";
+import { isEuMember } from "@/data/eu-members";
 import {
   euStudentResidenceSource,
   thirdCountryStudySource,
@@ -56,11 +57,6 @@ export type FullPath = {
 };
 
 const verifiedResidenceCountries = new Set(["SK", "CZ"]);
-const euCountries = new Set([
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
-  "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
-  "SI", "ES", "SE",
-]);
 
 // Country names as they read inside a sentence ("in the Netherlands").
 export function countryLabel(group: Pick<PendingProgramGroup, "countryCode" | "country">) {
@@ -282,7 +278,7 @@ function linkedResidenceStages(
   }
 
   const euCitizen = isEuEeaSwissCitizen(citizenship);
-  const destinationEu = euCountries.has(group.countryCode);
+  const destinationEu = isEuMember(group.countryCode);
 
   if (euCitizen && group.countryCode === "CH") {
     const source = thirdCountryStudySource("CH", country)!;
@@ -314,7 +310,7 @@ function linkedResidenceStages(
   }
 
   if (euCitizen && destinationEu) {
-    const eu = isEuEeaSwissCitizen(citizenship) && euCountries.has(citizenship);
+    const eu = isEuEeaSwissCitizen(citizenship) && isEuMember(citizenship);
     return {
       coverage: "official-link",
       sources: [euStudentResidenceSource],

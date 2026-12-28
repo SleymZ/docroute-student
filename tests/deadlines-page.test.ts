@@ -73,7 +73,7 @@ test("guests can open the deadlines page, it is indexable and linked", () => {
   assert.match(read("src/app/sitemap.ts"), /inEveryLanguage\("\/deadlines"/);
   assert.match(read("src/app/deadlines/page.tsx"), /path: "\/deadlines"/);
   assert.match(read("src/components/SiteFooter.tsx"), /href: "\/deadlines"/);
-  assert.match(read("src/app/page.tsx"), /href="\/deadlines"/);
+  assert.match(read("src/components/home/HomeSections.tsx"), /href="\/deadlines"/);
 });
 
 test("a faculty with programmes in two fields keeps each under its own field filter", () => {

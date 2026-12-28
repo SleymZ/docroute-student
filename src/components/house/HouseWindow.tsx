@@ -7,7 +7,7 @@ const sets = {
   closed: { widths: [220, 420], shape: 2.8 / 1.9 },
   step: { widths: [300, 620], shape: 2.8 / 1.9 },
   arrive: { widths: [640, 1240], shape: 2.8 / 3.8 },
-  gable: { widths: [260, 520], shape: 3.3 / 3.8 },
+  gable: { widths: [320, 640], shape: 3.3 / 3.8 },
 } as const;
 
 /**
@@ -18,12 +18,15 @@ const sets = {
 export function HouseWindow({
   set,
   name,
+  nightName = name,
   sizes,
   className,
 }: {
   set: keyof typeof sets;
   /** "03", "apply", "cz"; the balcony has none. */
   name?: string;
+  /** The picture of the evening, where it is another one. */
+  nightName?: string;
   /** How wide the window is on the page, for the browser's choice. */
   sizes: string;
   className?: string;
@@ -33,7 +36,8 @@ export function HouseWindow({
   return (
     <span className={className ? `${styles.window} ${className}` : styles.window}>
       {(["day", "night"] as const).map((light) => {
-        const file = `/house/${set}-${light}${name ? `-${name}` : ""}`;
+        const own = light === "night" ? nightName : name;
+        const file = `/house/${set}-${light}${own ? `-${own}` : ""}`;
         return (
           // next/image would add a second round of compression to pictures
           // that are already cut to size.

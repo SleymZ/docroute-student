@@ -25,6 +25,12 @@
   width: 100%;
 }
 
+/* The window on the page for a new password: no list beside it. */
+.alone {
+  justify-self: center;
+  width: clamp(180px, 19vw, 250px);
+}
+
 .why h2 {
   max-width: 14ch;
   margin: 0;
@@ -259,7 +265,7 @@
     padding-top: 14px;
   }
 
-  .page > .view {
+  .alone {
     display: none;
   }
 

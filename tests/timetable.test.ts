@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
 import { slovakiaWorkRules } from "@/data/slovakia-work";
+import { legalisationFor } from "@/lib/legalisation";
 import { countryGuides } from "@/lib/residence/country-guides";
 import { buildCzechiaRoute, planCzechiaDeadlines } from "@/lib/residence/czechia";
 import {
@@ -20,7 +21,6 @@ import {
   CZ_FAMILY_EMBASSY_DAYS,
   defaultDate,
   detailedRouteHref,
-  legalisationFor,
   nextEvent,
   parseTimetableQuery,
   stopState,

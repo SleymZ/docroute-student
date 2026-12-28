@@ -1,8 +1,107 @@
 # DocRoute — project status
 
-Last updated: 2026-12-24 (new look: a window to Europe). Keep this
+Last updated: 2026-12-28 (a street of countries, the check of the papers). Keep this
 file factual: describe what exists and what was actually checked, not plans
 presented as done.
+
+## A street of countries, and the check of the papers (2026-12-28)
+
+Request of the owner (2026-12-28): it must not look like a generated page; every
+thing needs a context, nothing may hurt the eye, the first click has to be
+obvious. The windows stay; the one background colour and the strip at the very
+top did not match. And a question: would anybody pay for this? If not, change or
+add something they would pay for. Same branch, `design/new-look`.
+
+**Home** (`src/app/page.tsx`, `src/components/home/*`, `src/lib/street.ts`,
+`src/data/street.json`). The floors of small city windows from 2026-12-24 are
+gone. The first screen is a street under the sky: seven houses, one for a
+country (Slovakia, Czechia, Austria, Germany, Switzerland, Poland, the
+Netherlands), each with four windows: study, work, family, business. A click on
+a window fills in the form below and shows the papers with their days. A window
+is lit where the dates or the steps are checked and dark where there is only the
+official page. The plan starts with an example and says so.
+
+**Colour**. No strip at the top: the menu stands on the sky or on the wall. One
+calm ground for reading on every page. The paint of the country is only behind
+the heading and the plan. The menu folds under 1220 px, because five links do
+not fit in Russian and Spanish below that.
+
+**Check of the papers** (`/check`, `src/components/check/*`,
+`src/lib/paper-check.ts`, rules with their sources in
+`src/data/filing-papers.ts`). For a first residence permit applied for from
+abroad, Slovakia and Czechia, all four purposes. The visitor ticks what they
+have and gives the dates; the page says how old each paper will be on the day of
+filing, what is wrong, what to order again and on which day. It prints the list
+for the office in Slovak or Czech and writes the letter to the embassy. The
+answers stay in the browser (`docroute:papers`); nothing is sent. The home page
+shows one such mistake and leads there; so do the plan, the menu and the footer.
+
+**University page** (`src/app/universities/[id]/`: `page.tsx`, `parts.tsx`).
+Written again without boxes in boxes. Under the name stand the last day to
+apply (on a plate), the fee and the language. The documents are grouped by the
+day they are due (`src/lib/document-due.ts`), every row names its official page
+by number, and beside them is what comes after admission, on the wall of that
+country. Without a chosen programme the first button is "Choose a program" and
+leads to all checked programmes with their days. A university we know nothing
+about says so and offers the checked ones of the same country; before, it
+promised "a verified route". The page used to call one date "Admission day",
+which for most programmes was an exam, a ranking or a last day for results;
+now each document has the date of its own rule.
+
+**Photos of universities** (`src/lib/wikimedia.ts`). Wikidata answers "too
+busy" with status 200, and the site remembered that for a month: no photo
+(Oxford). A logo could stand in place of a photo. A general name brought a
+building from another country: of seven such names asked on 2026-12-28 four had
+a photo, and all four were of other countries ("School of Management", Slovakia,
+showed one in New York). Now the country is compared, logos are skipped, and a failed
+question is remembered for five minutes. The stand-in "a city of the country"
+is gone together with `/api/country-image`: it put a field near Bratislava on an
+academy in Banská Bystrica. Without a photo there are two windows on the wall.
+
+**Would anybody pay?** The answer, the proposed price and the list of what is
+missing before real money are in `docs/PAYMENTS.md` ("What to sell"). The check
+belongs to Plus in `src/lib/access.ts` and is open to everybody while
+`OPEN_BETA` is true. The page asks what the check is worth (0, 9, 19 or 39 €);
+the answer is one anonymous line in `feedback`.
+
+**Legal texts**: the privacy and cookie pages name the new storage key and have
+the date 2026-12-28. The terms did not change.
+
+**Fixed on the way**
+
+- Translations whose first word runs into a number ("#78 in Europe's top 100")
+  were never found, in any language (`src/i18n/translate.ts`).
+- English words inside translated pages: "not" in the warning about last year's
+  rules, the dates of the sources, the labels of the faculty rules, the table of
+  cookies, the names of programmes in the list of deadlines, the next steps of
+  the profile check, lists of languages inside a sentence.
+- "Location not specified" stood on 2,493 of 2,598 university pages. Now only
+  the country is named there.
+- `/contact` had bullets before its rows. The page for a new password had a
+  window half a screen high. A university without a photo had a frame around
+  nothing. Its first screen had the main button twice; the lower one now comes
+  when the upper one has scrolled away (in browsers with scroll timelines;
+  the others show both, as before).
+
+**Pictures**: `design/house/street.py` draws the houses, `house.py` the windows,
+`pack.mjs` packs them. 258 files, 4.9 MB in `public/house`; a page loads only
+what it shows.
+
+**Checked** (2026-12-28, on this machine, the built site): 518 tests in 59
+files, all pass; types; `npm run build`; `npm run test:ssr`. ESLint: nothing
+new in the changed files. 43 pages in five languages from 390 to 1440 px, 387
+loads: nothing wider than the screen, no script errors, no missing files. Both
+themes by eye on the changed pages. `impeccable detect`: no anti-patterns, 306
+notes about sizes and colours outside the scale. Contrast of text on all 31
+walls at least 6.6:1. Home page at 1440 px: pictures 377 KB, fonts 144 KB,
+scripts 231 KB, layout shift 0. The print of `/check` fits one page.
+Not checked: a real phone, Safari, a real screen reader, the Vercel preview.
+
+**Open**: the Czech information portal (`ipc.gov.cz`) did not open from this
+machine on 2026-12-28; the Czech rules of the check come from the pages of the
+Foreign Ministry (`mzv.gov.cz`) named in `filing-papers.ts`. Before the check
+is sold it needs a gate on the server (docs/ACCESS.md, "Limits"). The branch is
+only on this machine: no pull request and no preview yet.
 
 ## New look: a window to Europe (2026-12-24)
 
@@ -12,21 +111,13 @@ the look has to catch a person in the first second. Branch `design/new-look`,
 cut from `relaunch`. What the site does did not change; the timetable stays
 the product.
 
-**Idea.** The site is a street of painted European houses. The home page is one
-house read from the roof to the street, and every lit window is a faculty that
-still takes applications. The whole system is in `DESIGN.md`, the product facts
-it was made from in `PRODUCT.md`.
+**Idea.** The site is a street of painted European houses. The whole system is in
+`DESIGN.md`, the product facts it was made from in `PRODUCT.md`. The first home
+page of this look (one house whose lit windows were faculties) was replaced on
+2026-12-28, see above.
 
-**Home** (`src/app/page.tsx`, `src/components/home/*`, `src/components/house/*`):
-
-- A floor of 14 windows, the headline as wide as the wall ("40 windows to
-  Europe are still open", the number is counted from the checked programmes),
-  the form, two more floors. The plate under a window has the city and the last
-  day to apply; a window opens the faculty's page. A dark window has no faculty.
-- Then the visitor's own floor: one big window for every paper with its day, a
-  balcony on the day of arrival (`src/components/timetable/TimetableSheet.tsx`).
-- Decision times, a front door with the questions people ask first, a street
-  where every house is a country in its own paint.
+**The plan** (`src/components/timetable/TimetableSheet.tsx`): one big window for
+every paper with its day, a balcony on the day of arrival.
 
 **Other pages**: a painted wall with the heading and one window
 (`src/components/page/PageHead.tsx`), then plain plaster. On the page of a
@@ -41,8 +132,7 @@ same house.
 **Pictures**: all windows, things and walls are modelled and rendered by
 `design/house/house.py` (Blender 5.1, Cycles; no downloaded models, no
 generated pictures) and packed by `design/house/pack.mjs` (needs `sharp`, which
-comes with Next.js). 202 files, 3.2 MB in `public/house`; a page loads only the
-windows it shows. The font is Commissioner by Kostas Bartsokas (OFL).
+comes with Next.js). The font is Commissioner by Kostas Bartsokas (OFL).
 
 **Fixed on the way**
 

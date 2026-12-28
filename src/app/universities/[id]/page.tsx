@@ -3,29 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowUpRight,
-  CalendarDays,
-  CheckCircle2,
-  CircleDashed,
-  Clock3,
-  Euro,
-  ExternalLink,
-  Languages,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { UniversityImage } from "@/components/UniversityImage";
-import { AdmissionSources } from "@/components/AdmissionSources";
 import { PendingPrograms } from "@/components/PendingPrograms";
+import { RequirementOverview } from "@/components/RequirementOverview";
 import { answersFromProfile, fullPathHref } from "@/lib/full-path";
-import {
-  findPendingProgramGroups,
-  isCurrentReference,
-  pendingStatusLabel,
-} from "@/data/pending-programs";
+import { findPendingProgramGroups } from "@/data/pending-programs";
 import catalog from "@/data/universities.json";
 import { topRankingSource, topUniversities } from "@/data/top-universities";
 import { topComputerScience } from "@/data/top-computer-science";
@@ -45,8 +30,21 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { PageHead } from "@/components/page/PageHead";
 
+import {
+  AfterAdmission,
+  Block,
+  CheckedNearby,
+  CheckedProgrammes,
+  DocumentDays,
+  formatDate,
+  KeyFacts,
+  permitStep,
+  Rules,
+  SourceLinks,
+} from "./parts";
 import styles from "./UniversityPage.module.css";
-import { getT, prepareServerLocale } from "@/i18n/server";
+import { getLocale, getT, prepareServerLocale } from "@/i18n/server";
+import { documentsByDay } from "@/lib/document-due";
 import { flagSrc } from "@/lib/flags";
 import { displayCountryName } from "@/lib/country-name";
 
@@ -87,15 +85,6 @@ function toUrlSearchParams(query: RawSearchParams) {
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${value}T00:00:00Z`));
 }
 
 export async function generateMetadata({
@@ -177,12 +166,6 @@ export default async function UniversityPage({
         "",
       )
     : null;
-  const topCheckedAt = topAdmissions
-    ? topAdmissions.sources.reduce(
-        (latest, source) => (source.checkedAt > latest ? source.checkedAt : latest),
-        "",
-      )
-    : null;
 
   const selectedProgram = firstValue(query.program)?.trim() || null;
   const requestedProgram = findVerifiedProgram(
@@ -207,11 +190,9 @@ export default async function UniversityPage({
 
   // The round in force today (a later verified round after the main
   // deadline), so the dates shown match the route built from them.
-  const roundProgram = verifiedProgram ? programForDate(verifiedProgram, getAdmissionDate()) : null;
-  const match =
-    verifiedProgram && profile
-      ? matchProgram(profile, verifiedProgram, getAdmissionDate())
-      : null;
+  const today = getAdmissionDate();
+  const roundProgram = verifiedProgram ? programForDate(verifiedProgram, today) : null;
+  const match = verifiedProgram && profile ? matchProgram(profile, verifiedProgram, today) : null;
 
   const resultsParams = profile ? createProfileSearchParams(profile) : new URLSearchParams(queryParams);
   resultsParams.set("flow", flow);
@@ -236,10 +217,10 @@ export default async function UniversityPage({
   // otherwise people with a profile are sent back to edit it without losing data.
   const canOpenPreview = Boolean(verifiedProgram && match?.canBuildRoute);
   const baseRouteAction = canOpenPreview
-    ? { href: previewHref, heroLabel: "Preview my route", panelLabel: "Open Preview Route" }
+    ? { href: previewHref, heroLabel: "Preview my route" }
     : profile
-      ? { href: editProfileHref, heroLabel: "Edit my profile", panelLabel: "Edit my profile" }
-      : { href: buildRouteHref, heroLabel: "Build my route", panelLabel: "Build my route" };
+      ? { href: editProfileHref, heroLabel: "Edit my profile" }
+      : { href: buildRouteHref, heroLabel: "Build my route" };
 
   const universityPrograms = verifiedPrograms.filter(
     (program) => program.universityId === university.id,
@@ -256,9 +237,12 @@ export default async function UniversityPage({
   const pendingGroups = verifiedProgram || selectedFieldVerified
     ? []
     : findPendingProgramGroups({ universityId: university.id });
+  // Nothing was chosen and there are checked programmes: choosing one of them
+  // is the next step, not a route to a field nobody asked about.
+  const chooseFirst = !verifiedProgram && !selectedProgram && universityPrograms.length > 0;
   // A university with only coming-soon listings gets the full study path
   // (admission from the reference rules plus the residence step).
-  const pathGroup = canOpenPreview
+  const pathGroup = canOpenPreview || chooseFirst
     ? undefined
     : pendingGroups.find((group) => !selectedProgram || group.category === selectedProgram) ??
       pendingGroups[0];
@@ -266,15 +250,8 @@ export default async function UniversityPage({
     ? {
         href: fullPathHref(pathGroup.id, answersFromProfile(profile, pathGroup.countryCode)),
         heroLabel: "Build my full path",
-        panelLabel: "Build my full path",
       }
     : baseRouteAction;
-  // Reference rules fill the three requirement cards, one row per faculty.
-  const referenceGroups = pendingGroups.filter((group) => group.referenceRules);
-  const pendingProgramCount = pendingGroups.reduce(
-    (count, group) => count + group.programs.length,
-    0,
-  );
   const displayName =
     verifiedProgram?.universityName ??
     universityPrograms[0]?.universityName ??
@@ -285,12 +262,12 @@ export default async function UniversityPage({
     universityPrograms[0]?.city ??
     pendingGroups[0]?.city ??
     university.region ??
-    "Location not specified";
+    null;
 
   // When this page is opened for a field without verified rules (e.g.
   // Medicine) but the university has a verified route in another field,
   // point to that route instead of leaving only "Verification pending".
-  const availableRoute = verifiedProgram
+  const availableRoute = verifiedProgram || chooseFirst
     ? null
     : universityPrograms.find(
         (program) => program.category === selectedProgram,
@@ -308,28 +285,22 @@ export default async function UniversityPage({
         intake: availableRoute.intake,
       }).toString()}`
     : null;
-  // Counted per faculty, degree type and length, as the sentence names them:
-  // a university can have the field verified at several faculties (VŠE: FPH
-  // and FMV), at two degree types (Palacký law) or with two lengths
-  // (medicine 6 years, dentistry 5 years).
-  const availableRouteProgramCount = availableRoute
-    ? universityPrograms.filter(
-        (program) =>
-          program.category === availableRoute.category &&
-          program.degreeLevel === availableRoute.degreeLevel &&
-          program.programType === availableRoute.programType &&
-          program.durationYears === availableRoute.durationYears &&
-          program.faculty === availableRoute.faculty &&
-          program.intake === availableRoute.intake,
-      ).length
-    : 0;
-  const availableRouteOtherCount = availableRoute
-    ? universityPrograms.filter(
-        (program) =>
-          program.category === availableRoute.category &&
-          program.intake === availableRoute.intake,
-      ).length - availableRouteProgramCount
-    : 0;
+  // The page of a university without a chosen programme lists all of its
+  // checked programmes; each link keeps the answers the visitor came with.
+  const otherProgrammes = verifiedProgram ? [] : universityPrograms;
+  const programmeLink = (program: (typeof universityPrograms)[number]) => {
+    const linkParams = new URLSearchParams(queryParams);
+    linkParams.set("programId", program.id);
+    return `/universities/${encodeURIComponent(university.id)}?${linkParams.toString()}`;
+  };
+
+  // Nothing about this university is read yet: the way on is the same country.
+  const nothingRead =
+    !verifiedProgram && universityPrograms.length === 0 && pendingGroups.length === 0 && !topAdmissions;
+  const nearby = nothingRead
+    ? verifiedPrograms.filter((program) => program.countryCode === university.countryCode)
+    : [];
+  const permit = permitStep(university.countryCode);
 
   // The page is long (requirements, deadlines, sources), so the main route
   // action stays on screen in a bar at the bottom.
@@ -350,15 +321,34 @@ export default async function UniversityPage({
           }
         : null;
 
-  const statusLabel = match
-    ? matchStatusLabels[match.status]
-    : verifiedProgram
-      ? "Official program information"
-      : pendingGroups.length > 0
-        ? pendingStatusLabel(pendingGroups[0].status)
-        : topAdmissions
-          ? "Reference facts"
-          : "Verification pending";
+  // Facts about the whole university. With a chosen programme its own rules
+  // and dates come first, because they can differ.
+  const topFacts =
+    topEntry && topAdmissions ? (
+    <section id="top-100" className={styles.part} aria-labelledby="top-title">
+      <div>
+        <h2 id="top-title">Rank {topEntry.rank} of 100 in Europe</h2>
+        <p className={styles.about}>
+          {topEntry.leiden.topTenPublications.toLocaleString("en-US")}{" "}
+          papers among the 10% most cited ({topRankingSource.title},{" "}
+          {topRankingSource.period}). Bachelor&apos;s admission facts for a
+          non-EU applicant, each from an official page. Reference only: not
+          a verified route.
+        </p>
+      </div>
+      <div className={styles.topBody}>
+        <TopUniversityFacts
+          admissions={topAdmissions}
+          computerScience={topCs}
+          fields={topFieldRequirements[topEntry.rank]}
+        />
+        <TopUniversitySources sources={topAdmissions.sources} />
+        <Link href={`/explore/top#rank-${topEntry.rank}`} className={styles.topLink}>
+          See all top 100 universities
+        </Link>
+      </div>
+    </section>
+    ) : null;
 
   return (
     <main className={stickyAction ? styles.withStickyAction : undefined}>
@@ -374,7 +364,6 @@ export default async function UniversityPage({
               countryCode={university.countryCode}
               lit={universityPrograms.length > 0}
               photo={universityPhotos[university.id]}
-              showCredit
             />
           </div>
         }
@@ -384,35 +373,35 @@ export default async function UniversityPage({
             <ArrowLeft size={16} aria-hidden="true" />
             Back to universities
           </Link>
-          <span>/</span>
-          <span>{displayCountryName(university.country)}</span>
-          <span>/</span>
-          <strong>{displayName}</strong>
         </nav>
         <div className={styles.location}>
-          <Image
-            src={flagSrc(university.countryCode)}
-            alt={`${displayCountryName(university.country)} flag`}
-            width={32}
-            height={24}
-            unoptimized
-          />
-
+          <Image src={flagSrc(university.countryCode)} alt="" width={32} height={24} unoptimized />
           <span>
-            <span>{displayCountryName(university.country)}</span>, <span>{displayRegion}</span>
+            <span>{displayCountryName(university.country)}</span>
+            {displayRegion ? <>, <span>{displayRegion}</span></> : null}
           </span>
         </div>
         <h1>{displayName}</h1>
 
-        {verifiedProgram ? (
-          <div className={styles.verifiedProgramTitle}>
-            <span>{verifiedProgram.faculty}</span>
-            <strong>{verifiedProgram.programName}</strong>
-            <small>{verifiedProgram.localProgramName}</small>
-          </div>
+        {verifiedProgram && roundProgram ? (
+          <>
+            <div className={styles.programme}>
+              <strong>{verifiedProgram.programName}</strong>
+              {verifiedProgram.localProgramName !== verifiedProgram.programName ? (
+                <span>{verifiedProgram.localProgramName}</span>
+              ) : null}
+              <span>{verifiedProgram.faculty}</span>
+              <span>
+                {`${verifiedProgram.programType === "long-cycle" ? "Long-cycle master's" : "Bachelor"}, ${verifiedProgram.durationYears} years, full-time`}
+              </span>
+            </div>
+            <KeyFacts program={roundProgram} closed={roundProgram.application.deadline < today} />
+          </>
         ) : (
           <p>
-            {availableRoute ? (
+            {chooseFirst ? (
+              <>Programs with checked rules: {universityPrograms.length}.</>
+            ) : availableRoute ? (
               <>
                 {selectedFieldUnverified ? (
                   <>
@@ -421,25 +410,37 @@ export default async function UniversityPage({
                 ) : null}
                 <span>
                   Verified route: {availableRoute.category}, {formatProgramDegree(availableRoute)}, {availableRoute.intake}, {availableRoute.faculty}.
-                </span>{" "}
-                <span>Programs with checked rules: {availableRouteProgramCount + availableRouteOtherCount}.</span>
+                </span>
               </>
-            ) : pendingGroups.length > 0 ? (
-              `${pendingGroups[0].faculty}: ${pendingProgramCount} ${pendingGroups[0].category} programs for ${pendingGroups[0].intake} are coming soon. Build the full study path now, from application to residence; your profile is matched once the approved admission rules are published.`
+            ) : pathGroup ? (
+              <>
+                {pathGroup.status === "rules-published" ? (
+                  <span>
+                    The {pathGroup.category} rules for {pathGroup.intake} are out. We have read them, but a personal route is not built yet.
+                  </span>
+                ) : (
+                  <span>
+                    The {pathGroup.category} rules for {pathGroup.intake} are not approved yet.
+                  </span>
+                )}{" "}
+                <span>You can already build the full path, from the application to the residence permit.</span>
+              </>
+            ) : topAdmissions ? (
+              "Below: the last day to apply, what the university asks for and what it costs, each from an official page."
             ) : (
-              "Explore available study information and build a verified route from university application to student residence."
+              "We have not read the admission rules of this university yet. Its own website is the place to start."
             )}
           </p>
         )}
 
         <div className={styles.heroActions}>
-          {verifiedProgram && (
-            <Link href={routeAction.href} className="primary-button">
-              {routeAction.heroLabel}
-            </Link>
+          {chooseFirst && (
+            <a href="#programmes" className="primary-button">
+              Choose a program
+            </a>
           )}
 
-          {!verifiedProgram && pathGroup && (
+          {(verifiedProgram || pathGroup) && (
             <Link href={routeAction.href} className="primary-button">
               {routeAction.heroLabel}
             </Link>
@@ -468,7 +469,7 @@ export default async function UniversityPage({
             target="_blank"
             rel="noopener noreferrer"
             className={
-              verifiedProgram || availableRoute || pathGroup
+              verifiedProgram || availableRoute || pathGroup || chooseFirst
                 ? styles.quiet
                 : "primary-button"
             }
@@ -485,432 +486,137 @@ export default async function UniversityPage({
               #{topEntry.rank} in Europe&apos;s top 100
             </Link>
           )}
-
-          <a href="#admission-requirements" className={styles.quiet}>
-            View requirements
-          </a>
         </div>
       </PageHead>
 
-      <div className={styles.page}>
-        <section className={styles.facts} aria-label="University overview">
-          <article>
-            <div>
-              <small>Destination</small>
-              <strong>{displayCountryName(university.country)}</strong>
-              <p>{displayRegion}</p>
-            </div>
-          </article>
-
-          <article>
-            <div>
-              <small>Study program</small>
-              <strong>
-                {verifiedProgram?.programName ?? selectedProgram ?? "Not selected"}
-              </strong>
-              <p>
-                {verifiedProgram
-                  ? `${verifiedProgram.programType === "long-cycle" ? "Long-cycle master's" : "Bachelor"}, ${verifiedProgram.durationYears} years, full-time`
-                  : pendingGroups.length > 0
-                    ? `${pendingProgramCount} programs listed for ${pendingGroups[0].intake}`
-                    : topCs?.name
-                      ? `Computer science: ${topCs.name}`
-                      : "Program availability requires verification"}
-              </p>
-            </div>
-          </article>
-
-          <article>
-            <div>
-              <small>Data status</small>
-              <strong>{statusLabel}</strong>
-              <p>
-                {verifiedProgram
-                  ? `Official rules checked ${formatDate(verifiedProgram.verifiedAt)}`
-                  : pendingGroups.length > 0
-                    ? `Status checked ${formatDate(pendingGroups[0].checkedAt)}`
-                    : topCheckedAt
-                      ? `Top 100 facts checked ${formatDate(topCheckedAt)}`
-                      : "Admissions verification in progress"}
-              </p>
-            </div>
-          </article>
-        </section>
-
-        {topEntry && topAdmissions && (
-          <section
-            id="top-100"
-            className={styles.topPanel}
-            aria-label="Europe's top 100 facts"
-          >
-            <div className={styles.topHeading}>
-              <span className={styles.topRank}>#{topEntry.rank}</span>
-              <div>
-                <h2>
-                  Rank {topEntry.rank} of 100 in Europe
-                </h2>
-                <p className={styles.topMeta}>
-                  {topEntry.leiden.topTenPublications.toLocaleString("en-US")}{" "}
-                  papers among the 10% most cited ({topRankingSource.title},{" "}
-                  {topRankingSource.period}). Bachelor&apos;s admission facts for a
-                  non-EU applicant, each from an official page. Reference only: not
-                  a verified route.
-                </p>
-              </div>
-            </div>
-
-            <div className={styles.topBody}>
-              <TopUniversityFacts
-                admissions={topAdmissions}
-                computerScience={topCs}
-                fields={topFieldRequirements[topEntry.rank]}
-              />
-              <TopUniversitySources sources={topAdmissions.sources} />
-              <Link href={`/explore/top#rank-${topEntry.rank}`} className={styles.topLink}>
-                See all top 100 universities
-              </Link>
-            </div>
-          </section>
-        )}
-
-        <div className={styles.contentLayout}>
-          <section
-            id="admission-requirements"
-            className={styles.requirementsPanel}
-          >
-            <div className={styles.sectionHeading}>
-              <div>
-                <h2>Admission requirements</h2>
-              </div>
-
-              <span
-                className={
-                  verifiedProgram
-                    ? styles.verifiedStatus
-                    : styles.pendingStatus
-                }
-              >
-                {statusLabel}
-              </span>
-            </div>
-
-            {match && verifiedProgram ? (
-              <>
-                <div className={styles.matchSummary}>
-                  <span>
-                    {match.status === "preparation-required" || match.status === "unavailable" || match.status === "more-information" ? (
-                      <AlertCircle size={23} aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 size={23} aria-hidden="true" />
-                    )}
-                  </span>
-                  <div>
-                    <h3>Your result is explained, not scored</h3>
-                    <p>{match.summary}</p>
-                  </div>
+      {nothingRead && nearby.length === 0 && !permit ? null : (
+        <div className={styles.page}>
+          <div className={styles.main}>
+            {otherProgrammes.length > 0 && (
+              <section id="programmes" className={styles.part} aria-labelledby="programmes-title">
+                <div>
+                  <h2 id="programmes-title">Programmes with checked rules</h2>
+                  <p className={styles.about}>Open one: you will see its conditions, its documents and their days.</p>
                 </div>
+                <CheckedProgrammes programs={otherProgrammes} field={selectedProgram} today={today} href={programmeLink} />
+              </section>
+            )}
 
-                <div className={styles.deadlineGrid}>
-                  <article>
-                    <CalendarDays size={19} aria-hidden="true" />
-                    <small>Application deadline</small>
-                    <strong>
-                      {formatDate(roundProgram!.application.deadline)}
-                    </strong>
-                  </article>
+            {verifiedProgram ? null : topFacts}
 
-                  <article>
-                    <Clock3 size={19} aria-hidden="true" />
-                    <small>Admission day</small>
-                    <strong>
-                      {formatDate(roundProgram!.application.admissionDate)}
-                    </strong>
-                  </article>
-
-                  <article>
-                    <Euro size={19} aria-hidden="true" />
-                    <small>Application fee</small>
-                    <strong>{verifiedProgram.application.feeLabel ?? `€${verifiedProgram.application.feeEur}`}</strong>
-                  </article>
-
-                  <article>
-                    <Languages size={19} aria-hidden="true" />
-                    <small>Teaching language</small>
-                    <strong>
-                      {verifiedProgram.instructionLanguages
-                        .map((language) => language.name)
-                        .join(", ")}
-                    </strong>
-                  </article>
-                </div>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Published entry conditions</h3>
-                  </div>
-                  <div className={styles.checkList}>
-                    {verifiedProgram.minimumRequirements.map((requirement) => (
-                      <article key={requirement.id}>
-                        <div>
-                          <strong>{requirement.title}</strong>
-                          <p>{requirement.description}</p>
-                          <AdmissionSources sourceIds={requirement.sourceIds} sources={verifiedProgram.sources} />
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>How your profile compares</h3>
-                  </div>
-
-                  <div className={styles.checkList}>
-                    {match.checks.map((check) => (
-                      <article key={check.id}>
-                        <span
-                          className={`${styles.checkIcon} ${
-                            check.status === "met"
-                              ? styles.checkMet
-                              : check.status === "missing"
-                                ? styles.checkMissing
-                                : styles.checkAction
-                          }`}
-                        >
-                          {check.status === "met" ? (
-                            <CheckCircle2 size={18} aria-hidden="true" />
-                          ) : check.status === "missing" ? (
-                            <AlertCircle size={18} aria-hidden="true" />
-                          ) : (
-                            <CircleDashed size={18} aria-hidden="true" />
-                          )}
-                        </span>
-                        <div>
-                          <strong>{check.label}</strong>
-                          <p>{check.detail}</p>
-                          <AdmissionSources sourceIds={check.sourceIds} sources={verifiedProgram.sources} />
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Documents that apply to you</h3>
-                    <p>
-                      This list changes with your education status, country, and
-                      entrance route.
-                    </p>
-                  </div>
-
-                  <ol className={styles.documentList}>
-                    {match.requiredDocuments.map((document, index) => (
-                      <li key={document.id}>
-                        <span>{index + 1}</span>
-                        <div>
-                          <strong>{document.title}</strong>
-                          <p>{document.description}</p>
-                          {document.conditional && <p>Conditional: only if this entrance route is confirmed.</p>}
-                          <AdmissionSources sourceIds={document.sourceIds} sources={verifiedProgram.sources} />
-                        </div>
-                        <small>
-                          {document.due === "application"
-                            ? "By application deadline"
-                            : document.due === "admission-day"
-                              ? "On admission day"
-                              : "By enrolment"}
-                        </small>
-                      </li>
-                    ))}
-                  </ol>
-                  {!match.canBuildRoute && <p>No personalised document checklist is generated for an incompatible or closed route.</p>}
-                </section>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Your next actions</h3>
-                  </div>
-                  <ol>
-                    {match.nextActions.map((action) => <li key={action}>{action}</li>)}
-                  </ol>
-                </section>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Where this information comes from</h3>
-                  </div>
-
-                  <div className={styles.sourceList}>
-                    {verifiedProgram.sources.map((source) => (
-                      <a
-                        key={source.id}
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span>
-                          <strong>{source.title}</strong>
-                          <small>
-                            <span>{source.publisher}</span>, checked {formatDate(source.checkedAt)}
-                          </small>
-                        </span>
-                        <ExternalLink size={16} aria-hidden="true" />
-                      </a>
-                    ))}
-                  </div>
-                </section>
-              </>
-            ) : verifiedProgram ? (
-              <>
-                <div className={styles.matchSummary}>
-                  <span>
-                    <CheckCircle2 size={23} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3>Official program information is available</h3>
-                    <p>
+            {verifiedProgram && roundProgram ? (
+              <section id="admission-requirements" className={styles.part} aria-labelledby="requirements-title">
+                <div>
+                  <h2 id="requirements-title">Admission requirements</h2>
+                  <p className={styles.checked}>
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <span>Official rules checked {formatDate(verifiedProgram.verifiedAt)}</span>
+                  </p>
+                  {match ? null : (
+                    <p className={styles.about}>
                       These dates and general requirements were checked against
                       university sources. Build your route to see which documents
                       and conditions apply to your background.
                     </p>
-                  </div>
+                  )}
                 </div>
 
-                <div className={styles.deadlineGrid}>
-                  <article>
-                    <CalendarDays size={19} aria-hidden="true" />
-                    <small>Application deadline</small>
-                    <strong>
-                      {formatDate(roundProgram!.application.deadline)}
-                    </strong>
-                  </article>
+                {match ? (
+                  <Block title={matchStatusLabels[match.status]} text={match.summary}>
+                    <ul className={styles.next} aria-label="Your next actions">
+                      {match.nextActions
+                        .filter((action) => action !== match.summary)
+                        .map((action) => (
+                          <li key={action}>{action}</li>
+                        ))}
+                    </ul>
+                  </Block>
+                ) : null}
 
-                  <article>
-                    <Clock3 size={19} aria-hidden="true" />
-                    <small>Admission day</small>
-                    <strong>
-                      {formatDate(roundProgram!.application.admissionDate)}
-                    </strong>
-                  </article>
+                <Block
+                  title="Published entry conditions"
+                  text={match ? null : "These are general program rules, not yet compared with your personal profile."}
+                >
+                  <Rules
+                    items={verifiedProgram.minimumRequirements.map((rule) => ({ ...rule, text: rule.description }))}
+                    sources={verifiedProgram.sources}
+                  />
+                </Block>
 
-                  <article>
-                    <Euro size={19} aria-hidden="true" />
-                    <small>Application fee</small>
-                    <strong>{verifiedProgram.application.feeLabel ?? `€${verifiedProgram.application.feeEur}`}</strong>
-                  </article>
+                {match ? (
+                  <Block title="How your profile compares">
+                    <Rules
+                      items={match.checks.map((check) => ({ ...check, title: check.label, text: check.detail }))}
+                      sources={verifiedProgram.sources}
+                    />
+                  </Block>
+                ) : null}
 
-                  <article>
-                    <Languages size={19} aria-hidden="true" />
-                    <small>Teaching language</small>
-                    <strong>
-                      {verifiedProgram.instructionLanguages
-                        .map((language) => language.name)
-                        .join(", ")}
-                    </strong>
-                  </article>
+                {match ? (
+                  <Block
+                    title="Documents that apply to you"
+                    text={
+                      match.canBuildRoute
+                        ? "This list changes with your education status, country, and entrance route."
+                        : "No personalised document checklist is generated for an incompatible or closed route."
+                    }
+                  >
+                    {match.requiredDocuments.length > 0 ? (
+                      <DocumentDays
+                        groups={documentsByDay(roundProgram, match.requiredDocuments, { entrance: false })}
+                        sources={verifiedProgram.sources}
+                      />
+                    ) : null}
+                  </Block>
+                ) : (
+                  <Block
+                    title="What to hand in and by what day"
+                    text="Some documents only apply to foreign education, an entrance exam, or a waiver claim. Your route filters this list."
+                  >
+                    <DocumentDays
+                      groups={documentsByDay(roundProgram, roundProgram.documents, { entrance: true })}
+                      sources={verifiedProgram.sources}
+                    />
+                  </Block>
+                )}
+
+                {/* A single page already stands under every table. */}
+                {verifiedProgram.sources.length > 1 ? (
+                  <Block title="Where this information comes from">
+                    <SourceLinks sources={verifiedProgram.sources} numbered />
+                  </Block>
+                ) : null}
+              </section>
+            ) : pendingGroups.length > 0 || topRequirements ? (
+              <section id="admission-requirements" className={styles.part} aria-labelledby="requirements-title">
+                <div>
+                  <h2 id="requirements-title">
+                    {pendingGroups.length > 0 && otherProgrammes.length > 0 ? "Programs coming soon" : "Admission requirements"}
+                  </h2>
+                  {pendingGroups.length > 0 ? (
+                    <p className={styles.about}>
+                      These rules are for orientation: your profile is not checked against them yet.
+                    </p>
+                  ) : null}
                 </div>
 
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Published entry conditions</h3>
-                    <p>
-                      These are general program rules, not yet compared with your
-                      personal profile.
-                    </p>
-                  </div>
+                {pendingGroups.length > 0 ? (
+                  <PendingPrograms
+                    groups={pendingGroups}
+                    referenceOpen
+                    pathAnswers={(group) => answersFromProfile(profile, group.countryCode)}
+                  />
+                ) : null}
 
-                  <div className={styles.checkList}>
-                    {verifiedProgram.minimumRequirements.map((requirement) => (
-                      <article key={requirement.id}>
-                        <span
-                          className={`${styles.checkIcon} ${styles.checkAction}`}
-                        >
-                          <CircleDashed size={18} aria-hidden="true" />
-                        </span>
-                        <div>
-                          <strong>{requirement.title}</strong>
-                          <p>{requirement.description}</p>
-                          <AdmissionSources sourceIds={requirement.sourceIds} sources={verifiedProgram.sources} />
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Published document requirements</h3>
-                    <p>
-                      Some documents only apply to foreign education, an entrance
-                      exam, or a waiver claim. Your route filters this list.
-                    </p>
-                  </div>
-
-                  <ol className={styles.documentList}>
-                    {verifiedProgram.documents.map((document, index) => (
-                      <li key={document.id}>
-                        <span>{index + 1}</span>
-                        <div>
-                          <strong>{document.title}</strong>
-                          <p>{document.description}</p>
-                          <AdmissionSources sourceIds={document.sourceIds} sources={verifiedProgram.sources} />
-                        </div>
-                        <small>
-                          {document.due === "application"
-                            ? "By application deadline"
-                            : document.due === "admission-day"
-                              ? "On admission day"
-                              : "By enrolment"}
-                        </small>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-
-                <section className={styles.detailSection}>
-                  <div className={styles.detailHeading}>
-                    <h3>Where this information comes from</h3>
-                  </div>
-
-                  <div className={styles.sourceList}>
-                    {verifiedProgram.sources.map((source) => (
-                      <a
-                        key={source.id}
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span>
-                          <strong>{source.title}</strong>
-                          <small>
-                            <span>{source.publisher}</span>, checked {formatDate(source.checkedAt)}
-                          </small>
-                        </span>
-                        <ExternalLink size={16} aria-hidden="true" />
-                      </a>
-                    ))}
-                  </div>
-                </section>
-              </>
-            ) : (
-              <>
-                <div className={styles.pendingBox}>
-                  <span className={styles.pendingIcon}>
-                    <Clock3 size={22} aria-hidden="true" />
-                  </span>
-
-                  <div>
-                    <h3>
-                      {pendingGroups.length > 0
-                        ? "Waiting for the approved admission rules"
-                        : topRequirements
-                          ? "What the university asks of international applicants"
-                          : "We are reviewing the official requirements"}
-                    </h3>
-                    {pendingGroups.length === 0 && topRequirements ? (
-                      <p>
+                {topRequirements ? (
+                  <Block
+                    title={
+                      pendingGroups.length > 0
+                        ? "University-wide application steps (reference)"
+                        : "What the university asks of international applicants"
+                    }
+                    text={
+                      <>
                         Read on the university&apos;s own pages for non-EU
                         bachelor&apos;s applicants with a school certificate from
                         abroad (checked {formatDate(topRequirementsCheckedAt!)}).
@@ -919,160 +625,46 @@ export default async function UniversityPage({
                         information, not a verified route: DocRoute does not check
                         your profile against it. Confirm details on the programme
                         page before you apply.
-                      </p>
-                    ) : (
-                      <p>
-                        Document requirements will only appear here after they
-                        have been checked against an official university source.
-                        {topEntry && pendingGroups.length === 0 && (
-                          <> Until then, use the Top 100 admission facts above.</>
-                        )}
-                      </p>
-                    )}
-                  </div>
+                      </>
+                    }
+                  >
+                    <RequirementOverview
+                      applicationDocuments={topRequirements.applicationDocuments}
+                      entranceRequirements={topRequirements.entranceRequirements}
+                      afterAdmission={topRequirements.afterAdmission}
+                    />
+                    <SourceLinks sources={topRequirements.sources} />
+                  </Block>
+                ) : null}
+              </section>
+            ) : null}
+
+            {verifiedProgram ? topFacts : null}
+
+            {nearby.length > 0 && (
+              <section className={styles.part} aria-labelledby="nearby-title">
+                <div>
+                  <h2 id="nearby-title">Where the rules are already checked</h2>
+                  <p className={styles.about}>
+                    Universities in the same country. We have read the conditions and the days of their programs.
+                  </p>
                 </div>
-
-                {pendingGroups.length === 0 && topRequirements && (
-                  <TopRequirementsBlock requirements={topRequirements} />
-                )}
-
-                <PendingPrograms
-                  groups={pendingGroups}
-                  heading="Programs coming soon"
-                  referenceOpen
-                  pathAnswers={(group) => answersFromProfile(profile, group.countryCode)}
-                />
-
-                {referenceGroups.length > 0 ? (
-                  referenceGroups.map((group) => {
-                    const rules = group.referenceRules!;
-                    const label = isCurrentReference(group)
-                      ? `${rules.intake}, published rules`
-                      : `${rules.intake}, for orientation`;
-                    return (
-                      <div key={group.id} className={styles.requirementGroup}>
-                        {referenceGroups.length > 1 && (
-                          <p className={styles.requirementGroupTitle}>
-                            <span>{group.faculty}</span>, <span>{group.category}</span>
-                          </p>
-                        )}
-                        <div
-                          className={`${styles.requirementPreview} ${styles.requirementPreviewFilled}`}
-                        >
-                          {(
-                            [
-                              ["01", "Application documents", rules.overview.applicationDocuments],
-                              ["02", "Entrance requirements", rules.overview.entranceRequirements],
-                              ["03", "After admission", rules.overview.afterAdmission],
-                            ] as const
-                          ).map(([index, title, items]) => (
-                            <div key={index}>
-                              <span>
-                                {label}
-                              </span>
-                              <p>{title}</p>
-                              <ul>
-                                {items.map((item) => (
-                                  <li key={item}>{item}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : topEntry ? null : (
-                  <div className={styles.requirementPreview}>
-                    <div>
-                      <span>01</span>
-                      <p>Application documents</p>
-                    </div>
-                    <div>
-                      <span>02</span>
-                      <p>Entrance requirements</p>
-                    </div>
-                    <div>
-                      <span>03</span>
-                      <p>Documents after admission</p>
-                    </div>
-                  </div>
-                )}
-
-                {pendingGroups.length > 0 && topRequirements && (
-                  <>
-                    <p className={styles.requirementGroupTitle}>
-                      University-wide application steps (reference)
-                    </p>
-                    <TopRequirementsBlock requirements={topRequirements} />
-                  </>
-                )}
-              </>
-            )}
-          </section>
-
-          <aside className={styles.routePanel}>
-            <h2>
-              {match ? "From profile to application" : "From interest to arrival"}
-            </h2>
-
-            {match ? (
-              <ol className={styles.routeSteps}>
-                {match.nextActions.slice(0, 5).map((action, index) => (
-                  <li key={action}>
-                    <span>{index + 1}</span>
-                    <div>
-                      <strong>{action}</strong>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <ol className={styles.routeSteps}>
-                <li>
-                  <span>1</span>
-                  <div>
-                    <strong>Choose a program</strong>
-                    <p>Confirm the exact degree and language.</p>
-                  </div>
-                </li>
-                <li>
-                  <span>2</span>
-                  <div>
-                    <strong>Prepare documents</strong>
-                    <p>Follow verified application requirements.</p>
-                  </div>
-                </li>
-                <li>
-                  <span>3</span>
-                  <div>
-                    <strong>Plan residence</strong>
-                    <p>Continue after receiving admission.</p>
-                  </div>
-                </li>
-              </ol>
+                <CheckedNearby programs={nearby} today={today} />
+              </section>
             )}
 
-            <div className={styles.routeNotice}>
-              <CheckCircle2 size={18} aria-hidden="true" />
-              <p>
+            {nothingRead ? null : (
+              <p className={styles.notice}>
                 Sources and verification dates are shown beside every published
                 requirement. Final admission decisions always belong to the
                 university.
               </p>
-            </div>
-
-            {(verifiedProgram || pathGroup) && (
-              <Link
-                href={routeAction.href}
-                className={styles.routeApply}
-              >
-                {routeAction.panelLabel}
-              </Link>
             )}
-          </aside>
+          </div>
+
+          {permit ? <AfterAdmission step={permit} locale={await getLocale()} /> : null}
         </div>
-      </div>
+      )}
 
       {stickyAction && (
         <div className={styles.stickyAction}>
@@ -1086,58 +678,5 @@ export default async function UniversityPage({
         </div>
       )}
     </main>
-  );
-}
-
-// University-wide admission requirements for a Top 100 university, in the
-// same three-card layout as published reference rules, with their sources.
-function TopRequirementsBlock({
-  requirements,
-}: {
-  requirements: (typeof topAdmissionRequirements)[number];
-}) {
-  const label = requirements.intake ?? "All programmes";
-  return (
-    <>
-      <div
-        className={`${styles.requirementPreview} ${styles.requirementPreviewFilled}`}
-      >
-        {(
-          [
-            ["01", "Application documents", requirements.applicationDocuments],
-            ["02", "Entrance requirements", requirements.entranceRequirements],
-            ["03", "After admission", requirements.afterAdmission],
-          ] as const
-        ).map(([index, title, items]) => (
-          <div key={index}>
-            <span>
-              {label}
-            </span>
-            <p>{title}</p>
-            <ul>
-              {items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className={styles.sourceList}>
-        {requirements.sources.map((source) => (
-          <a
-            key={source.url}
-            href={source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>
-              <strong>{source.title}</strong>
-              <small>checked {formatDate(source.checkedAt)}</small>
-            </span>
-            <ExternalLink size={16} aria-hidden="true" />
-          </a>
-        ))}
-      </div>
-    </>
   );
 }

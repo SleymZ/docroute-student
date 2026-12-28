@@ -1,0 +1,955 @@
+/* The check of the papers (/check): the list on the left, the same papers as
+   the windows of a house on the right. */
+
+.weekend {
+  margin: 14px 0 0;
+  color: var(--wall-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.legal {
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding-bottom: clamp(36px, 5vw, 64px);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.floor,
+.steps,
+.know,
+.office,
+.price,
+.elsewhere {
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+}
+
+.floor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  align-items: start;
+  gap: 0 clamp(36px, 6vw, 88px);
+  padding-top: clamp(30px, 4vw, 56px);
+}
+
+.floor h2,
+.steps h2,
+.know h2,
+.office h2,
+.price h2,
+.elsewhere h2 {
+  margin: 0;
+  font-size: var(--h2);
+  line-height: max(1.08, var(--lead));
+}
+
+/* --------------------------------------------------------------- the list */
+
+.papers {
+  position: relative;
+  min-width: 0;
+}
+
+.top p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.top button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.group {
+  margin-top: clamp(28px, 3vw, 40px);
+}
+
+.group h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-sign);
+  font-size: 25px;
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: max(1.15, var(--lead));
+}
+
+.group > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper {
+  padding: 18px 0 22px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 20px;
+}
+
+.paper h4 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: max(1.25, var(--lead));
+}
+
+.paper h4 label {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding-block: 4px;
+  cursor: pointer;
+}
+
+.paper h4 label > span {
+  padding-top: 2px;
+}
+
+.paper input[type="checkbox"] {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--field-border);
+  border-radius: 7px;
+  background: var(--panel);
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.paper input[type="checkbox"]:checked {
+  border-color: var(--enamel);
+  background: var(--enamel);
+}
+
+.paper input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 8.5px;
+  top: 3px;
+  width: 9px;
+  height: 16px;
+  border: solid var(--enamel-ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(43deg);
+}
+
+.paper input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .paper label:hover input[type="checkbox"]:not(:checked, :disabled) {
+    border-color: var(--enamel);
+  }
+}
+
+.about {
+  max-width: 64ch;
+  padding-left: 44px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.about > p {
+  margin: 4px 0 0;
+}
+
+/* The name the office uses, and the page that asks for this paper. */
+.official {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 15.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.official svg {
+  flex: none;
+  align-self: center;
+}
+
+.official:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 34px;
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  font-weight: 600;
+  list-style: disc;
+}
+
+.needs li::marker {
+  color: var(--muted);
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.fields:empty {
+  display: none;
+}
+
+.field {
+  display: grid;
+  align-content: end;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.field :is(input, select),
+.lived select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.skip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 34px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.paper .skip input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+.paper .skip input[type="checkbox"]:checked::after {
+  left: 5px;
+  top: 0;
+  width: 7px;
+  height: 12px;
+}
+
+.good,
+.bad,
+.ask {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 9px;
+  margin: 12px 0 0;
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+.ask {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bad + .bad {
+  margin-top: 6px;
+}
+
+.good svg,
+.bad svg {
+  margin-top: 2px;
+}
+
+.good {
+  color: var(--green);
+}
+
+.bad {
+  color: var(--alert);
+}
+
+/* ------------------------------------------ where else someone has lived */
+
+.lived {
+  padding: 18px 0 4px 44px;
+  border-top: 1px solid var(--border);
+}
+
+.lived > label {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lived > p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+
+.lived select {
+  max-width: 300px;
+  margin-top: 12px;
+}
+
+.lived ul {
+  display: grid;
+  gap: 6px;
+  max-width: 64ch;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lived li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.lived li b {
+  display: block;
+}
+
+.lived button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.lived button:hover {
+  background: var(--panel-light);
+}
+
+/* -------------------------------------------------------------- the house */
+
+/* It has to fit on the screen while the list scrolls by: the width follows
+   from the height that is left, and from how many floors there are. */
+.side {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+}
+
+.house {
+  --tall: calc(var(--top) + var(--floors) * 0.4425 + 0.34);
+  width: min(100%, calc((100svh - 236px) / var(--tall)));
+  min-width: 190px;
+  margin-inline: auto;
+}
+
+.house[data-house="SK"] {
+  --top: 0.42;
+}
+
+.house[data-house="CZ"] {
+  --top: 0.72;
+  --outline: polygon(0% 87%, 0% 70.6%, 10.5% 70.6%, 16.7% 67.8%, 21.5% 63.8%, 23.9% 58.1%, 24.4% 50.9%, 24.2% 43.3%, 27.4% 43.3%, 31.6% 41.1%, 34.8% 38.2%, 36.5% 34.1%, 36.9% 29.1%, 36.8% 23.9%, 38.4% 23.9%, 40% 20.3%, 42.1% 17.5%, 44.9% 16%, 50% 15.5%, 55.1% 16%, 57.9% 17.5%, 60% 20.3%, 61.6% 23.9%, 63.2% 23.9%, 63.1% 29.1%, 63.5% 34.1%, 65.2% 38.2%, 68.4% 41.1%, 72.6% 43.3%, 75.8% 43.3%, 75.6% 50.9%, 76.1% 58.1%, 78.5% 63.8%, 83.3% 67.8%, 89.5% 70.6%, 100% 70.6%, 100% 87%);
+}
+
+/* The roof is a picture without its wall: the paint shows through and is cut
+   to the same outline (house.py --set outlines). It reaches 0.45 m below the
+   edge of the roof, onto the facade, and above it there is only air. */
+.roof {
+  position: relative;
+  z-index: 1;
+  margin: calc((var(--top) - 0.75) * 100%) 0 -11.84%;
+  aspect-ratio: 3.8 / 3.3;
+  pointer-events: none;
+}
+
+.roof > * {
+  position: absolute;
+  inset: 0;
+}
+
+.roof > :first-child {
+  display: none;
+}
+
+.house[data-house="CZ"] .roof > :first-child {
+  display: block;
+  clip-path: var(--outline);
+}
+
+.facade {
+  display: grid;
+  justify-items: center;
+  padding-top: 9%;
+}
+
+.facade::after {
+  content: "";
+  width: 100%;
+  height: 20px;
+  background: var(--pic-plinth) 50% 0 / 90px auto;
+}
+
+.day small {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.day b {
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.facade ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  width: 90%;
+  margin: 3% 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facade :is(a, li > span) {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+}
+
+.facade a:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: -4px;
+}
+
+/* The door is as tall as a floor, with its lamps on both sides. */
+.door {
+  position: relative;
+  z-index: 1;
+  width: 128%;
+  margin-left: -14%;
+}
+
+.door[data-alone] {
+  grid-column: 2;
+}
+
+.door img {
+  width: 100%;
+  height: auto;
+}
+
+.door img[data-light="night"] {
+  display: none;
+}
+
+:root[data-theme="dark"] .door img[data-light="day"] {
+  display: none;
+}
+
+:root[data-theme="dark"] .door img[data-light="night"] {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .door img[data-light="day"] {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .door img[data-light="night"] {
+    display: block;
+  }
+}
+
+.verdict {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.verdict p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.42;
+}
+
+.verdict strong {
+  font-family: var(--font-sign);
+  font-size: 25px;
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: max(1.1, var(--lead));
+}
+
+.verdict a {
+  margin-top: 6px;
+}
+
+/* On a phone the house is out of sight while the list scrolls: its windows
+   stay at the bottom of the screen. */
+.bar {
+  display: none;
+}
+
+/* ----------------------------------------------------- what to do and when */
+
+.steps {
+  padding-top: clamp(48px, 6vw, 84px);
+}
+
+.steps > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 30px clamp(24px, 3.4vw, 52px);
+  margin: clamp(22px, 2.6vw, 34px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > ol > li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+
+.when {
+  margin: 0;
+  padding: 7px 14px 8px;
+}
+
+.when b {
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.when small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.steps ul {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps ul li {
+  display: grid;
+  gap: 2px;
+  font-size: 15.5px;
+  line-height: 1.42;
+}
+
+.steps ul strong {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+.steps ul li > span {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ before you go */
+
+.know {
+  padding-top: clamp(48px, 6vw, 84px);
+}
+
+.know > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 28px clamp(28px, 4vw, 60px);
+  margin-top: clamp(20px, 2.4vw, 32px);
+}
+
+.know h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: max(1.25, var(--lead));
+}
+
+.know p {
+  margin: 6px 0 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.know a {
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.know a:hover {
+  color: var(--text);
+}
+
+/* ------------------------------------------- the page for the office */
+
+.office {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: 34px clamp(32px, 5vw, 76px);
+  padding-top: clamp(48px, 6vw, 84px);
+  scroll-margin-top: 10px;
+}
+
+.officeHead {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.officeHead p,
+.letter > p {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* A sheet of paper, by day and under the lamp. */
+.sheet {
+  --ink: light-dark(#17213a, #1c2030);
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 44px);
+  border-radius: 2px;
+  background: light-dark(#ffffff, #e6dfd0);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px light-dark(#d9d9d3, #c9c0ae),
+    0 14px 34px rgba(12, 18, 34, 0.14);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.sheet h3 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.sheet > p {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+
+.sheet dl {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+}
+
+.sheet dl > div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.sheet dd {
+  min-height: 1.4em;
+  margin: 0;
+  border-bottom: 1px solid currentColor;
+  font-weight: 650;
+}
+
+.sheet table {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+}
+
+.sheet :is(th, td) {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid light-dark(#cfd2d2, #bfb7a5);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sheet thead th {
+  border-bottom: 1.5px solid currentColor;
+  font-weight: 700;
+}
+
+.sheet tbody th > span {
+  display: block;
+  font-weight: 650;
+}
+
+.sheet tbody small {
+  color: light-dark(#4d576b, #4b4a4c);
+  font-size: 13.5px;
+}
+
+.sheet td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet :is(th, td):last-child {
+  width: 1%;
+  padding-right: 0;
+}
+
+.sheet td i {
+  display: block;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+}
+
+.letter {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.letter h3 {
+  margin: 0;
+  font-family: var(--font-sign);
+  font-size: 25px;
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: max(1.15, var(--lead));
+}
+
+.letter blockquote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.letter blockquote b {
+  color: var(--text);
+}
+
+.letter blockquote p {
+  margin: 8px 0 0;
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------- what it is worth */
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding-top: clamp(48px, 6vw, 84px);
+}
+
+.price p {
+  max-width: 54ch;
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ------------------------------------------- another passport, another way */
+
+.elsewhere {
+  padding-top: clamp(30px, 4vw, 56px);
+}
+
+.elsewhere p {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.elsewhere > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 960px) {
+  .floor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .side {
+    position: static;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+    align-items: end;
+    gap: 24px;
+  }
+
+  .house {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bar {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 calc(-1 * var(--page-gutter));
+    padding: 10px var(--page-gutter) max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--background);
+    font-size: 16px;
+  }
+
+  .bar > span:first-child {
+    display: flex;
+    gap: 5px;
+  }
+
+  .bar i {
+    width: 13px;
+    height: 19px;
+    border-radius: 1px;
+    background: light-dark(#8f9bb0, #48506a);
+    transition: background-color 700ms;
+  }
+
+  .bar i[data-ready] {
+    background: light-dark(#e59a2c, var(--lamp));
+  }
+
+  .office {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .side {
+    grid-template-columns: minmax(0, 158px) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .day small {
+    font-size: 11.5px;
+  }
+
+  .day b {
+    font-size: 13.5px;
+  }
+
+  .verdict strong {
+    font-size: 23px;
+  }
+
+  .about,
+  .lived {
+    padding-left: 0;
+  }
+
+  .about {
+    margin-top: 6px;
+  }
+
+  .needs {
+    display: grid;
+  }
+
+  .sheet {
+    margin-inline: calc(-1 * var(--page-gutter) + 6px);
+    padding: 20px 16px;
+  }
+}
+
+/* The printed page is the list for the office and nothing else. */
+@media print {
+  .page:has(.office) > header,
+  .page:has(.office) > .elsewhere,
+  .page:has(.office) > .legal {
+    display: none;
+  }
+
+  .office {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+
+  .sheet {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: #000;
+  }
+}

@@ -96,7 +96,7 @@ export default async function CookiesPage() {
       <p>
         If you choose &ldquo;Continue with Google&rdquo;, the Google sign-in
         page sets its own cookies under Google&apos;s policies. Photos are
-        loaded from Wikimedia (upload.wikimedia.org), which receives your IP
+        loaded from Wikimedia (wikimedia.org), which receives your IP
         address as described in the{" "}
         <Link href="/privacy">Privacy Policy</Link>. Official websites we
         link to have their own cookie rules.

@@ -8,9 +8,8 @@ import styles from "./PageHead.module.css";
 const sizes = "(max-width: 700px) 104px, 250px";
 
 /**
- * The top floor of an inner page: the painted wall right under the cornice,
- * the heading lettered on it, and one window with the thing the page is
- * about. `children` is the heading and what explains it; `below` is anything
+ * The top of an inner page: a painted wall, the heading lettered on it, and
+ * one window with the thing the page is about. `children` is the heading and what explains it; `below` is anything
  * that needs the full width of the wall.
  */
 export function PageHead({
@@ -44,15 +43,12 @@ export function PageHead({
       <HouseWindow set="step" name={thing} sizes={sizes} />
     ) : null);
   return (
-    <>
-      <header className={`wall ${styles.head}`} style={paint(country)}>
-        <div className={styles.inner} data-heading-first={headingFirst || undefined}>
-          {picture ? <div className={view ? styles.wide : styles.view}>{picture}</div> : null}
-          <div className={styles.words}>{children}</div>
-          {below ? <div className={styles.below}>{below}</div> : null}
-        </div>
-      </header>
-      <div className="belt" aria-hidden="true" />
-    </>
+    <header className={`wall ${styles.head}`} style={paint(country)}>
+      <div className={styles.inner} data-heading-first={headingFirst || undefined}>
+        {picture ? <div className={view ? styles.wide : styles.view}>{picture}</div> : null}
+        <div className={styles.words}>{children}</div>
+        {below ? <div className={styles.below}>{below}</div> : null}
+      </div>
+    </header>
   );
 }

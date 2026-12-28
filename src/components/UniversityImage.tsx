@@ -14,13 +14,12 @@ type UniversityImageProps = {
   /** Whose paint the wall behind the picture wears. */
   countryCode: string;
   /** A photo we chose ourselves (data/university-photos.ts). Without one
-   *  the site looks for a picture of the campus, then of a city there. */
+   *  the site looks for a photo of the campus in Wikidata. */
   photo?: UniversityPhoto;
-  /** The rules of a faculty here are checked. Until there is a photo, only
-   *  then is there light in the windows. */
+  /** The rules of a faculty here are checked. Without a photo, only then is
+   *  there light in the windows. */
   lit?: boolean;
   className?: string;
-  showCredit?: boolean;
   creditLinks?: boolean;
 };
 
@@ -30,33 +29,22 @@ type UniversityMedia = {
   author: string | null;
   license: string | null;
   licenseUrl: string | null;
-  label?: string | null;
 };
 
 /** A number that stays the same for the same name. */
 function seedOf(value: string) {
   let hash = 0;
-
-  for (
-    let index = 0;
-    index < value.length;
-    index += 1
-  ) {
-    hash =
-      (hash * 31 + value.charCodeAt(index)) >>>
-      0;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
   }
-
   return hash;
 }
 
-function isAbortError(error: unknown) {
-  return (
-    error instanceof Error &&
-    error.name === "AbortError"
-  );
-}
-
+/**
+ * A photo of the university itself. There is no stand-in: without a photo
+ * the wall of the country keeps its two windows, because a picture of some
+ * other place says something untrue about this one.
+ */
 export function UniversityImage({
   name,
   country,
@@ -64,32 +52,14 @@ export function UniversityImage({
   photo,
   lit = false,
   className = "",
-  showCredit = false,
   creditLinks = true,
 }: UniversityImageProps) {
-  const [
-    universityMedia,
-    setUniversityMedia,
-  ] = useState<UniversityMedia | null>(null);
+  const [found, setFound] = useState<UniversityMedia | null>(null);
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
-  const [
-    countryMedia,
-    setCountryMedia,
-  ] = useState<UniversityMedia | null>(null);
-
-  const [
-    failedImageUrls,
-    setFailedImageUrls,
-  ] = useState<string[]>([]);
-
-  const [
-    loadedImageUrl,
-    setLoadedImageUrl,
-  ] = useState<string | null>(null);
-
-  const [photoFailed, setPhotoFailed] = useState(false);
   const chosen: UniversityMedia | null =
-    photo && !photoFailed
+    photo && !failed.includes(photo.src)
       ? { imageUrl: photo.src, sourcePage: photo.page, author: photo.author, license: photo.license, licenseUrl: photo.licenseUrl }
       : null;
   const search = !chosen;
@@ -97,270 +67,77 @@ export function UniversityImage({
   useEffect(() => {
     if (!search) return;
     const controller = new AbortController();
+    const query = new URLSearchParams({ name, country, code: countryCode });
 
-    const universitySearchParams =
-      new URLSearchParams({
-        name,
-        country,
+    fetch(`/api/university-image?${query}`, { signal: controller.signal })
+      .then((response) => (response.ok ? (response.json() as Promise<UniversityMedia>) : null))
+      .then((media) => {
+        if (!controller.signal.aborted) setFound(media);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("Could not load the university photo:", error);
       });
 
-    const countrySearchParams =
-      new URLSearchParams({
-        country,
+    return () => controller.abort();
+  }, [name, country, countryCode, search]);
 
-        /*
-         * Название университета используется как seed.
-         * Благодаря этому разные университеты получают
-         * разные фотографии.
-         */
-        seed: name,
-      });
-
-    async function requestMedia(
-      url: string,
-    ): Promise<UniversityMedia | null> {
-      const response = await fetch(url, {
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        return null;
-      }
-
-      return (await response.json()) as UniversityMedia;
-    }
-
-    async function loadUniversityMedia() {
-      try {
-        const result = await requestMedia(
-          `/api/university-image?${universitySearchParams.toString()}`,
-        );
-
-        if (!controller.signal.aborted) {
-          setUniversityMedia(result);
-        }
-      } catch (error) {
-        if (!isAbortError(error)) {
-          console.error(
-            "Could not load university image:",
-            error,
-          );
-        }
-      }
-    }
-
-    async function loadCountryMedia() {
-      try {
-        const result = await requestMedia(
-          `/api/country-image?${countrySearchParams.toString()}`,
-        );
-
-        if (!controller.signal.aborted) {
-          setCountryMedia(result);
-        }
-      } catch (error) {
-        if (!isAbortError(error)) {
-          console.error(
-            "Could not load country image:",
-            error,
-          );
-        }
-      }
-    }
-
-    /*
-     * Запросы выполняются параллельно.
-     * Фото университета всегда имеет приоритет.
-     */
-    const timer = window.setTimeout(() => {
-      setUniversityMedia(null);
-      setCountryMedia(null);
-      setFailedImageUrls([]);
-      setLoadedImageUrl(null);
-
-      void loadUniversityMedia();
-      void loadCountryMedia();
-    }, 0);
-
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [name, country, search]);
-
-  const usableUniversityMedia =
-    universityMedia?.imageUrl &&
-    !failedImageUrls.includes(
-      universityMedia.imageUrl,
-    )
-      ? universityMedia
-      : null;
-
-  const usableCountryMedia =
-    countryMedia?.imageUrl &&
-    !failedImageUrls.includes(
-      countryMedia.imageUrl,
-    )
-      ? countryMedia
-      : null;
-
-  const activeMedia =
-    chosen ??
-    usableUniversityMedia ??
-    usableCountryMedia;
-
-  const activeImageUrl =
-    activeMedia?.imageUrl ?? null;
-
-  const isCountryFallback = Boolean(
-    activeMedia &&
-      usableCountryMedia &&
-      activeMedia === usableCountryMedia,
-  );
-
-  const imageLoaded =
-    activeImageUrl === loadedImageUrl;
-
+  const media = chosen ?? (found?.imageUrl && !failed.includes(found.imageUrl) ? found : null);
+  const url = media?.imageUrl ?? null;
+  const loaded = url !== null && url === loadedUrl;
   const seed = seedOf(name);
 
-  const shouldShowCredit = Boolean(
-    activeMedia?.sourcePage &&
-      (showCredit ||
-        isCountryFallback ||
-        activeMedia.license),
-  );
-
-  const ariaLabel = activeImageUrl
-    ? isCountryFallback
-      ? `${country} city visual used for ${name}`
-      : `Photo of ${name}`
-    : `Decorative university visual for ${name}`;
-
-  function handleImageError() {
-    if (!activeImageUrl) {
-      return;
-    }
-    if (chosen) {
-      setPhotoFailed(true);
-      return;
-    }
-
-    setFailedImageUrls((currentUrls) => {
-      if (
-        currentUrls.includes(activeImageUrl)
-      ) {
-        return currentUrls;
-      }
-
-      return [
-        ...currentUrls,
-        activeImageUrl,
-      ];
-    });
-  }
-
   return (
-    <div className={`${styles.root} ${className}`}>
-      {/* The picture is one image for assistive technology; the credit
-          links stay outside it so they remain reachable. */}
-      <div
-        className={styles.visual}
-        role="img"
-        aria-label={ariaLabel}
-      >
-      {/* Until there is a photo: two windows of a house in the country's
-          own paint. */}
-      <div
-        className={`painted ${styles.placeholder}`}
-        style={paint(countryCode)}
-        aria-hidden="true"
-      >
-        {[seed % 100, (seed % 100) + 1].map((index) => (
-          <HouseWindow
-            key={index}
-            set={lit ? "house" : "closed"}
-            name={lit ? flatAt(index) : unlitAt(index)}
-            sizes="180px"
+    <div className={`${styles.root} ${className}`} data-photo={loaded ? "" : undefined}>
+      {/* The credit links stay outside the picture, so that they remain
+          reachable. Two windows without a photo are decoration. */}
+      <div className={styles.visual} role={url ? "img" : undefined} aria-label={url ? `Photo of ${name}` : undefined}>
+        <div className={`painted ${styles.placeholder}`} style={paint(countryCode)} aria-hidden="true">
+          {[seed % 100, (seed % 100) + 1].map((index) => (
+            <HouseWindow
+              key={index}
+              set={lit ? "house" : "closed"}
+              name={lit ? flatAt(index) : unlitAt(index)}
+              sizes="180px"
+            />
+          ))}
+        </div>
+
+        {url && (
+          // A plain image: its address is known only in the browser, and
+          // onError is needed.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={url}
+            src={url}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={`${styles.photo} ${loaded ? styles.photoLoaded : ""}`}
+            onLoad={() => setLoadedUrl(url)}
+            onError={() => setFailed((urls) => [...urls, url])}
           />
-        ))}
-      </div>
-
-      {activeImageUrl && (
-        // A native image is used because its source is
-        // dynamic and an onError fallback is required.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={activeImageUrl}
-          src={activeImageUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className={`${styles.photo} ${
-            imageLoaded
-              ? styles.photoLoaded
-              : ""
-          }`}
-          onLoad={() =>
-            setLoadedImageUrl(
-              activeImageUrl,
-            )
-          }
-          onError={handleImageError}
-        />
-      )}
-
-      {isCountryFallback && (
-        <span className={styles.visualLabel}>
-          {activeMedia?.label ??
-            `${country} city visual`}
-        </span>
-      )}
+        )}
       </div>
 
       {/* The name under a photo comes with the photo, not before it. */}
-      {shouldShowCredit &&
-        imageLoaded &&
-        activeMedia?.sourcePage && (
-          <div className={styles.credit}>
-            {creditLinks ? (
-              <a
-                href={activeMedia.sourcePage}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {activeMedia.author
-                  ? `Photo: ${activeMedia.author}`
-                  : "Photo source"}
-              </a>
-            ) : (
-              <span>
-                {activeMedia.author
-                  ? `Photo: ${activeMedia.author}`
-                  : "Photo source"}
-              </span>
-            )}
-
-            {activeMedia.license && (
-              <>
-                {activeMedia.licenseUrl && creditLinks ? (
-                  <a
-                    href={
-                      activeMedia.licenseUrl
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {activeMedia.license}
-                  </a>
-                ) : (
-                  <span>
-                    {activeMedia.license}
-                  </span>
-                )}
-              </>
-            )}
-          </div>
-        )}
+      {loaded && media?.sourcePage && (
+        <div className={styles.credit}>
+          <Credit href={creditLinks ? media.sourcePage : null}>
+            {media.author ? `Photo: ${media.author}` : "Photo source"}
+          </Credit>
+          {media.license && <Credit href={creditLinks ? media.licenseUrl : null}>{media.license}</Credit>}
+        </div>
+      )}
     </div>
+  );
+}
+
+function Credit({ href, children }: { href: string | null; children: string }) {
+  return href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ) : (
+    <span>{children}</span>
   );
 }

@@ -14,7 +14,7 @@ type Pattern = { regex: RegExp; value: string; slots: number };
 export type Catalog = {
   locale: Locale;
   exact: ReadonlyMap<string, string>;
-  /** Templates grouped by their first word ("" when they start with a slot). */
+  /** Templates grouped by their first word ("" when a slot is in it). */
   patterns: ReadonlyMap<string, readonly Pattern[]>;
   months: ReadonlyMap<string, number>;
   dateTag: string;
@@ -41,6 +41,13 @@ function firstWord(text: string) {
   return match ? match[0].toLowerCase() : "";
 }
 
+/** Where a template is kept. A word that runs into a slot ("#{0} in …",
+ *  "€{0} …") is only the start of the word on the page, so such a template
+ *  is kept with those that begin with a slot. */
+function bucketOf(key: string) {
+  return /^[^\s{<]+\{/.test(key) ? "" : firstWord(key);
+}
+
 export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
   const exact = new Map<string, string>();
   const patterns = new Map<string, Pattern[]>();
@@ -63,7 +70,7 @@ export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
       last = match.index + match[0].length;
     }
     source += `${escapeRegex(key.slice(last))}$`;
-    const bucket = firstWord(key);
+    const bucket = bucketOf(key);
     const list = patterns.get(bucket) ?? [];
     list.push({ regex: new RegExp(source, "s"), value, slots });
     patterns.set(bucket, list);
@@ -150,11 +157,16 @@ function looksLikeProse(part: string) {
 }
 
 /** The text of one variable. Countries are listed without an article, but
- *  a sentence may need one ("Citizens of the Philippines"). */
+ *  a sentence may need one ("Citizens of the Philippines"). A list ("Slovak,
+ *  French") is translated when each of its words has a translation. */
 function translateSlot(catalog: Catalog, part: string, depth: number): string | null {
   const hit = translateNormalised(catalog, part, depth);
-  if (hit !== null || !/^the /i.test(part)) return hit;
-  return catalog.exact.get(part.slice(4)) ?? null;
+  if (hit !== null) return hit;
+  if (/^the /i.test(part)) return catalog.exact.get(part.slice(4)) ?? null;
+  const words = part.split(", ").map((word) => catalog.exact.get(word));
+  return words.length > 1 && words.every((word) => word !== undefined)
+    ? words.join(catalog.locale === "zh" ? "、" : ", ")
+    : null;
 }
 
 function matchTemplate(catalog: Catalog, text: string, depth: number): string | null {

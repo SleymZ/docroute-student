@@ -35,6 +35,7 @@ type Cell = boolean | string;
 // During the open beta: the two columns that differ.
 const openRows: { label: string; guest: Cell; account: Cell }[] = [
   { label: "Your timetable with a date for every step", guest: true, account: true },
+  { label: "Check of your papers for the day you apply", guest: true, account: true },
   { label: "Every step of every route, with its official page", guest: true, account: true },
   { label: "Application deadlines, universities and countries", guest: true, account: true },
   { label: "PDF, picture and calendar file of your route", guest: true, account: true },
@@ -56,6 +57,7 @@ const rows: { label: string; guest: Cell; free: Cell; plus: Cell }[] = [
     plus: "All open",
   },
   { label: "Your own move date and a date for every step", guest: false, free: false, plus: true },
+  { label: "Check of your papers for the day you apply", guest: false, free: false, plus: true },
   { label: "Email reminders before deadlines", guest: false, free: false, plus: "Coming soon" },
   { label: "Route saved in My route", guest: false, free: false, plus: true },
   { label: "PDF and PNG of your route", guest: false, free: false, plus: true },

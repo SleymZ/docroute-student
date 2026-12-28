@@ -86,9 +86,11 @@ test("the first-visit cookie is gone and the language cookie is in the policy", 
   assert.equal(hasAuthCookie(["sb-abc-auth-token-code-verifier"]), false);
 });
 
-test("the header has four links and one menu button, no wall in front of the site", () => {
+test("the header has five links and one menu button, no wall in front of the site", () => {
   const menu = read("src/components/AuthNavigation.tsx");
-  for (const href of ["/deadlines", "/explore", "/countries", "/match"]) assert.ok(menu.includes(`href: "${href}"`), href);
+  for (const href of ["/deadlines", "/explore", "/countries", "/match", "/check"]) {
+    assert.ok(menu.includes(`href: "${href}"`), href);
+  }
   assert.match(menu, /aria-expanded=\{open\}/);
   assert.match(menu, /aria-label="Main navigation"/);
   assert.match(read("src/components/SiteFooter.tsx"), /href: "\/deadlines"/);
@@ -119,29 +121,56 @@ test("the passport starts from the visitor's country outside the EU, never store
   assert.doesNotMatch(visitor, /cookies\(|localStorage|supabase/);
 });
 
-test("home hangs every open verified deadline as a window and counts them in the headline", () => {
-  const page = read("src/app/page.tsx");
-  assert.match(page, /const open = upcomingFacultyDeadlines\(verifiedPrograms, today\);/);
-  assert.match(page, /windowsLine\(open\.length, locale\)/);
-  assert.match(page, /<OpenWindows rows=\{open\} start=\{0\}/);
-  // Countries and their depth come from the data, never a hand-written list.
-  assert.match(read("src/components/home/HomeSections.tsx"), /checkedCoverage\(/);
-  assert.match(read("src/lib/coverage.ts"), /timetableDestinations\(\)/);
+test("home is a street: a window is lit only where the papers and the steps are checked", async () => {
+  const { isLit, streetHouses, streetOrder } = await import("../src/lib/street");
+  const { coverageRows } = await import("../src/lib/coverage");
+  const rows = new Map(coverageRows().map((row) => [row.code, row]));
+  const houses = streetHouses();
+  assert.deepEqual(houses.map((house) => house.code), [...streetOrder]);
+  for (const house of houses) {
+    assert.deepEqual(house.windows.map((window) => window.purpose), ["study", "work", "family", "business"], house.code);
+    for (const window of house.windows) {
+      const level = rows.get(house.code)!.levels[window.purpose];
+      assert.equal(isLit(window), level !== "links", `${house.code} ${window.purpose}`);
+      // The link lies on the window of the picture, with its label.
+      assert.ok(window.left < window.right && window.top < window.foot && window.foot < 100, house.code);
+    }
+    const drawn = [house.windows.some(isLit) ? "lit" : "", house.windows.every(isLit) ? "" : "dark"].filter(Boolean);
+    for (const light of ["day", "night"]) {
+      for (const state of drawn) {
+        for (const size of ["", "-s"]) {
+          const file = `public/house/street-${light}-${house.code.toLowerCase()}-${state}${size}.webp`;
+          assert.ok(existsSync(join(root, file)), file);
+        }
+      }
+    }
+  }
+  // Whatever gets checked next needs a house in the street.
+  for (const row of rows.values()) {
+    if (row.best !== "links") assert.ok((streetOrder as readonly string[]).includes(row.code), row.name);
+  }
 });
 
-test("the headline keeps the noun and the verb right for every number of windows", async () => {
-  const { lineWidth, windowsLine } = await import("../src/lib/open-windows");
-  const line = (count: number, locale: "en" | "ru" | "es") => windowsLine(count, locale).replaceAll("\u00A0", " ");
-  assert.equal(line(1, "ru"), "1 окно в Европу ещё открыто");
-  assert.equal(line(3, "ru"), "3 окна в Европу ещё открыты");
-  assert.equal(line(21, "ru"), "21 окно в Европу ещё открыто");
-  assert.equal(line(40, "ru"), "40 окон в Европу ещё открыты");
-  assert.equal(line(1, "en"), "1 window to Europe is still open");
-  assert.equal(line(40, "es"), "40 ventanas a Europa siguen abiertas");
-  // In summer nothing is open: the line then says what the site is for.
-  assert.equal(line(0, "en"), "Your window to Europe");
-  for (const locale of ["en", "ru", "es", "zh", "hi"] as const) {
-    assert.ok(lineWidth(windowsLine(40, locale)) > 8, locale);
+test("a window of the street leads to the plan under it, and the plan before the first click is an example", () => {
+  const page = read("src/app/page.tsx");
+  assert.match(page, /const chosen = params\.has\("to"\) \? /);
+  assert.match(page, /example=\{!chosen\}/);
+  assert.match(page, /<section id="plan"/);
+  const street = read("src/components/home/Street.tsx");
+  assert.match(street, /to, for: purpose \}\)\.toString\(\)\}#plan`/);
+  // Everyone whose country has no house gets two ways on.
+  assert.match(street, /href: "\/match"/);
+  assert.match(street, /href: "\/countries"/);
+});
+
+test("a line of the share picture knows how wide it is in every script", async () => {
+  const { lineWidth } = await import("../src/lib/line-width");
+  assert.equal(lineWidth(""), 0);
+  assert.ok(lineWidth("Словакия") > lineWidth("Чехия"));
+  assert.ok(lineWidth("WWWW") > lineWidth("iiii"));
+  for (const text of ["Slovakia", "Словакия", "斯洛伐克", "स्लोवाकिया"]) {
+    const width = lineWidth(text);
+    assert.ok(width > 3 && width < 6, `${text}: ${width}`);
   }
 });
 
@@ -156,8 +185,13 @@ test("every university with a verified route has a free-licence photo with its c
     assert.match(photo.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     assert.ok(photo.author);
   }
-  // The university page shows it with the author and the licence.
-  assert.match(read("src/app/universities/[id]/page.tsx"), /photo=\{universityPhotos\[university\.id\]\}\s+showCredit/);
+  // The university page shows it, and a photo never stands without its author
+  // and licence.
+  assert.match(read("src/app/universities/[id]/page.tsx"), /photo=\{universityPhotos\[university\.id\]\}/);
+  const picture = read("src/components/UniversityImage.tsx");
+  assert.match(picture, /\{loaded && media\?\.sourcePage && \(\s*<div className=\{styles\.credit\}>/);
+  assert.match(picture, /`Photo: \$\{media\.author\}`/);
+  assert.match(picture, /\{media\.license && <Credit/);
 });
 
 test("the decision times on the home page are the checked rules", async () => {

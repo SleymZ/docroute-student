@@ -33,7 +33,7 @@
   display: grid;
   margin-bottom: 32px;
   padding: 0;
-  border: 13px solid var(--stucco);
+  border: 13px solid var(--panel);
   border-radius: 2px;
   background: none;
   box-shadow: 0 1px 0 1px rgba(15, 26, 63, 0.14), 12px 16px 26px -8px rgba(7, 12, 34, 0.42);
@@ -46,7 +46,7 @@
   inset: auto -35px -31px;
   height: 18px;
   border-radius: 2px;
-  background: var(--stucco);
+  background: var(--panel);
   box-shadow: 0 1px 0 rgba(15, 26, 63, 0.16), 6px 12px 18px -4px rgba(7, 12, 34, 0.4);
 }
 
@@ -306,5 +306,5 @@
   width: 168px;
   height: 168px;
   background: light-dark(#f3b153, #d98f35);
-  color: #0f1a3f;
+  color: #17213a;
 }

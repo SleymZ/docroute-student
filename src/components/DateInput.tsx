@@ -10,6 +10,7 @@ type DateInputProps = {
   name?: string;
   value: string;
   min?: string;
+  max?: string;
   disabled?: boolean;
   className?: string;
   onCommit: (value: string) => void;
@@ -24,7 +25,7 @@ const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 // the wheel turns, or the old value before the address updates), and the page
 // overwrote what the person was choosing. Here the address only gets complete
 // dates; clearing is committed when the field is left empty.
-export function DateInput({ id, name, value, min, disabled, className, onCommit }: DateInputProps) {
+export function DateInput({ id, name, value, min, max, disabled, className, onCommit }: DateInputProps) {
   const [draft, setDraft] = useState(value);
   const committed = useRef(value);
 
@@ -50,6 +51,7 @@ export function DateInput({ id, name, value, min, disabled, className, onCommit 
       className={`${styles.input}${className ? ` ${className}` : ""}`}
       value={draft}
       min={min}
+      max={max}
       disabled={disabled}
       data-empty={draft ? undefined : "true"}
       onChange={(event) => {

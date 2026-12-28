@@ -11,6 +11,7 @@ stores things.
 | Timetable, every route and step, deadlines, universities, countries, stories | yes | yes |
 | Dates, PDF, PNG, calendar file, share picture | yes | yes |
 | Country quiz (`/match`) | yes, answers only in the address | yes, answers kept |
+| Check of the papers (`/check`), list for the office, letter to the embassy | yes, answers only on this device | the same |
 | Ticking steps off | on this device | on every device |
 | My route (one per account), saved universities, writing a story | no, sent to sign-up | yes |
 
@@ -40,6 +41,7 @@ page `/plus` (the comparison shown to visitors).
 | Saving the move profile (`/account/match`, card on `/account`; table `move_profiles`; "Save my countries" on `/match`) | no — sent to sign-up, then saved | yes | yes |
 | Steps per stage | — | only the key steps are open: the first step of each stage and every "Needs attention" step (`stepAccess`). The others stay in place as locked cards with no text (`LockedStep`), plus "N steps in this stage locked" | all open |
 | Own move/start date, deadline planner, dated steps | — | no (a `move=` date in the address is ignored) | yes |
+| Check of the papers (`/check`, 2026-12-28, `paperCheck` in `src/lib/access.ts`): proposal, the owner decides | no | no | yes |
 | Email reminders | — | no | yes, **not built yet** (shown as "coming soon"; not part of what is sold) |
 | Save to My route (`confirmed_routes`) | — | no (enforced by RLS too) | yes, one per account |
 | PDF (print) and PNG of the route | — | no | yes |
@@ -72,6 +74,10 @@ Remove it: `update public.account_plans set plan = 'free' where user_id = (selec
 
 ## Limits
 
+- The check of the papers runs in the browser, and so does its gate
+  (`PaperCheck` shows `PlusFeature` without Plus). That is enough for a beta
+  and not for money: before it is sold, the rules and the result have to come
+  from the server for accounts with Plus only.
 - Locked steps (decision 2026-11-05): the title, text, date and sources of a
   locked step are never rendered, not even blurred, so a screenshot or the
   page's HTML shows only grey bars. Route builders still run in the browser,

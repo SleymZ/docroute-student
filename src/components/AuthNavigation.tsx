@@ -15,6 +15,7 @@ const navigation = [
   { label: "Universities", href: "/explore" },
   { label: "Countries", href: "/countries" },
   { label: "Find my country", href: "/match" },
+  { label: "Check my papers", href: "/check" },
 ];
 
 /** The menu and the account link. On phones and tablets the links move into

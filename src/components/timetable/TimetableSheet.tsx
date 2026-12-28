@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarPlus, ImageDown, ListChecks, TriangleAlert } from "lucide-react";
+import { CalendarPlus, FileCheck2, ImageDown, ListChecks, TriangleAlert } from "lucide-react";
 
 import { HouseWindow } from "@/components/house/HouseWindow";
 import house from "@/components/house/House.module.css";
@@ -9,6 +9,7 @@ import { localizedPath, type Locale } from "@/i18n/config";
 import { daysText, fullDay, stopDate } from "@/lib/timetable-format";
 import { sillThing, unlitAt } from "@/lib/house";
 import { countryHref } from "@/lib/country-list";
+import { checkPath } from "@/lib/paper-check";
 import { planPath } from "@/lib/plan-pages";
 import { hasPlanPage } from "@/lib/plan-steps";
 import {
@@ -77,6 +78,8 @@ export function TimetableSheet({
   // A poster for a phone story, with the visitor's own dates.
   const poster = new URLSearchParams([...params, ["size", "story"], ["lang", locale]]);
   const blocked = kind === "blocked";
+  const fileBy = timetable.late ? null : timetable.fileBy;
+  const check = kind === "dated" ? checkPath(query, fileBy) : null;
 
   return (
     <section className={styles.plan} aria-labelledby="timetable-title" data-kind={kind}>
@@ -152,51 +155,75 @@ export function TimetableSheet({
           </div>
         </div>
       ) : (
-        <ol className={styles.stops}>
-          {timetable.stops.map((stop, index) => (
-            <StopWindow key={stop.id} stop={stop} index={index} today={today} locale={locale} />
-          ))}
-        </ol>
-      )}
-
-      {timetable.notices.map((notice) => (
-        <p key={notice} className={styles.notice}>
-          {notice}
-        </p>
-      ))}
-
-      {!blocked ? (
-        <div className={styles.actions} data-print-hide="">
-          {!detailed && (kind === "dated" || kind === "steps") && hasPlanPage(query.to, query.purpose) ? (
-            <Link href={planPath(query)} className={styles.primary}>
-              <ListChecks size={19} aria-hidden="true" />
-              Every step in detail
-            </Link>
-          ) : !detailed ? (
-            <Link href={countryHref(query.to)} className={styles.primary}>
-              <ListChecks size={19} aria-hidden="true" />
-              More about this country
-            </Link>
-          ) : null}
-          {/* A plain link: phones offer to add the file to the calendar. */}
-          <a href={`/timetable.ics?${calendar.toString()}`} className={detailed ? styles.primary : styles.secondary}>
-            <CalendarPlus size={18} aria-hidden="true" />
-            Add to my calendar
-          </a>
-          {kind === "dated" || kind === "steps" ? (
-            <a href={`/api/timetable-image?${poster.toString()}`} download="docroute-timetable.png" className={styles.secondary}>
-              <ImageDown size={18} aria-hidden="true" />
-              Save as picture
-            </a>
-          ) : null}
-          <ShareTimetable
-            path={`${localizedPath(basePath, locale)}?${params.toString()}`}
-            title="My timetable for moving to Europe"
-          />
+        <div className={styles.body}>
+          {/* What to know about these dates stands on the wall after the last window. */}
+          <div className={styles.stops}>
+            <ol role="list">
+              {timetable.stops.map((stop, index) => (
+                <StopWindow key={stop.id} stop={stop} index={index} today={today} locale={locale} />
+              ))}
+            </ol>
+            {timetable.notices.length ? (
+              <div className={styles.notices}>
+                {timetable.notices.map((notice) => (
+                  <p key={notice}>{notice}</p>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className={styles.side}>
+            {check ? (
+              <div className={styles.check} data-print-hide="">
+                <h3>Will your papers be accepted?</h3>
+                <p>
+                  {fileBy ? (
+                    <>
+                      Tick the ones you have. We count their age for <b translate="no">{fullDay(fileBy, locale)}</b>, the last
+                      day to apply.
+                    </>
+                  ) : (
+                    "Tick the ones you have. We count their age for the day you apply."
+                  )}
+                </p>
+                <Link href={check} className={styles.primary}>
+                  <FileCheck2 size={19} aria-hidden="true" />
+                  Check my papers
+                </Link>
+              </div>
+            ) : null}
+            <div className={styles.actions} data-print-hide="">
+              {!detailed && (kind === "dated" || kind === "steps") && hasPlanPage(query.to, query.purpose) ? (
+                <Link href={planPath(query)} className={check ? styles.secondary : styles.primary}>
+                  <ListChecks size={19} aria-hidden="true" />
+                  Every step in detail
+                </Link>
+              ) : !detailed ? (
+                <Link href={countryHref(query.to)} className={styles.primary}>
+                  <ListChecks size={19} aria-hidden="true" />
+                  More about this country
+                </Link>
+              ) : null}
+              {/* A plain link: phones offer to add the file to the calendar. */}
+              <a href={`/timetable.ics?${calendar.toString()}`} className={detailed && !check ? styles.primary : styles.secondary}>
+                <CalendarPlus size={18} aria-hidden="true" />
+                Add to my calendar
+              </a>
+              {kind === "dated" || kind === "steps" ? (
+                <a href={`/api/timetable-image?${poster.toString()}`} download="docroute-timetable.png" className={styles.secondary}>
+                  <ImageDown size={18} aria-hidden="true" />
+                  Save as picture
+                </a>
+              ) : null}
+              <ShareTimetable
+                path={`${localizedPath(basePath, locale)}?${params.toString()}`}
+                title="My timetable for moving to Europe"
+              />
+            </div>
+            <SmallPrint timetable={timetable} locale={locale} />
+          </div>
         </div>
-      ) : null}
-
-      <SmallPrint timetable={timetable} locale={locale} />
+      )}
+      {blocked ? <SmallPrint timetable={timetable} locale={locale} /> : null}
     </section>
   );
 }
@@ -249,7 +276,7 @@ function StopWindow({ stop, index, today, locale }: { stop: Stop; index: number;
   );
 }
 
-function PassportNotices({ warnings }: { warnings: readonly RestrictionNote[] }) {
+export function PassportNotices({ warnings }: { warnings: readonly RestrictionNote[] }) {
   return (
     <div className={styles.warnings}>
       {warnings.map((warning) => (

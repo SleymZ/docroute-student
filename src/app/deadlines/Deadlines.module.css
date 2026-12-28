@@ -35,12 +35,25 @@
   font-weight: 650;
 }
 
+/* The nearest dates hang on enamel plates, like every date of a plan. */
 .date[data-soon] {
-  margin: -6px 0 0 -14px;
-  padding: 10px 14px;
-  border-radius: 8px;
+  position: relative;
+  justify-items: center;
+  margin: -3px 0 0;
+  padding: 9px 13px 8px;
+  border-radius: 7px;
   background: var(--enamel);
+  box-shadow: 0 1px 2px rgba(7, 12, 34, 0.35), 0 3px 8px rgba(7, 12, 34, 0.18);
   color: var(--enamel-ink);
+}
+
+.date[data-soon]::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  pointer-events: none;
 }
 
 .what h3 {

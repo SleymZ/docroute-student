@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { Fragment } from "react";
 
 import { ApplyByStatus } from "@/components/ApplyByStatus";
+import house from "@/components/house/House.module.css";
 import { formatPlanDate } from "@/lib/residence/deadlines";
 import type { resolveTopAdmissions } from "@/lib/top-universities";
 import type {
@@ -111,7 +112,7 @@ function ApplyBy({ applyBy }: { applyBy?: TopApplyBy | null }) {
         </span>
       </p>
       <p className={styles.applyByDate}>
-        <strong>{formatPlanDate(applyBy.date)}</strong>
+        <strong className={pastCycle ? undefined : house.plate}>{formatPlanDate(applyBy.date)}</strong>
         <ApplyByStatus date={applyBy.date} pastCycle={pastCycle} lateUntil={applyBy.lateUntil} />
       </p>
       <p className={styles.applyByLabel}>{applyBy.label}</p>

@@ -1,9 +1,11 @@
-// Turns the Blender renders of house.py into the pictures the site serves.
+// Turns the Blender renders of house.py and street.py into the pictures the
+// site serves.
 //
 //   node design/house/pack.mjs <folder with renders> [public/house]
 //   node design/house/pack.mjs plaster        only the plaster, no renders needed
-//   node design/house/pack.mjs share          copies for the share picture (PNG)
-//                                             and the picture of the welcome email
+//   node --import ./scripts/test-loader/register.mjs design/house/pack.mjs share
+//                                             pictures for the share picture (PNG)
+//                                             and for the welcome email
 //
 // Each picture gets the shadow it throws on the wall (taken from two renders
 // of the same wall, with and without the thing), as black with transparency,
@@ -20,32 +22,47 @@ fs.mkdirSync(to, { recursive: true });
 // renderer that reads PNG and not WebP.
 if (from === "share") {
   const folder = "src/assets/share";
+  fs.rmSync(folder, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
-  const flats = ["00", "02", "05", "08", "10", "12", "13", "15", "17"];
   const things = fs.readdirSync(to).flatMap((name) => name.match(/^step-day-([a-z]+)\.webp$/)?.[1] ?? []);
-  const copies = [
-    ...flats.map((flat) => [`house-night-${flat}`, `flat-${flat}`, 290]),
-    ...things.map((thing) => [`step-day-${thing}`, `step-${thing}`, 290]),
-    ["arrive-day", "arrive", 640],
-    ["cornice-day", "cornice-day", 160],
-    ["cornice-night", "cornice-night", 160],
-  ];
+  const copies = [...things.map((thing) => [`step-day-${thing}`, `step-${thing}`, 290]), ["arrive-day", "arrive", 640]];
+  const png = { palette: true, quality: 92, effort: 10 };
   await Promise.all(copies.map(([name, target, width]) =>
-    sharp(path.join(to, `${name}.webp`)).resize({ width, kernel: "lanczos3" }).png({ palette: true, quality: 92, effort: 10 }).toFile(path.join(folder, `${target}.png`))));
-  // The same row of windows on top of the welcome email, twice its size there.
-  const [W, H, wide, tile] = [1120, 400, 158, 120];
-  const at = async (name, width, left, top) => ({ input: await sharp(path.join(to, `${name}.webp`)).resize({ width }).png().toBuffer(), left, top });
-  const row = ["00", "13", "10", "15", "17", "05"];
-  await sharp({ create: { width: W + tile, height: H, channels: 3, background: "#20356f" } })
-    .composite([
-      ...(await Promise.all(Array.from({ length: Math.ceil(W / tile) }, (_, i) => at("cornice-night", tile, i * tile, 0)))),
-      ...(await Promise.all(row.map((flat, i) => at(`house-night-${flat}`, wide, 38 + i * Math.round((W - 76 - wide) / 5), 118)))),
-    ])
-    .png()
-    .toBuffer()
-    .then((drawn) => sharp(drawn).extract({ left: 0, top: 0, width: W, height: H }).jpeg({ quality: 84, mozjpeg: true }).toFile("public/email/house.jpg"));
+    sharp(path.join(to, `${name}.webp`)).resize({ width, kernel: "lanczos3" }).png(png).toFile(path.join(folder, `${target}.png`))));
+
+  // The street as one picture, with the same windows lit as on the site:
+  // the levels come from the data (src/lib/street.ts), never from a list here.
+  const { isLit, streetHouses, STREET_HEIGHT } = await import("../../src/lib/street.ts");
+  const METRE = 100;
+  const tall = Math.round(STREET_HEIGHT * METRE);
+  const street = async (houses) => {
+    const layers = [];
+    let x = 0;
+    for (const { code, width, windows } of houses) {
+      const file = (light) => path.join(to, `street-day-${code.toLowerCase()}-${light}.webp`);
+      const wide = Math.round(width * METRE);
+      const lit = windows.some(isLit);
+      layers.push({ input: await sharp(file(lit ? "lit" : "dark")).resize(wide, tall, { fit: "fill" }).png().toBuffer(), left: x, top: 0 });
+      for (const window of lit ? windows.filter((item) => !isLit(item)) : []) {
+        const left = Math.round((window.left / 100) * wide), top = Math.round((window.top / 100) * tall);
+        const cut = { left, top, width: Math.round((window.right / 100) * wide) - left, height: Math.round((window.foot / 100) * tall) - top };
+        layers.push({ input: await sharp(file("dark")).resize(wide, tall, { fit: "fill" }).extract(cut).png().toBuffer(), left: x + left, top });
+      }
+      x += wide;
+    }
+    return sharp(await sharp({ create: { width: x, height: tall, channels: 4, background: "#00000000" } }).composite(layers).png().toBuffer());
+  };
+  const houses = streetHouses();
+  await (await street(houses)).resize({ width: 1200, kernel: "lanczos3" }).png({ ...png, dither: 0.4 }).toFile(path.join(folder, "street.png"));
+  await (await street(houses.slice(0, 4))).resize({ width: 1080, kernel: "lanczos3" }).png({ ...png, dither: 0.4 }).toFile(path.join(folder, "street-near.png"));
+
+  // The same street on top of the welcome email, twice its size there.
+  const [W, H] = [1120, 440];
+  const sky = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><linearGradient id="s" x2="0" y2="1"><stop stop-color="#bdd4e4"/><stop offset=".62" stop-color="#e3ecf0"/></linearGradient><rect width="100%" height="100%" fill="url(#s)"/></svg>`);
+  const row = await (await street(houses)).resize({ width: W, kernel: "lanczos3" }).extract({ left: 0, top: 0, width: W, height: H - 14 }).png().toBuffer();
+  await sharp(sky).composite([{ input: row, left: 0, top: 14 }]).jpeg({ quality: 84, mozjpeg: true }).toFile("public/email/house.jpg");
   const bytes = fs.readdirSync(folder).reduce((sum, name) => sum + fs.statSync(path.join(folder, name)).size, 0);
-  console.log(`${copies.length} pictures, ${Math.round(bytes / 1024)} KB in ${folder}`);
+  console.log(`${copies.length + 2} pictures, ${Math.round(bytes / 1024)} KB in ${folder}`);
   process.exit(0);
 }
 
@@ -110,25 +127,33 @@ async function pack(file, target, { shade, widths, quality = 80, tile = false })
   }
   for (const [suffix, width] of Object.entries(widths)) {
     await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-      .resize({ width: Math.min(width, info.width), kernel: "lanczos3" })
+      // Up to 1 it is a share of the render: the houses of the street are all
+      // of one scale and not of one width.
+      .resize({ width: width <= 1 ? Math.round(info.width * width) : Math.min(width, info.width), kernel: "lanczos3" })
       .webp({ quality, alphaQuality: 88, effort: 6, smartSubsample: true })
       .toFile(path.join(to, `${target}${suffix}.webp`));
   }
 }
 
 const jobs = [];
-for (const file of from === "plaster" ? [] : fs.readdirSync(from).filter((name) => name.endsWith(".png") && !name.startsWith("shade-"))) {
+// house.py still draws the cornice, the belt and the gables of the first home
+// page. The site keeps two gables, for the house of the papers (/check).
+const unused = /^(cornice|belt)-|^gable-(day|night)-(?!cz|sk)/;
+for (const file of from === "plaster" ? [] : fs.readdirSync(from).filter((name) => name.endsWith(".png") && !name.startsWith("shade-") && !unused.test(name))) {
   const name = file.replace(".png", "");
   const light = name.includes("-night") ? "night" : "day";
   const ready = (shade) => (fs.existsSync(path.join(from, `shade-${shade}-bare.png`)) ? shade : null);
   if (/^(house|closed)-/.test(name)) jobs.push([file, name, { shade: ready(`${light}-window`), widths: { "": 420, "-s": 220 } }]);
   else if (name.startsWith("step-")) jobs.push([file, name, { shade: ready(`${light}-window`), widths: { "": 620, "-s": 300 } }]);
   else if (name.startsWith("arrive-")) jobs.push([file, name, { shade: ready(`${light}-arrive`), widths: { "": 1240, "-s": 640 }, quality: 82 }]);
-  else if (name.startsWith("gable-")) jobs.push([file, name, { shade: ready(name.replace("gable-", "").replace(/^(day|night)-/, "$1-gable-")), widths: { "": 520, "-s": 260 }, quality: 82 }]);
+  else if (name.startsWith("gable-")) jobs.push([file, name, { shade: ready(name.replace("gable-", "").replace("-dark", "").replace(/^(day|night)-/, "$1-gable-")), widths: { "": 640, "-s": 320 }, quality: 82 }]);
   else if (name.startsWith("door-")) jobs.push([file, name, { shade: ready(`${light}-door`), widths: { "": 720 }, quality: 82 }]);
-  else if (/^(cornice|belt)-/.test(name)) jobs.push([file, name, { shade: ready(`${light}-${name.split("-")[0]}`), widths: { "": 480 }, quality: 86, tile: true }]);
+  else if (name.startsWith("street-")) jobs.push([file, name, { shade: null, widths: { "": 1, "-s": 0.55 }, quality: 80 }]);
   else if (name.startsWith("plinth-")) jobs.push([file, name, { shade: null, widths: { "": 640 }, quality: 78, tile: true }]);
 }
+// Where the windows of the street are, for the links over them.
+const measures = path.join(from, "street.json");
+if (from !== "plaster" && fs.existsSync(measures)) fs.copyFileSync(measures, "src/data/street.json");
 // Eight at a time: quick, and the computer stays usable.
 await Promise.all(Array.from({ length: 8 }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) await pack(...job);
@@ -152,8 +177,8 @@ function layer(cells) {
 }
 const layers = [[5, 0.16], [13, 0.2], [42, 0.3], [140, 0.34]].map(([cells, weight]) => [layer(cells), weight]);
 const relief = Float32Array.from({ length: N * N }, (_, i) => layers.reduce((sum, [at, weight]) => sum + at(i % N, Math.floor(i / N)) * weight, 0));
-// Light specks shout on a dark wall, so the night tile has hardly any.
-for (const [light, bright, dark] of [["day", 34, 17], ["night", 9, 40]]) {
+// Text is read on these walls: the relief is only just there.
+for (const [light, bright, dark] of [["day", 15, 7], ["night", 4, 16]]) {
   const plaster = Buffer.alloc(N * N * 4);
   relief.forEach((v, i) => {
     plaster.fill(v > 0 ? 255 : 0, i * 4, i * 4 + 3);

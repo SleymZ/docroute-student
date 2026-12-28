@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { shortPhotoAuthor } from "@/lib/photo-credit";
+import { askWikimedia, isInCountry, isPhotoFile, REMEMBER, type WikidataClaim } from "@/lib/wikimedia";
 
 export const runtime = "nodejs";
-
-const CACHE_SECONDS = 60 * 60 * 24 * 30;
 
 type WikidataSearchItem = {
   id: string;
@@ -15,16 +14,11 @@ type WikidataSearchResponse = {
   search?: WikidataSearchItem[];
 };
 
-type WikidataClaim = {
-  mainsnak?: {
-    datavalue?: {
-      value?: unknown;
-    };
-  };
-};
-
 type WikidataEntity = {
   claims?: {
+    /** Countries. */
+    P17?: WikidataClaim[];
+    /** Pictures. */
     P18?: WikidataClaim[];
   };
 };
@@ -124,29 +118,19 @@ function scoreCandidate(
   return score;
 }
 
-async function fetchJson<T>(url: URL): Promise<T> {
-  const response = await fetch(url, {
+function fetchJson<T>(url: URL): Promise<T> {
+  return askWikimedia<T>(url, {
     headers: {
       "User-Agent":
         "DocRouteStudent/0.1 (https://github.com/SleymZ/docroute-student)",
     },
-    next: {
-      revalidate: CACHE_SECONDS,
-    },
+    seconds: REMEMBER.photo,
   });
-
-  if (!response.ok) {
-    throw new Error(
-      `External API returned ${response.status}`,
-    );
-  }
-
-  return (await response.json()) as T;
 }
 
 function createResponse(
   data: UniversityImageResponse,
-  maxAge = CACHE_SECONDS,
+  maxAge: number = REMEMBER.photo,
 ) {
   return NextResponse.json(data, {
     headers: {
@@ -155,7 +139,7 @@ function createResponse(
   });
 }
 
-function emptyResponse() {
+function emptyResponse(maxAge: number = REMEMBER.none) {
   return createResponse(
     {
       imageUrl: null,
@@ -164,7 +148,7 @@ function emptyResponse() {
       license: null,
       licenseUrl: null,
     },
-    60 * 60 * 24,
+    maxAge,
   );
 }
 
@@ -174,6 +158,9 @@ export async function GET(request: NextRequest) {
 
   const country =
     request.nextUrl.searchParams.get("country")?.trim() ?? "";
+
+  const countryCode =
+    request.nextUrl.searchParams.get("code")?.trim().toUpperCase() ?? "";
 
   if (!universityName || universityName.length > 180) {
     return NextResponse.json(
@@ -242,13 +229,17 @@ export async function GET(request: NextRequest) {
     let fileName: string | null = null;
 
     for (const candidate of candidates) {
-      const value =
-        entitiesResult.entities?.[
-          candidate.id
-        ]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+      const claims = entitiesResult.entities?.[candidate.id]?.claims;
 
-      if (typeof value === "string" && value) {
-        fileName = value;
+      // "School of Management" is also the name of one in New York.
+      if (!isInCountry(claims?.P17, countryCode)) continue;
+
+      const file = (claims?.P18 ?? [])
+        .map((claim) => claim.mainsnak?.datavalue?.value)
+        .find((value): value is string => typeof value === "string" && isPhotoFile(value));
+
+      if (file) {
+        fileName = file;
         break;
       }
     }
@@ -306,6 +297,6 @@ export async function GET(request: NextRequest) {
       error,
     );
 
-    return emptyResponse();
+    return emptyResponse(REMEMBER.failure);
   }
 }

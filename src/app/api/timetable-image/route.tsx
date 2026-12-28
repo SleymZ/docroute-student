@@ -13,22 +13,25 @@ import { catalogFor } from "@/i18n/server";
 import { translateText } from "@/i18n/translate";
 import { getAdmissionDate } from "@/lib/admission-date";
 import { pigmentOf, sillThing } from "@/lib/house";
-import { lineWidth } from "@/lib/open-windows";
+import { lineWidth } from "@/lib/line-width";
+import { STREET_HEIGHT, streetHouses } from "@/lib/street";
 import { fullDay, stopDate } from "@/lib/timetable-format";
 import { buildTimetable, parseTimetableQuery, type Stop, type Timetable } from "@/lib/timetable";
 
-// The house as a picture: the preview of a shared link (1200×630) and a
+// The site as a picture: the preview of a shared link (1200×630) and a
 // poster for a phone story (1080×1920, ?size=story). With answers it is the
-// visitor's floor by day, one window for every paper; without them the house
-// at night with its lights on. Nothing is stored. The wall is plain paint:
-// plaster would make the file too heavy for some messengers.
+// visitor's wall, one window for every paper; without them the street of the
+// home page. Nothing is stored. The wall is plain paint: plaster would make
+// the file too heavy for some messengers.
 
 export const runtime = "nodejs";
 
-const INK = "#0f1a3f";
-const LAMP = "#fff0d4";
+const INK = "#17213a";
+/** Letters on dark timber and brick (Street.module.css). */
+const LIGHT = "#fff4e2";
+const SKY = "linear-gradient(#bdd4e4, #e3ecf0 62%)";
 const ENAMEL = "#153e9e";
-const CORAL = "#ff795f";
+const CORAL = "#d4502f";
 /** Height of a window for its width; the balcony is wider than tall. */
 const TALL = 619 / 420;
 const BALCONY = 914 / 1240;
@@ -54,16 +57,13 @@ export async function GET(request: NextRequest) {
   const today = getAdmissionDate();
   const timetable = buildTimetable(parseTimetableQuery(params, today, { from: "ZZ", anyPassport: true }), today);
 
-  const scene =
-    answered && timetable.kind !== "blocked"
-      ? await floor({ timetable, t, locale, story })
-      : { night: true, wall: pigmentOf("SK")[1], body: await cover({ t, story }) };
-  const [cornice, latin6, latin8, cyrillic6, cyrillic8] = await Promise.all([
-    picture(scene.night ? "cornice-night" : "cornice-day"),
-    ...["latin-600", "latin-800", "cyrillic-600", "cyrillic-800"].map(font),
-  ]);
+  const wall = answered && timetable.kind !== "blocked";
+  const scene = wall ? await floor({ timetable, t, locale, story }) : <Cover t={t} story={story} />;
+  const street = wall ? null : await picture(story ? "street-near" : "street");
+  const [latin6, latin8, cyrillic6, cyrillic8] = await Promise.all(
+    ["latin-600", "latin-800", "cyrillic-600", "cyrillic-800"].map(font),
+  );
   const [width, height] = story ? [1080, 1920] : [1200, 630];
-  const tile = story ? 160 : 108;
 
   return new ImageResponse(
     (
@@ -75,29 +75,18 @@ export async function GET(request: NextRequest) {
           width: "100%",
           height: "100%",
           // A story keeps its first and last tenth for the app's own buttons.
-          padding: story ? "236px 60px 226px" : "74px 52px 30px",
-          background: scene.wall,
-          color: scene.night ? LAMP : INK,
+          padding: story ? "226px 60px 226px" : "30px 52px 26px",
+          background: wall ? pigmentOf(timetable.query.to)[0] : SKY,
+          color: INK,
           fontFamily: "Commissioner, CommissionerCyrillic",
           fontWeight: 600,
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            display: "flex",
-            width,
-            height: Math.round((tile * 442) / 480),
-            backgroundImage: `url(${cornice})`,
-            backgroundSize: `${tile}px ${Math.round((tile * 442) / 480)}px`,
-            backgroundRepeat: "repeat-x",
-          }}
-        />
-        {scene.body}
-        <div style={{ display: "flex", flexGrow: 1 }} />
         <Brand story={story} t={t} />
+        {scene}
+        {/* Straight on the picture: a part inside another part would start
+            where that one starts, not at the edge. */}
+        {street ? <Street src={street} story={story} t={t} /> : null}
       </div>
     ),
     {
@@ -117,28 +106,55 @@ export async function GET(request: NextRequest) {
   );
 }
 
-/* ------------------------------------------------- the house at night */
+/* --------------------------------------------- the street of the home page */
 
-async function cover({ t, story }: { t: Translate; story: boolean }) {
-  const flats = ["00", "13", "10", "15", "17", "05"];
-  const pictures = await Promise.all(flats.map((flat) => picture(`flat-${flat}`)));
-  const wide = story ? 270 : 164;
+function Cover({ t, story }: { t: Translate; story: boolean }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
-      <Lettering text={t("Move to Europe on time")} room={story ? 960 : 1096} largest={story ? 150 : 120} lines={story ? 3 : 1} />
-      <div style={{ display: "flex", marginTop: story ? 34 : 6, fontSize: story ? 44 : 32, lineHeight: 1.3 }}>
-        {t("Passport, country, date: you get the day for every document.")}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", rowGap: 48, marginTop: story ? 60 : 24 }}>
-        {pictures.map((src, index) => (
-          <Pane key={flats[index]} src={src} width={wide} height={Math.round(wide * TALL)} />
-        ))}
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", marginTop: story ? 60 : 10 }}>
+      <Lettering text={t("Find your window to Europe")} room={story ? 960 : 1096} largest={story ? 150 : 72} lines={story ? 3 : 1} />
+      {story ? (
+        <div style={{ display: "flex", marginTop: 30, fontSize: 44, lineHeight: 1.3 }}>
+          {t("Passport, country, date: you get the day for every document.")}
+        </div>
+      ) : null}
     </div>
   );
 }
 
-/* ------------------------------------------- the visitor's own floor */
+function Street({ src, story, t }: { src: string; story: boolean; t: Translate }) {
+  const houses = streetHouses().slice(0, story ? 4 : 7);
+  const wide = story ? 1080 : 1200;
+  const metre = wide / houses.reduce((sum, item) => sum + item.width, 0);
+  const tall = Math.round(STREET_HEIGHT * metre);
+  // On the wide picture the road is cut off: the roofs stay clear of the words.
+  const top = story ? 1920 - tall : 630 - Math.round(tall * 0.945);
+  return (
+    <div style={{ position: "absolute", top, left: 0, display: "flex", width: wide, height: tall }}>
+      <Pane src={src} width={wide} height={tall} />
+      {houses.map((item, index) => (
+        <div
+          key={item.code}
+          style={{
+            position: "absolute",
+            top: (tall * item.sign) / 100 - metre * 0.42,
+            left: houses.slice(0, index).reduce((sum, { width }) => sum + width, 0) * metre,
+            display: "flex",
+            justifyContent: "center",
+            width: item.width * metre,
+            color: item.code === "CH" || item.code === "NL" ? LIGHT : INK,
+            fontSize: metre * 0.62,
+            fontWeight: 800,
+            letterSpacing: "-0.01em",
+          }}
+        >
+          {t(item.name)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------- the wall of one's own plan */
 
 /** The steps that fit: the ones before the move, the move, and as many after
  *  it as there are free places in the last row. */
@@ -157,14 +173,14 @@ async function floor({ timetable, t, locale, story }: { timetable: Timetable; t:
   const stops = pickStops(timetable.stops, story && early > 5 ? 9 : 6);
   const pictures = await Promise.all(stops.map((stop) => picture(stop.kind === "arrival" ? "arrive" : `step-${sillThing(stop)}`)));
   const crowded = story ? stops.length > 6 : stops.length > 5;
-  const wide = story ? (crowded ? 190 : 244) : crowded ? 134 : 146;
+  const wide = story ? (crowded ? 196 : 268) : crowded ? 140 : 156;
   const tall = Math.round(wide * TALL);
   const cell = story ? 304 : crowded ? 164 : 196;
   const balcony = story ? 304 : crowded ? 236 : 280;
   const names = `${t(timetable.fromName)} – ${t(timetable.toName)}`;
-  const body = (
-    <div style={{ display: "flex", flexDirection: "column" }}>
-      <Lettering text={names} room={story ? 960 : 1096} largest={story ? 112 : 84} lines={story ? 2 : 1} />
+  return (
+    <div style={{ display: "flex", flexDirection: "column", marginTop: story ? 56 : 24 }}>
+      <Lettering text={names} room={story ? 960 : 1096} largest={story ? 120 : 98} lines={story ? 2 : 1} />
       <div style={{ display: "flex", marginTop: story ? 16 : 4, fontSize: story ? 44 : 31, lineHeight: 1.25 }}>
         {`${t(purposeNames[query.purpose])}, ${fullDay(query.on, locale)}`}
       </div>
@@ -173,8 +189,8 @@ async function floor({ timetable, t, locale, story }: { timetable: Timetable; t:
           display: "flex",
           flexWrap: story ? "wrap" : "nowrap",
           columnGap: story ? 24 : 8,
-          rowGap: crowded ? 22 : 54,
-          marginTop: story ? 44 : 14,
+          rowGap: crowded ? 28 : 60,
+          marginTop: story ? 52 : 26,
         }}
       >
         {stops.map((stop, index) => {
@@ -215,7 +231,6 @@ async function floor({ timetable, t, locale, story }: { timetable: Timetable; t:
       </div>
     </div>
   );
-  return { night: false, wall: pigmentOf(query.to)[0], body };
 }
 
 /* ------------------------------------------------------------- pieces */
@@ -259,34 +274,21 @@ function Plate({ children, size, lift }: { children: ReactNode; size: number; li
   );
 }
 
+/** The first line, like the header of the site. */
 function Brand({ story, t }: { story: boolean; t: Translate }) {
-  const mark = story ? 76 : 42;
+  const mark = story ? 76 : 46;
   return (
-    <div style={{ display: "flex", padding: story ? 7 : 4, borderRadius: 16, background: ENAMEL }}>
-      <div
-        style={{
-          display: "flex",
-          flexGrow: 1,
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: story ? "18px 30px" : "5px 20px",
-          border: "2px solid #ffffff",
-          borderRadius: 12,
-          color: "#ffffff",
-          fontSize: story ? 38 : 27,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <svg width={mark} height={mark} viewBox="0 0 100 100" style={{ marginRight: 14 }}>
-            <path d={logoRingPath} fill="none" stroke="#ffffff" strokeWidth="5.5" strokeLinecap="round" />
-            <path d={logoEuropePath} fill={CORAL} />
-            <path d={logoSwooshPath} fill={CORAL} />
-            <path d={logoPlanePath} transform={logoPlaneTransform} fill="#ffffff" />
-          </svg>
-          <span style={{ fontWeight: 800 }}>docroute.app</span>
-        </div>
-        <span>{t("Free, without an account")}</span>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: story ? 38 : 25 }}>
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <svg width={mark} height={mark} viewBox="0 0 100 100" style={{ marginRight: story ? 18 : 11 }}>
+          <path d={logoRingPath} fill="none" stroke={INK} strokeWidth="5.5" strokeLinecap="round" />
+          <path d={logoEuropePath} fill={CORAL} />
+          <path d={logoSwooshPath} fill={CORAL} />
+          <path d={logoPlanePath} transform={logoPlaneTransform} fill={INK} />
+        </svg>
+        <span style={{ fontWeight: 800 }}>docroute.app</span>
       </div>
+      <span>{t("Free, without an account")}</span>
     </div>
   );
 }

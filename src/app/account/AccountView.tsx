@@ -113,7 +113,6 @@ export function AccountView({
       <div className={`wall ${styles.front}`} style={paint("SK")}>
         <ProfileHero userId={userId} initialProfile={publicProfile} account={account} />
       </div>
-      <div className="belt" aria-hidden="true" />
 
       <div className={styles.page}>
         <section className={styles.plans} aria-labelledby="plans-title">

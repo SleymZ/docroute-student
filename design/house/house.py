@@ -1061,12 +1061,13 @@ def outside(kind):
     links.new(ramp.outputs[0], back.inputs["Color"])
     stops = ramp.color_ramp.elements
     if kind == "night":
-        stops[0].color, stops[0].position = rgb("#8a6a8f"), 0.0
-        stops[1].color, stops[1].position = rgb("#1d3a86"), 0.55
-        mid = stops.new(0.16)
-        mid.color = rgb("#4d62ad")
-        back.inputs["Strength"].default_value = 0.42
-        light("moon", "SUN", (0, 0, 0), 0.22, "#a9c0ff", size=0.25, rot=(math.radians(52), 0, math.radians(-34)))
+        # The same half hour after sunset as in street.py.
+        stops[0].color, stops[0].position = rgb("#9c94a4"), 0.0
+        stops[1].color, stops[1].position = rgb("#3f66a4"), 0.6
+        mid = stops.new(0.14)
+        mid.color = rgb("#7088b8")
+        back.inputs["Strength"].default_value = 0.36
+        light("moon", "SUN", (0, 0, 0), 0.08, "#c9d3ea", size=0.25, rot=(math.radians(52), 0, math.radians(-34)))
     else:
         stops[0].color, stops[0].position = rgb("#dfe9f2"), 0.0
         stops[1].color, stops[1].position = rgb("#5b9be0"), 0.6
@@ -1221,6 +1222,57 @@ def c_half(n):
 CLOSED = [c_curtains, c_blind, c_dark, c_half]
 
 
+
+def portraits(x, y, z):
+    """Two passport photos, one a little in front of the other."""
+    skin, hair, coat = material("ph-skin", "#d8a888"), material("ph-hair", "#2a1d1a"), material("ph-body", "#24508f")
+    for dx, dy, dz, turn, lean in ((0.115, 0.055, 0.0, -7, -13), (-0.095, -0.03, 0.0, 6, -15)):
+        root = bpy.data.objects.new("portrait", None)
+        bpy.context.collection.objects.link(root)
+        root.location = (x + dx, y + dy, z + 0.004)
+        root.rotation_euler = (math.radians(lean), 0, math.radians(turn))
+        w, h = 0.27, 0.35
+        parts = [
+            box("print", -w / 2, w / 2, 0, 0.006, 0, h, material("print", "#fdfbf5", rough=0.35, coat=0.3), bevel=0.002),
+            box("print-bg", -w / 2 + 0.018, w / 2 - 0.018, -0.002, 0.002, 0.018, h - 0.018, material("print-bg", "#cfdfe8", rough=0.6)),
+            ball("po-body", (0, -0.002, 0.052), 0.098, coat, scale=(1.0, 0.05, 0.92), sub=4),
+            ball("po-neck", (0, -0.004, 0.142), 0.030, skin, scale=(0.9, 0.12, 1.3)),
+            ball("po-hair", (0, -0.003, 0.226), 0.066, hair, scale=(0.98, 0.06, 1.05), sub=4),
+            ball("po-head", (0, -0.006, 0.208), 0.056, skin, scale=(0.88, 0.10, 1.10), sub=4),
+        ]
+        # The shoulders end at the edge of the print.
+        parts.append(box("print-foot", -w / 2, w / 2, -0.0075, 0.002, 0, 0.018, material("print", "#fdfbf5", rough=0.35, coat=0.3)))
+        for part in parts:
+            part.parent = root
+
+
+def coins(x, y, z, count=5, r=0.062, seed=4):
+    rng = random.Random(seed)
+    gold = material("coin", "#f0b542", rough=0.25, metal=0.8)
+    for i in range(count):
+        lathe("coin", [(0, 0), (r, 0), (r + 0.001, 0.003), (r + 0.001, 0.014), (r - 0.002, 0.017), (r - 0.010, 0.017), (r - 0.012, 0.014), (0, 0.014)], gold,
+              at=(x + rng.uniform(-0.005, 0.005), y + rng.uniform(-0.004, 0.004), z + i * 0.0172), steps=48)
+
+
+def envelope(x, y, z):
+    root = bpy.data.objects.new("envelope", None)
+    bpy.context.collection.objects.link(root)
+    root.location = (x, y, z + 0.004)
+    root.rotation_euler = (math.radians(-14), 0, math.radians(3))
+    w, h = 0.48, 0.32
+    cover, flap = material("envelope", "#f7efdc", rough=0.85), material("envelope-flap", "#efe3c8", rough=0.85)
+    parts = [
+        box("envelope", -w / 2, w / 2, 0, 0.012, 0, h, cover, bevel=0.004),
+        plate("envelope-flap", [(-w / 2 + 0.004, h - 0.002), (w / 2 - 0.004, h - 0.002), (0.018, h * 0.42), (-0.018, h * 0.42)], -0.007, 0.007, flap, bevel=0.002, handles="VECTOR"),
+    ]
+    seal = lathe("wax", [(0, 0), (0.044, 0), (0.047, 0.006), (0.040, 0.012), (0.030, 0.012), (0.027, 0.008), (0, 0.008)], material("wax", "#c4421e", rough=0.4, coat=0.4), steps=40)
+    seal.rotation_euler = (math.pi / 2, 0, 0)
+    seal.location = (0, -0.008, h * 0.45)
+    parts.append(seal)
+    for part in parts:
+        part.parent = root
+
+
 # The steps of a move. The things stand on the sill, a little larger than life.
 
 def larger(things, k):
@@ -1304,11 +1356,21 @@ def s_money():
 def s_online():
     laptop(0.0, -0.02, 0.0)
 
+def s_photos():
+    portraits(0.0, 0.0, 0.0)
+
+def s_fee():
+    paper(-0.10, stamp=None, w=0.30, h=0.50, title="#2f6d5a", y=0.04, turn=3); coins(0.17, -0.05, 0.0, 6); coins(0.29, -0.01, 0.0, 3, seed=9)
+
+def s_letter():
+    envelope(0.0, 0.0, 0.0)
+
 STEPS = {
     "apply": (s_apply, "#e8b565", 1.65), "entrance": (s_entrance, "#7fb0a2", 1.65), "record": (s_record, "#d98a5c", 1.6), "legalise": (s_legalise, "#e6c27a", 1.6),
     "file": (s_file, "#8fae7c", 1.6), "report": (s_report, "#7f9fc6", 1.42), "insurance": (s_insurance, "#8aa9cf", 1.12), "medical": (s_medical, "#e3a58f", 1.65),
     "vacancy": (s_vacancy, "#7d9cc0", 1.75), "contract": (s_contract, "#e8b565", 1.5), "setup": (s_setup, "#a9b98a", 1.5), "civil": (s_civil, "#e2c08c", 1.42),
     "card": (s_card, "#7fb0a2", 1.65), "official": (s_official, "#dba06a", 1.6), "money": (s_money, "#8aa9cf", 1.75), "online": (s_online, "#d98a5c", 1.55),
+    "photos": (s_photos, "#e2c08c", 1.55), "fee": (s_fee, "#8fae7c", 1.5), "letter": (s_letter, "#7f9fc6", 1.6),
 }
 
 
@@ -1639,10 +1701,11 @@ def chimney(x, z, y, brick="#b4583f"):
 
 
 def gable(country, kind):
-    on = kind == "night"
+    # The attic of the house on /check is dark until every paper is ready.
+    on = kind == "night" and "--attic-dark" not in ARGS
     outside(kind)
     gable_wall(country)
-    if on:
+    if kind == "night":
         street_lamp(95)
     trim = material("stucco", "#f3efe6", rough=0.85, bump=0.2, bump_scale=60)
     line = OUTLINES.get(country)
@@ -1898,7 +1961,8 @@ if __name__ == "__main__":
             for country in GABLES:
                 if only and only != country: continue
                 more = dict(GABLE)
-                shoot(os.path.join(out, f"gable-{kind}-{country.lower()}.png"), lambda: gable(country, kind), kind, width, samples, **more)
+                attic = "-dark" if "--attic-dark" in ARGS else ""
+                shoot(os.path.join(out, f"gable-{kind}-{country.lower()}{attic}.png"), lambda: gable(country, kind), kind, width, samples, **more)
                 if "--plain" in ARGS: continue
                 HOLDOUT = False
                 shoot(os.path.join(out, f"shade-{kind}-gable-{country.lower()}-with.png"), lambda: gable(country, kind), kind, width, samples, **more)

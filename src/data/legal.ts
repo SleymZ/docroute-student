@@ -31,8 +31,8 @@ export const legalInfo = {
   minimumAccountAge: 16,
   /** Date the current versions of the documents take effect. */
   termsUpdated: "2026-12-23",
-  privacyUpdated: "2026-12-23",
-  cookiesUpdated: "2026-12-07",
+  privacyUpdated: "2026-12-28",
+  cookiesUpdated: "2026-12-28",
   /** Slovak data protection authority, where anyone can complain. */
   supervisoryAuthority: {
     name: "Office for Personal Data Protection of the Slovak Republic (Úrad na ochranu osobných údajov SR)",
@@ -95,6 +95,13 @@ export const browserStorageItems = [
     purpose:
       "Remembers universities you saved and route tasks you ticked off, on this device, when you are not signed in.",
     duration: "Until you clear site data or sign in (then moved to your account)",
+  },
+  {
+    name: "docroute:papers",
+    kind: "Local storage",
+    purpose:
+      "Remembers the papers you ticked and their dates on the paper check, on this device only. They are never sent to us.",
+    duration: "Until you clear them on that page or clear site data",
   },
   {
     name: "docroute-cookie-consent",

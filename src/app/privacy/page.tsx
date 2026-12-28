@@ -57,7 +57,7 @@ const dataRows = [
     kept: "Until you delete it or your account. Stories and comments we decline or hide stay visible only to you until you delete them. Comments you wrote on a story are removed when its author deletes the story.",
   },
   {
-    what: "Answers to route questions and your move date while you build a route. These live in the page address (URL) and on your device; we save them in our database only when you confirm the route as My route (see above). On the home page a passport is preselected from the country of your internet connection, which our host adds to the request; it is not stored and you can change it.",
+    what: "Answers to route questions and your move date while you build a route. These live in the page address (URL) and on your device; we save them in our database only when you confirm the route as My route (see above). On the home page a passport is preselected from the country of your internet connection, which our host adds to the request; it is not stored and you can change it. The paper check preselects it the same way. The papers you tick there stay on your device.",
     why: "So the route can be built, reopened and shared as a link.",
     basis: "Contract (Art. 6(1)(b)).",
     kept: "Not stored by us, apart from technical logs below.",
@@ -69,7 +69,7 @@ const dataRows = [
     kept: `Until we send that one email, until you withdraw, or at most ${WAITLIST_MAX_MONTHS} months after you joined, whichever comes first. Then deleted.`,
   },
   {
-    what: "Feedback you send with the feedback form: a rating from 1 to 5 and/or your text, the page address without the part after \u201c?\u201d, and the time. We do not ask who you are; please do not write personal details.",
+    what: "Feedback you send with the feedback form: a rating from 1 to 5 and/or your text, the page address without the part after \u201c?\u201d, and the time. We do not ask who you are; please do not write personal details. If you tell us what the paper check is worth to you, we store the price, the country and the purpose the same way.",
     why: "To find mistakes and improve DocRoute.",
     basis: "Legitimate interest in improving the service (Art. 6(1)(f)).",
     kept: `At most ${FEEDBACK_KEEP_MONTHS} months.`,
@@ -123,7 +123,7 @@ const processors = [
   },
   {
     name: "Wikimedia Foundation",
-    role: "University and country photos are loaded from upload.wikimedia.org, so your browser sends your IP address to Wikimedia when it shows a photo. No account data is shared.",
+    role: "Photos of universities are loaded from Wikimedia (wikimedia.org), so your browser sends your IP address to Wikimedia when it shows a photo. No account data is shared.",
     link: "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy",
   },
 ];
