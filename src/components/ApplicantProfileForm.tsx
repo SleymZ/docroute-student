@@ -11,7 +11,6 @@ import {
   Check,
   GraduationCap,
   Plus,
-  ShieldCheck,
   Trash2,
 } from "lucide-react";
 
@@ -500,9 +499,7 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
     return (
       <>
         <PageHead country={countryCode} thing="apply">
-          <h1>
-            A few questions, then your <span>universities.</span>
-          </h1>
+          <h1>A few questions, then your universities</h1>
           <p>
             Enough to show which programmes fit and what you still need.
             Grades, certificates and other languages can wait for the full
@@ -628,30 +625,27 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
             </section>
 
             <footer className={styles.submitDock}>
-              <div>
-                <ShieldCheck size={21} aria-hidden="true" />
-                <p>
-                  <strong>Want an exact check?</strong>
-                  <span>
-                    Add grades, certificates and every language you know in the{" "}
-                    <button type="button" className={styles.quickSwitch} onClick={() => {
-                        setError("");
-                        setLanguages(mergeQuickLanguages());
-                        setCurrentResidenceStatus((current) =>
-                          citizenship ? quickResidenceStatus(citizenship, current) : current,
-                        );
-                        setMode("full");
-                      }}>
-                      full profile
-                    </button>
-                    .
-                  </span>
-                </p>
-              </div>
-
-              <button type="submit">
+              <button type="submit" className="primary-button">
                 Show my universities
               </button>
+              <p>
+                For an exact check, add grades, certificates and every language you know in the{" "}
+                <button
+                  type="button"
+                  className={styles.quickSwitch}
+                  onClick={() => {
+                    setError("");
+                    setLanguages(mergeQuickLanguages());
+                    setCurrentResidenceStatus((current) =>
+                      citizenship ? quickResidenceStatus(citizenship, current) : current,
+                    );
+                    setMode("full");
+                  }}
+                >
+                  full profile
+                </button>
+                .
+              </p>
             </footer>
 
             {error && (
@@ -1132,20 +1126,10 @@ function ApplicantProfileFields({ initialProfile }: { initialProfile: ApplicantP
           </section>
 
           <footer className={styles.submitDock}>
-            <div>
-              <ShieldCheck size={21} aria-hidden="true" />
-              <p>
-                <strong>Evidence-first matching</strong>
-                <span>
-                  We show conditions and missing information — never a made-up
-                  match percentage.
-                </span>
-              </p>
-            </div>
-
-            <button type="submit">
+            <button type="submit" className="primary-button">
               Build my university matches
             </button>
+            <p>We show what fits and what is missing, never a made-up percentage.</p>
           </footer>
 
           {error && (

@@ -408,7 +408,7 @@ const atWork: CountryGuide = {
         "A university degree of at least 3 years (or 3 years' IT experience), a job offer that matches it and at least €55,678 gross a year (2026). Valid 24 months for that employer.",
       keyFacts: [
         { label: "Salary", value: "At least €55,678 gross a year (2026)" },
-        { label: "Fee", value: "€218" },
+        { label: "Fee", value: "€218 when you apply" },
         { label: "Validity", value: "24 months, specific employer" },
       ],
       stages: [
@@ -462,7 +462,7 @@ const atWork: CountryGuide = {
         "Completed vocational training in a listed shortage occupation, a binding job offer at the collective-agreement wage or more, and at least 55 of 90 points. Valid 24 months for that employer.",
       keyFacts: [
         { label: "Points", value: "55 of 90 (+5 for English-speaking employers)" },
-        { label: "Fee", value: "€218" },
+        { label: "Fee", value: "€218 when you apply" },
         { label: "Validity", value: "24 months, named employer" },
       ],
       stages: [
@@ -525,7 +525,7 @@ const atFamily: CountryGuide = {
       keyFacts: [
         { label: "Title", value: "Red-White-Red Card plus" },
         { label: "Quota", value: "None" },
-        { label: "Fee", value: "€218" },
+        { label: "Fee", value: "€218 when you apply" },
         { label: "Income", value: atIncomeFact },
       ],
       stages: [
@@ -555,7 +555,7 @@ const atFamily: CountryGuide = {
       keyFacts: [
         { label: "Title", value: "Settlement Permit (quota)" },
         { label: "German", value: "A1 before the first application" },
-        { label: "Fee", value: "€218" },
+        { label: "Fee", value: "€218 when you apply" },
         { label: "Income", value: atIncomeFact },
       ],
       stages: [

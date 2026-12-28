@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz } from "@/components/match/CountryMatchQuiz";
@@ -16,7 +15,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { saveMatchAnswers } from "./actions";
 
-import accountStyles from "../account/AccountPage.module.css";
+import page from "@/components/page/Page.module.css";
 import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/match/CountryMatch.module.css";
 
@@ -82,52 +81,57 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     const justSignedUp = Boolean(userId) && first(query.save) === "1";
     const saveFailed = first(query.error) === "save";
     const result = computeCountryMatch(answers);
+    const save = (
+      <section className={page.next}>
+        <div>
+          <h2>{justSignedUp ? "Your account is ready" : "Keep these three countries"}</h2>
+          <p>
+            {justSignedUp
+              ? "Save these three countries to your profile, so your route starts filled in."
+              : "Free account, email or Google. Your answers move to your profile, so your route starts filled in. Until then nothing is stored."}
+          </p>
+          {saveFailed && (
+            <p className={styles.saveError} role="alert">
+              We could not save your answers. Please try again in a moment.
+            </p>
+          )}
+        </div>
+        {userId ? (
+          <form action={saveMatchAnswers}>
+            <input type="hidden" name="a" value={encoded} />
+            <button type="submit" className={justSignedUp ? "primary-button" : "secondary-button"}>
+              Save to my profile
+            </button>
+          </form>
+        ) : (
+          <Link href={signUpHref(saveTarget)} className="secondary-button">
+            Save my countries
+          </Link>
+        )}
+      </section>
+    );
     return (
       <main>
         <Header />
-        <PageHead country="PL" thing="report">
-          <h1>
-            Your three EU <span>countries.</span>
-          </h1>
+        <PageHead country="PL" thing="official">
+          <h1>Your three EU countries</h1>
           <p>
-            One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
-            to see why and what to do next.
+            One where the move is easiest, one that fits how you want to live, and one that balances both.
           </p>
-          <Link href={`/match?edit=${encoded}`} className={styles.retake}>
-            <RotateCcw size={16} aria-hidden="true" />
+          <Link href={`/match?edit=${encoded}`} className="secondary-button">
             Change answers
           </Link>
         </PageHead>
-        <div className={`${accountStyles.page} ${styles.page}`}>
-          <section className={styles.savePanel} aria-label="Save">
-            <Bookmark size={22} aria-hidden="true" />
-            <div>
-              <strong>{justSignedUp ? "Your account is ready" : "Not saved yet"}</strong>
-              <p>
-                {justSignedUp
-                  ? "Save these three countries to your profile, so your route starts filled in."
-                  : "Free account, email or Google. Your answers move to your profile, so your route starts filled in. Until then nothing is stored."}
-              </p>
-              {saveFailed && (
-                <p className={styles.saveError} role="alert">
-                  We could not save your answers. Please try again in a moment.
-                </p>
-              )}
-            </div>
-            {userId ? (
-              <form action={saveMatchAnswers}>
-                <input type="hidden" name="a" value={encoded} />
-                <button type="submit" className={styles.primary}>
-                  Save to my profile
-                </button>
-              </form>
-            ) : (
-              <Link href={signUpHref(saveTarget)} className={styles.primary}>
-                Save my countries
-              </Link>
-            )}
-          </section>
-          <CountryMatchResults result={result} answers={answers} updatedAt={null} editHref={`/match?edit=${encoded}`} />
+        <div className={`page-container ${page.page}`}>
+          {/* Back from sign-up the person came to save. */}
+          {justSignedUp || saveFailed ? save : null}
+          <CountryMatchResults
+            result={result}
+            answers={answers}
+            updatedAt={null}
+            editHref={`/match?edit=${encoded}`}
+            save={justSignedUp || saveFailed ? null : save}
+          />
         </div>
       </main>
     );
@@ -136,49 +140,7 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
   return (
     <main>
       <Header />
-      <PageHead country="PL" thing="official">
-        <h1>
-          Where in the EU should you <span>move?</span>
-        </h1>
-        <p>
-          Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
-          countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
-        </p>
-        <p>No account needed. Your answers are not stored unless you choose to save them.</p>
-      </PageHead>
-      <div className={`${accountStyles.page} ${styles.page}`}>
-        <div className={styles.publicLayout}>
-          <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
-          <aside className={styles.publicAside} aria-label="What you get">
-            <ul>
-              <li>
-                <Compass size={20} aria-hidden="true" />
-                <span>
-                  <strong>Easiest to move to</strong>
-                  From your passport, your plan and the routes DocRoute checked on official websites.
-                </span>
-              </li>
-              <li>
-                <Sparkles size={20} aria-hidden="true" />
-                <span>
-                  <strong>Fits how you want to live</strong>
-                  Your answers compared with official Eurostat figures for every EU country.
-                </span>
-              </li>
-              <li>
-                <Scale size={20} aria-hidden="true" />
-                <span>
-                  <strong>Best all-round</strong>
-                  A third country that balances both.
-                </span>
-              </li>
-            </ul>
-            <p className={styles.asideNote}>
-              Each country says whether DocRoute has a checked route there or official links only.
-            </p>
-          </aside>
-        </div>
-      </div>
+      <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
     </main>
   );
 }

@@ -182,7 +182,7 @@ export function StoryCard({
           )}
           {href && (
             <Link href={href} className={styles.openStory}>
-              Open, like and comment
+              {story.status === "published" ? "Open, like and comment" : "Open the story"}
             </Link>
           )}
         </div>

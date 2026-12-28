@@ -87,9 +87,9 @@
 
 .filters [aria-current="page"],
 .filters [aria-pressed="true"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--background);
+  border-color: var(--enamel);
+  background: var(--enamel);
+  color: var(--enamel-ink);
 }
 
 @media (hover: hover) {
@@ -110,6 +110,45 @@
 
 .rows > li {
   border-bottom: 1px solid var(--border);
+}
+
+/* Rows of a name, what belongs to it and what one can do with it. */
+.facts {
+  width: 100%;
+  margin: 0;
+  border-top: 3px solid var(--rule);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px clamp(20px, 4vw, 56px);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+.facts dt {
+  font-weight: 650;
+}
+
+.facts dd {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.facts dd p {
+  margin: 0;
+}
+
+.facts dd a:not([class]) {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ------------------------------------------------- what to do next */
@@ -158,5 +197,14 @@
 
   .next {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .facts dd + dd {
+    margin-top: 8px;
   }
 }

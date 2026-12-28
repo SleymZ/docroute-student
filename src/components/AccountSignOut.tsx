@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import styles from "@/app/account/AccountPage.module.css";
 
 export function AccountSignOut() {
   const router = useRouter();
@@ -21,12 +19,11 @@ export function AccountSignOut() {
   return (
     <button
       type="button"
-      className={styles.signOut}
+      className="secondary-button"
       disabled={busy}
       onClick={signOut}
     >
-      <LogOut size={16} aria-hidden="true" />
-      {busy ? "Signing out..." : "Log out"}
+      {busy ? "Signing out…" : "Log out"}
     </button>
   );
 }

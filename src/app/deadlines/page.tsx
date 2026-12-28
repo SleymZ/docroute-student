@@ -180,6 +180,10 @@ export default async function DeadlinesPage({ searchParams }: PageProps) {
           </div>
         </nav>
 
+        {rows.some((row) => row.daysLeft <= SOON) ? (
+          <p className={page.lead}>A blue plate means that the last day is less than a month away.</p>
+        ) : null}
+
         {rows.length === 0 ? (
           <p className={page.lead}>No open deadlines for this filter. Try another country or field.</p>
         ) : (

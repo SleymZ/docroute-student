@@ -23,6 +23,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { citizenshipStage, isExistingResidentStatus } from "@/data/citizenship-notes";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
+import { StepsDone } from "@/components/StepsDone";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { WaitlistCta } from "@/components/WaitlistCta";
 import { applicantCountryOptions, citizenshipCountryOptions } from "@/data/applicant-countries";
@@ -370,7 +371,6 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
     stage.tasks.filter((task) => isActionableTask(task.status)),
   );
   const completedCount = actionable.filter((task) => completed.has(task.id)).length;
-  const progress = actionable.length ? Math.round((completedCount / actionable.length) * 100) : 100;
   const editParams = createCzechProfileSearchParams(profile);
   editParams.set("edit", "1");
   if (moveDate) editParams.set("move", moveDate);
@@ -425,7 +425,6 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
       <div className={styles.page}>
         <PrintNote asOfDate={asOfDate} />
         <PassportBadge citizenship={profile.citizenshipCountryCode} />
-        <ConfirmRoute title={title} purpose={profile.purpose === "work" ? "work" : "study"} countryCode="CZ" routeKey={routeKey} stepIds={actionable.map((task) => task.id)} />
         <PassportWarning citizenship={profile.citizenshipCountryCode} destination="CZ" residenceStatus={profile.currentResidenceStatus} />
 
         {route.procedure && (
@@ -598,28 +597,8 @@ export function CzechiaRouteScreen({ asOfDate }: { asOfDate: string }) {
               <p className={styles.sideHint}>No residence deadlines to plan for your answers.</p>
             )}
 
-            <div className={styles.progress}>
-              <div className={styles.progressLine}>
-                <span>
-                  {completedCount} of {actionable.length} steps done
-                </span>
-                <strong>{progress}%</strong>
-              </div>
-              <div className={styles.bar} aria-hidden="true">
-                <span style={{ width: `${progress}%` }} />
-              </div>
-              <p className={styles.sync} data-error={routeProgress.error ? "true" : undefined}>
-                {routeProgress.loading
-                  ? "Loading your progress…"
-                  : routeProgress.error
-                    ? "Sync is unavailable. Progress is still saved on this device."
-                    : routeProgress.syncing
-                      ? "Saving progress…"
-                      : routeProgress.signedIn
-                        ? "Progress syncs with your account."
-                        : "Progress is saved on this device."}
-              </p>
-            </div>
+            <StepsDone done={completedCount} total={actionable.length} progress={routeProgress} />
+            <ConfirmRoute name={title} purpose={profile.purpose === "work" ? "work" : "study"} countryCode="CZ" routeKey={routeKey} stepIds={actionable.map((task) => task.id)} />
           </aside>
         </div>
       </div>

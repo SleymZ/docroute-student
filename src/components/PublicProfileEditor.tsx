@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { Camera, ExternalLink, Trash2 } from "lucide-react";
+import { Camera } from "lucide-react";
 
 import { storyLimits, type PublicProfile } from "@/lib/stories";
 
@@ -9,6 +8,8 @@ import { Avatar } from "./Avatar";
 import { usePublicProfile } from "./usePublicProfile";
 import styles from "./Stories.module.css";
 
+/** The first story needs a name to stand beside it: this comes before the
+ *  form of the story (/stories/new). Later changes are made on /account. */
 export function PublicProfileEditor({
   userId,
   initialProfile,
@@ -34,17 +35,36 @@ export function PublicProfileEditor({
     changeAvatar,
     uploadAvatar,
     removeAvatar,
-  } = usePublicProfile(userId, initialProfile);
+  } = usePublicProfile(userId, initialProfile, false);
 
   return (
-    <section className={styles.panel} aria-labelledby="public-profile-heading">
+    <form
+      onSubmit={async (event) => {
+        // The form of the story comes in this place: show it from its start.
+        if (await saveProfile(event)) window.scrollTo({ top: 0 });
+      }}
+      className={styles.panel}
+      aria-labelledby="public-profile-heading"
+    >
       <div>
-        <h2 id="public-profile-heading">Public profile</h2>
+        <h2 id="public-profile-heading">First, the name beside your story</h2>
         <p className={styles.panelLead}>
-          Shown next to the stories you share. Everyone can see your name,
-          photo and the text below; your email and applicant data stay private.
+          Everyone can see it, together with the photo and the words about you. Your email stays private.
         </p>
       </div>
+
+      <label className={styles.field}>
+        <span>Name</span>
+        <input
+          ref={nameRef}
+          value={displayName}
+          onChange={(event) => setDisplayName(event.target.value)}
+          maxLength={storyLimits.displayName.max}
+          autoComplete="nickname"
+          placeholder="A first name or nickname"
+          required
+        />
+      </label>
 
       <div
         className={styles.avatarRow}
@@ -89,79 +109,45 @@ export function PublicProfileEditor({
               aria-label="Choose a profile photo"
               tabIndex={-1}
             />
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={openPicker}
-              disabled={busy !== null}
-            >
-              <Camera size={16} aria-hidden="true" />
+            <button type="button" className="secondary-button" onClick={openPicker} disabled={busy !== null}>
               {busy === "avatar" ? "Uploading…" : profile?.avatar_path ? "Change photo" : "Add photo"}
             </button>
             {profile?.avatar_path && (
-              <button
-                type="button"
-                className={styles.danger}
-                onClick={removeAvatar}
-                disabled={busy !== null}
-              >
-                <Trash2 size={16} aria-hidden="true" />
+              <button type="button" className={styles.danger} onClick={removeAvatar} disabled={busy !== null}>
                 Remove photo
               </button>
             )}
           </div>
           <small className={styles.panelLead}>
-            JPG, PNG or WebP up to 10 MB, or drag a picture here. It is cropped
-            to a square, resized and stripped of location data.
-            {!profile && " Type your public name below first; it is saved with the photo."}
+            If you like. JPG, PNG or WebP up to 10 MB; we cut it to a square and remove the place it was taken.
           </small>
         </div>
       </div>
 
-      <form onSubmit={saveProfile} className={styles.form}>
-        <label className={styles.field}>
-          <span>Name shown publicly</span>
-          <input
-            ref={nameRef}
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            maxLength={storyLimits.displayName.max}
-            autoComplete="nickname"
-            required
-          />
-          <small>A first name or nickname is enough. Do not use your email.</small>
-        </label>
-        <label className={styles.field}>
-          <span>About you (optional)</span>
-          <textarea
-            value={bio}
-            onChange={(event) => setBio(event.target.value)}
-            maxLength={storyLimits.bio.max}
-            style={{ minHeight: 90 }}
-          />
-          <small>{bio.trim().length}/{storyLimits.bio.max}</small>
-        </label>
-        <div className={styles.actions}>
-          <button type="submit" className={styles.primary} disabled={busy !== null}>
-            {busy === "save" ? "Saving…" : "Save public profile"}
-          </button>
-          {profile && (
-            <Link href={`/u/${userId}`} className={styles.secondary}>
-              <ExternalLink size={16} aria-hidden="true" />
-              View public page
-            </Link>
-          )}
-          <Link href="/stories/new" className={styles.secondary}>
-            Share your story
-          </Link>
-        </div>
-      </form>
+      <label className={styles.field}>
+        <span>About you (optional)</span>
+        <textarea
+          value={bio}
+          onChange={(event) => setBio(event.target.value)}
+          maxLength={storyLimits.bio.max}
+          style={{ minHeight: 90 }}
+        />
+        <small>
+          {bio.trim().length}/{storyLimits.bio.max}
+        </small>
+      </label>
+
+      <div className={styles.actions}>
+        <button type="submit" className="primary-button" disabled={busy !== null}>
+          {busy === "save" ? "Saving…" : "Save and write the story"}
+        </button>
+      </div>
 
       {message && (
         <p className={styles.message} data-tone={message.tone} role="status">
           {message.text}
         </p>
       )}
-    </section>
+    </form>
   );
 }

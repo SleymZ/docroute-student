@@ -1,243 +1,320 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  CircleDashed,
-  Mail,
-  ShieldCheck,
-} from "lucide-react";
 
 import { AccountDataControls } from "@/components/AccountDataControls";
 import { AccountSignOut } from "@/components/AccountSignOut";
+import { ClosingList } from "@/components/ClosingList";
 import { Header } from "@/components/Header";
-import { HouseWindow } from "@/components/house/HouseWindow";
+import { Act, Place, Places } from "@/components/house/Places";
+import { purposeThings, roleLabels } from "@/components/match/labels";
+import page from "@/components/page/Page.module.css";
 import { ProfileHero } from "@/components/ProfileHero";
-import catalog from "@/data/universities.json";
+import { regionName } from "@/data/region-names";
 import { verifiedPrograms } from "@/data/verified-programs";
-import { getAdmissionDate } from "@/lib/admission-date";
+import type { Locale } from "@/i18n/config";
+import type { RoutePurpose } from "@/lib/confirmed-route";
+import { computeCountryMatch } from "@/lib/country-match";
+import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { flagSrc } from "@/lib/flags";
-import { paint, type SillThing } from "@/lib/house";
+import { paint } from "@/lib/house";
 import { matchPrograms } from "@/lib/match-programs";
 import { formatDegreeLevel } from "@/lib/profile-options";
 import { createProfileSearchParams } from "@/lib/profile-query";
 import type { PublicProfile } from "@/lib/stories";
+import type { SavedMoveProfile } from "@/lib/supabase/move-profile";
 import type { ApplicantProfile } from "@/types/admission";
 
 import styles from "./AccountPage.module.css";
 
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+/** What the account keeps, nothing yet, or an answer that did not come. */
+type Kept<T> = T | null | "failed";
 
-function countryName(code: string) {
-  if (code === "ZZ") return "Other country";
-  return (
-    catalog.universities.find((university) => university.countryCode === code)
-      ?.country ??
-    regionNames.of(code) ??
-    code
-  );
-}
+export type KeptRoute = {
+  title: string;
+  href: string;
+  countryCode: string;
+  purpose: RoutePurpose;
+  done: number;
+  total: number;
+};
 
-function CountryValue({ code }: { code: string }) {
-  return (
-    <span className={styles.countryValue}>
-      {code !== "ZZ" && (
-        <Image
-          src={flagSrc(code)}
-          alt=""
-          width={20}
-          height={15}
-          unoptimized
-        />
-      )}
-      {countryName(code)}
-    </span>
-  );
-}
+export type SavedUniversity = { id: string; name: string; countryCode: string };
 
-/** A card of the page with its own small window. */
-function CardWindow({ thing }: { thing: SillThing }) {
-  return (
-    <span className={`painted ${styles.cardWindow}`} style={paint("CZ")}>
-      <HouseWindow set="step" name={thing} sizes="96px" />
-    </span>
-  );
-}
-
-export type SavedUniversity = { id: string; name: string; country: string; countryCode: string };
+const failedText = "Could not be loaded. Reload the page in a moment; nothing has been deleted.";
 
 /**
- * /account (owner request 2026-12-07): the person first — photo, name and a
- * few words about them — then their plans. The country match is open to
- * every purpose; the university (applicant) profile is one optional card,
- * because not everyone who makes a profile is applying to a university.
+ * /account (owner request 2026-12-07): the person first, then their plans.
+ * What an account keeps stands on the same wall as four windows, lit where
+ * there is something in them. The university (applicant) profile is one
+ * optional window, because not everyone who makes a profile is applying to
+ * a university.
  */
 export function AccountView({
   userId,
   email,
   planLine,
   publicProfile,
-  moveCard,
+  route,
+  moveProfile,
   studyProfile,
-  studyProfileError,
+  stories,
   savedUniversities,
-  savedAvailable,
+  today,
+  locale,
 }: {
   userId: string;
   email: string;
   planLine: ReactNode;
   publicProfile: PublicProfile | null;
-  moveCard: ReactNode;
-  studyProfile: ApplicantProfile | null;
-  studyProfileError: boolean;
-  savedUniversities: SavedUniversity[];
-  savedAvailable: boolean;
+  route: Kept<KeptRoute>;
+  moveProfile: Kept<SavedMoveProfile>;
+  studyProfile: Kept<ApplicantProfile>;
+  stories: Kept<number>;
+  savedUniversities: Kept<SavedUniversity[]>;
+  today: string;
+  locale: Locale;
 }) {
-  const account = (
-    <>
-      <span className={styles.accountEmail}>
-        <Mail size={15} aria-hidden="true" />
-        {email}
-      </span>
-      {planLine}
-      <span className={styles.accountSignOut}>
-        <AccountSignOut />
-      </span>
-    </>
-  );
-
   return (
     <main>
       <Header />
 
-      <div className={`wall ${styles.front}`} style={paint("SK")}>
-        <ProfileHero userId={userId} initialProfile={publicProfile} account={account} />
+      <div className={`wall ${styles.front}`} style={paint(route && route !== "failed" ? route.countryCode : "SK")}>
+        <div className={styles.inside}>
+          <ProfileHero userId={userId} initialProfile={publicProfile} />
+          <Places>
+            <RoutePlace route={route} />
+            <CountriesPlace saved={moveProfile} />
+            <StudyPlace profile={studyProfile} today={today} />
+            <StoryPlace count={stories} />
+          </Places>
+        </div>
       </div>
 
-      <div className={styles.page}>
-        <section className={styles.plans} aria-labelledby="plans-title">
-          <div className={styles.plansIntro}>
-            <h2 id="plans-title">Fill in only what you need</h2>
-            <p>
-              Moving for study, work, family or business? Find your countries
-              first. Add a study profile only if you are applying to a
-              university.
-            </p>
-          </div>
+      <div className={`page-container ${page.page}`}>
+        <SavedUniversities universities={savedUniversities} today={today} locale={locale} />
 
-          {moveCard}
-
-          <div className={styles.planGrid}>
-            <StudyCard profile={studyProfile} error={studyProfileError} />
-            {savedAvailable && savedUniversities.length > 0 && (
-              <SavedCard universities={savedUniversities} />
-            )}
-          </div>
+        <section className={page.section} aria-labelledby="account-title">
+          <h2 id="account-title">Your account</h2>
+          <dl className={page.facts}>
+            <div>
+              <dt>Email</dt>
+              <dd translate="no">{email}</dd>
+              <dd>
+                <AccountSignOut />
+              </dd>
+            </div>
+            <div>
+              <dt>Price</dt>
+              <dd>{planLine}</dd>
+            </div>
+            <AccountDataControls />
+          </dl>
         </section>
-
-        <AccountDataControls />
       </div>
     </main>
   );
 }
 
-function StudyCard({ profile, error }: { profile: ApplicantProfile | null; error: boolean }) {
-  if (error) {
+function RoutePlace({ route }: { route: Kept<KeptRoute> }) {
+  const place = { title: "My route", index: 0 };
+  if (route === "failed") {
     return (
-      <section className={styles.planCard}>
-        <CardWindow thing="apply" />
-        <h3>Your study profile could not be loaded</h3>
-        <p>The account service did not respond. Reload the page in a moment; nothing has been deleted.</p>
-      </section>
+      <Place {...place} href={null} thing="file" lit={false}>
+        <p>{failedText}</p>
+      </Place>
     );
   }
-
-  if (!profile) {
+  if (!route) {
     return (
-      <section className={styles.planCard}>
-        <CardWindow thing="apply" />
-        <h3>Applying to a university?</h3>
-        <p>
-          Pick a programme and answer a few quick questions. We show which
-          universities fit and what you still need.
-        </p>
-        <div className={styles.planActions}>
-          <Link href="/" className={styles.secondaryAction}>
-            Find universities
-          </Link>
-        </div>
-      </section>
+      <Place {...place} href="/" thing="file" lit={false}>
+        <p>A route you save waits here with its dates and your ticks.</p>
+        <Act>Build my route</Act>
+      </Place>
     );
   }
-
-  const params = createProfileSearchParams(profile);
-  const matches = matchPrograms(profile, verifiedPrograms, getAdmissionDate());
-  const ready = matches.filter((match) => match.canBuildRoute).length;
-  const studyLanguages = profile.languages.filter((language) => language.willingToStudyIn);
-
   return (
-    <section className={styles.planCard}>
-      <CardWindow thing="apply" />
-      <h3>{profile.studyCategory}</h3>
-      <p className={styles.planMeta}>
-        <CountryValue code={profile.destinationCountryCode} />
-        <span>
-          <span>{formatDegreeLevel(profile.degreeLevel)}</span>, {profile.intake}
-        </span>
+    <Place {...place} href={route.href} thing={purposeThings[route.purpose]} lit>
+      <p>
+        <strong>{route.title}</strong>
       </p>
-      {studyLanguages.length > 0 && (
-        <ul className={styles.planChips} aria-label="Study languages">
-          {studyLanguages.map((language) => (
-            <li key={language.code}>
-              {language.code.toUpperCase()} {language.level === "native" ? "Native" : language.level}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className={styles.planStatus} data-tone={matches.length ? "ok" : "warn"}>
-        {matches.length ? (
-          <>
-            <ShieldCheck size={15} aria-hidden="true" />
-            Verified programmes: {matches.length}, ready for a route: {ready}
-          </>
-        ) : (
-          <>
-            <CircleDashed size={15} aria-hidden="true" />
-            No verified rules for this field yet
-          </>
-        )}
-      </p>
-      <div className={styles.planActions}>
-        <Link href={`/route/universities?${params.toString()}`} className={styles.primaryAction}>
-          See my universities
-        </Link>
-        <Link href={`/route/profile?${params.toString()}`} className={styles.secondaryAction}>
-          Edit study profile
-        </Link>
-      </div>
-    </section>
+      {route.total > 0 ? (
+        <p>
+          {route.done} of {route.total} steps done
+        </p>
+      ) : null}
+      <Act>Open my route</Act>
+    </Place>
   );
 }
 
-function SavedCard({ universities }: { universities: SavedUniversity[] }) {
+function CountriesPlace({ saved }: { saved: Kept<SavedMoveProfile> }) {
+  const place = { title: "Three countries", thing: "official", index: 1 } as const;
+  if (saved === "failed") {
+    return (
+      <Place {...place} href={null} lit={false}>
+        <p>{failedText}</p>
+      </Place>
+    );
+  }
+  if (!saved) {
+    return (
+      <Place {...place} href="/account/match" lit={false}>
+        <p>Not sure where to go? Answer a few questions and see which three countries suit you.</p>
+        <Act>Find my country</Act>
+      </Place>
+    );
+  }
   return (
-    <section className={styles.planCard}>
-      <CardWindow thing="file" />
-      <h3>Saved universities</h3>
-      <ul className={styles.savedList}>
-        {universities.map((university) => (
-          <li key={university.id}>
-            <Link href={`/universities/${encodeURIComponent(university.id)}`}>
-              <Image src={flagSrc(university.countryCode)} alt="" width={22} height={16} unoptimized />
-              <span>
-                <strong>{university.name}</strong>
-                <small>{university.country}</small>
-              </span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+    <Place
+      {...place}
+      href="/account/match"
+      lit
+      more={<Link href="/account/match?edit=1">Edit answers</Link>}
+    >
+      <ul className={styles.three}>
+        {computeCountryMatch(saved.answers).picks.map((pick) => (
+          <li key={pick.code}>
+            <Image src={flagSrc(pick.code)} alt="" width={26} height={19} unoptimized />
+            <strong>{pick.name}</strong>
+            <span>{roleLabels[pick.role]}</span>
           </li>
         ))}
       </ul>
+      <Act>See why</Act>
+    </Place>
+  );
+}
+
+function StudyPlace({ profile, today }: { profile: Kept<ApplicantProfile>; today: string }) {
+  const place = { title: "Study profile", thing: "apply", index: 2 } as const;
+  if (profile === "failed") {
+    return (
+      <Place {...place} href={null} lit={false}>
+        <p>{failedText}</p>
+      </Place>
+    );
+  }
+  if (!profile) {
+    return (
+      <Place {...place} href="/explore" lit={false}>
+        <p>Only if you apply to a university: your school, grades and languages, and we show what fits.</p>
+        <Act>Find universities</Act>
+      </Place>
+    );
+  }
+  const params = createProfileSearchParams(profile);
+  const matches = matchPrograms(profile, verifiedPrograms, today);
+  const ready = matches.filter((match) => match.canBuildRoute).length;
+  return (
+    <Place
+      {...place}
+      href={`/route/universities?${params.toString()}`}
+      lit
+      more={<Link href={`/route/profile?${params.toString()}`}>Edit study profile</Link>}
+    >
+      <p>
+        <strong>{profile.studyCategory}</strong>
+      </p>
+      <p>
+        <span>{regionName(profile.destinationCountryCode)}</span>, <span>{formatDegreeLevel(profile.degreeLevel)}</span>,{" "}
+        <span translate="no">{profile.intake}</span>
+      </p>
+      {matches.length ? (
+        <p>
+          Checked programmes: {matches.length}, ready for a route: {ready}
+        </p>
+      ) : (
+        <p>We have not checked programmes in this field yet.</p>
+      )}
+      <Act>See my universities</Act>
+    </Place>
+  );
+}
+
+function StoryPlace({ count }: { count: Kept<number> }) {
+  const place = { title: "My story", thing: "civil", index: 3 } as const;
+  if (count === "failed") {
+    return (
+      <Place {...place} href={null} lit={false}>
+        <p>{failedText}</p>
+      </Place>
+    );
+  }
+  if (!count) {
+    return (
+      <Place {...place} href="/stories/new" lit={false}>
+        <p>Moved already? Tell the next person what you applied for and how long it took.</p>
+        <Act>Share your story</Act>
+      </Place>
+    );
+  }
+  return (
+    <Place {...place} href="/stories/new#your-stories" lit>
+      <p>
+        <strong>Stories: {count}</strong>
+      </p>
+      <p>You can change or delete them at any time.</p>
+      <Act>See my stories</Act>
+    </Place>
+  );
+}
+
+/** Saved universities: those with an open application first, by their next
+ *  last day; the others as a plain list. */
+function SavedUniversities({
+  universities,
+  today,
+  locale,
+}: {
+  universities: Kept<SavedUniversity[]>;
+  today: string;
+  locale: Locale;
+}) {
+  const saved = universities === "failed" || !universities ? [] : universities;
+  const ids = new Set(saved.map((university) => university.id));
+  const seen = new Set<string>();
+  const open = upcomingFacultyDeadlines(
+    verifiedPrograms.filter((program) => ids.has(program.universityId)),
+    today,
+  ).filter((row) => !seen.has(row.universityId) && seen.add(row.universityId));
+  const rest = saved.filter((university) => !seen.has(university.id));
+
+  return (
+    <section className={page.section} aria-labelledby="saved-title">
+      <div className={page.text}>
+        <h2 id="saved-title">Saved universities</h2>
+        {universities === "failed" ? (
+          <p>{failedText}</p>
+        ) : saved.length === 0 ? (
+          <p>Press the bookmark beside a university and it will wait here with its last day to apply.</p>
+        ) : open.length ? (
+          <p>The next last day to apply at each of them, with the programmes it is for.</p>
+        ) : null}
+      </div>
+      {open.length ? <ClosingList rows={open} locale={locale} /> : null}
+      {rest.length ? (
+        <>
+          <p className={styles.note}>
+            We know no open last day for these. Look at the page of the university.
+          </p>
+          <ul className={styles.rest}>
+            {rest.map((university) => (
+              <li key={university.id}>
+                <Link href={`/universities/${encodeURIComponent(university.id)}`}>
+                  <Image src={flagSrc(university.countryCode)} alt="" width={24} height={18} unoptimized />
+                  <span translate="no">{university.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {universities !== "failed" && saved.length === 0 ? (
+        <Link href="/explore/universities" className="secondary-button">
+          Browse universities
+        </Link>
+      ) : null}
     </section>
   );
 }

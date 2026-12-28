@@ -70,6 +70,20 @@ test("the brand name and the account-deletion word are never translated", () => 
   }
 });
 
+test("a price on its own is written the way the language writes it", () => {
+  const ru = buildCatalog("ru", {});
+  const es = buildCatalog("es", {});
+  const zh = buildCatalog("zh", {});
+  assert.equal(translateText(ru, "€100"), "100\u00a0€");
+  assert.equal(translateText(ru, "€10,800"), "10\u00a0800\u00a0€");
+  assert.equal(translateText(ru, "€726.72"), "726,72\u00a0€");
+  assert.equal(translateText(es, "€10,800"), "10.800\u00a0€");
+  assert.equal(translateText(zh, "€100"), "€100");
+  // Only a whole price: a range or a date stays as it is.
+  assert.equal(translateText(ru, "€100–200"), "€100–200");
+  assert.equal(translateText(ru, "2027/28"), "2027/28");
+});
+
 test("joined sentences translate run by run, never half-way", () => {
   const catalog = buildCatalog("ru", {
     "Citizens of {0} need a visa to enter {1}": "Гражданам страны «{0}» нужна виза для въезда: {1}",

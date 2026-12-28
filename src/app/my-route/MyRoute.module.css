@@ -1,92 +1,21 @@
-.card {
+/* My route (page.tsx): the house of the route with one window for a step. */
+
+.facade {
   display: grid;
-  gap: 16px;
-  max-width: 760px;
-  padding: clamp(20px, 3vw, 30px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
-}
-
-.card h2 {
-  margin: 0;
-  font-size: clamp(19px, 2.3vw, 23px);
-  line-height: 1.2;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tags span {
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 14.5px;
-  font-weight: 600;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
-  gap: 12px;
-  margin: 0;
-}
-
-.facts div {
-  padding: 10px 0;
-  border-top: 2px solid var(--rule);
-}
-
-.facts dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 14.5px;
-}
-
-.facts dd {
-  margin: 4px 0 0;
-  font-size: 16.5px;
-  font-weight: 600;
-}
-
-/* One window for every step; the light is on in the finished ones. */
-.lights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 2px;
-}
-
-.lights > * {
-  width: 34px;
+  gap: 4px 2px;
 }
 
 .actions,
-.emptyActions {
+.remove {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.emptyActions {
-  justify-content: center;
-  margin-top: 18px;
-}
-
-.hint {
+.note {
+  max-width: 62ch;
   margin: 0;
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.55;
-}
-
-@media (max-width: 620px) {
-  .actions > * {
-    flex: 1 1 100%;
-  }
+  font-size: 16px;
+  line-height: 1.5;
 }

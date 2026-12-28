@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { CountryIndex } from "@/components/CountryIndex";
 import page from "@/components/page/Page.module.css";
 import { PageHead } from "@/components/page/PageHead";
 import { programOptions } from "@/data/demo-destinations";
@@ -115,7 +116,7 @@ export async function ExploreCatalog() {
             <h2 id="checked-title">Programmes with checked rules</h2>
             <p>
               For these you see what the faculty asks for, the last day to apply, the exam and the fee, each with a link to
-              its page.
+              its page. Press a number to see the programmes.
             </p>
           </div>
           <div className={styles.scroll}>
@@ -169,18 +170,13 @@ export async function ExploreCatalog() {
         </section>
 
         <nav className={page.section} aria-labelledby="every-country-title">
-          <h2 id="every-country-title">Every country</h2>
-          <ul className={styles.countries}>
-            {sorted.map((country) => (
-              <li key={country.code}>
-                <Link href={resultsHref({ country: country.code })}>
-                  <Image src={flagSrc(country.code)} alt="" width={24} height={18} unoptimized />
-                  <span>{country.name}</span>
-                  <small translate="no">{country.universities}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className={page.text}>
+            <h2 id="every-country-title">Every country</h2>
+            <p>Beside the name is the number of universities in our directory.</p>
+          </div>
+          <CountryIndex
+            countries={sorted.map((country) => ({ ...country, href: resultsHref({ country: country.code }) }))}
+          />
         </nav>
       </div>
     </>

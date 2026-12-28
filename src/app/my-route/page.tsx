@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarCheck2, Compass, ListChecks, MapPinned } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { StageWindow } from "@/components/house/StageWindow";
+import { purposeThings } from "@/components/match/labels";
+import page from "@/components/page/Page.module.css";
 import { PageHead } from "@/components/page/PageHead";
 import { PlusFeature } from "@/components/Plus";
+import { RemoveMyRoute } from "@/components/RemoveMyRoute";
 import { prepareServerLocale } from "@/i18n/server";
 import { tierFromPlan } from "@/lib/access";
-import { RemoveMyRoute } from "@/components/RemoveMyRoute";
-import storyStyles from "@/components/Stories.module.css";
-import { normaliseRoutePath, purposeLabels } from "@/lib/confirmed-route";
+import { normaliseRoutePath } from "@/lib/confirmed-route";
+import { flagSrc } from "@/lib/flags";
 import { translatedMetadata } from "@/lib/page-metadata";
 import { formatPlanDate } from "@/lib/residence/deadlines";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -31,7 +33,11 @@ export function generateMetadata() {
   return translatedMetadata(metadata);
 }
 
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+/** How many windows stand side by side: the house gets wider with the number
+ *  of steps, never taller than four floors on a usual route. */
+function columnsFor(steps: number) {
+  return steps <= 8 ? 4 : steps <= 15 ? 5 : steps <= 24 ? 6 : 8;
+}
 
 export default async function MyRoutePage() {
   await prepareServerLocale();
@@ -64,100 +70,110 @@ export default async function MyRoutePage() {
   // Only our own route pages are opened from here (the database checks the
   // same rule).
   const href = route ? normaliseRoutePath(route.routePath) : null;
-  const total = route && route.stepIds.length > 0 ? route.stepIds.length : null;
-  const moveDate = href ? new URL(href, "https://docroute.invalid").searchParams.get("move") : null;
+
+  if (failed || !route || !href) {
+    return (
+      <main>
+        <Header />
+        <PageHead unlit>
+          <h1>My route</h1>
+          {failed ? (
+            <p>My route could not be loaded. Reload the page in a moment.</p>
+          ) : plus ? (
+            <>
+              <p>
+                Nothing is saved yet. Open a route and press <strong>Save to My route</strong> beside its steps: it will
+                wait here with your ticks and your move date.
+              </p>
+              <div className={styles.actions}>
+                <Link href="/" className="primary-button">
+                  Build my route
+                </Link>
+                <Link href="/countries" className="secondary-button">
+                  All countries
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>My route is part of Plus</p>
+              <PlusFeature feature="save" />
+            </>
+          )}
+        </PageHead>
+      </main>
+    );
+  }
+
+  const total = route.stepIds.length;
+  const moveDate = new URL(href, "https://docroute.invalid").searchParams.get("move");
 
   return (
     <main>
       <Header />
-      <PageHead thing="file">
-        <h1>
-          The route you confirmed
-        </h1>
-        <p>
-          Open it any time to continue: ticks and the move date are saved with your account.
+      <PageHead
+        country={route.countryCode}
+        thing={purposeThings[route.purpose]}
+        view={
+          total > 0 ? (
+            // One window for every step; the light is on in the finished ones.
+            <span className={styles.facade} style={{ gridTemplateColumns: `repeat(${columnsFor(total)}, minmax(0, 1fr))` }}>
+              {route.stepIds.map((step, index) => (
+                <StageWindow key={step} index={index} done={index < done} />
+              ))}
+            </span>
+          ) : undefined
+        }
+      >
+        <h1>My route</h1>
+        <p data-about="">
+          <Image src={flagSrc(route.countryCode)} alt="" width={40} height={30} unoptimized />
+          <span>
+            <strong>{route.title}</strong>
+            {total > 0 ? (
+              <span>
+                {done} of {total} steps done
+              </span>
+            ) : null}
+          </span>
         </p>
+        {total > 0 ? <p>Tick a step on the page of the route, and a window lights up here.</p> : null}
+        <div className={styles.actions}>
+          <Link href={href} className="primary-button">
+            Open my route
+          </Link>
+        </div>
       </PageHead>
-      <div className={storyStyles.page}>
-        {failed ? (
-          <p className={storyStyles.notice}>My route could not be loaded. Reload the page in a moment.</p>
-        ) : (!route || !href) && !plus ? (
-          <section className={storyStyles.empty}>
-            <h2>My route is part of Plus</h2>
-            <PlusFeature feature="save" />
-          </section>
-        ) : !route || !href ? (
-          <section className={storyStyles.empty}>
-            <h2>No confirmed route yet</h2>
-            <p>
-              Build a route, then press <strong>Confirm this route</strong> at the top of it. It will appear here.
-            </p>
-            <div className={styles.emptyActions}>
-              <Link href="/" className={storyStyles.primary}>
-                <Compass size={16} aria-hidden="true" />
-                Build my route
-              </Link>
-              <Link href="/route/guide" className={storyStyles.secondary}>
-                <MapPinned size={16} aria-hidden="true" />
-                Residence guides
-              </Link>
-            </div>
-          </section>
-        ) : (
-          <article className={styles.card}>
-            <div className={styles.tags}>
-              <span>{purposeLabels[route.purpose]}</span>
-              <span>{regionNames.of(route.countryCode) ?? route.countryCode}</span>
-            </div>
-            <h2>{route.title}</h2>
 
-            <dl className={styles.facts}>
-              <div>
-                <dt>
-                  <CalendarCheck2 size={15} aria-hidden="true" /> Confirmed
-                </dt>
-                <dd>{formatPlanDate(route.confirmedAt.slice(0, 10))}</dd>
-              </div>
-              {moveDate && (
-                <div>
-                  <dt>
-                    <MapPinned size={15} aria-hidden="true" /> Move date
-                  </dt>
-                  <dd>{formatPlanDate(moveDate)}</dd>
-                </div>
+      <div className={`page-container ${page.page}`}>
+        <dl className={page.facts}>
+          <div>
+            <dt>Move date</dt>
+            <dd>
+              {moveDate ? (
+                formatPlanDate(moveDate)
+              ) : (
+                <>Not chosen yet. Choose it on the page of the route, and every step gets its day.</>
               )}
-              {total !== null && route.routeKey && (
-                <div>
-                  <dt>
-                    <ListChecks size={15} aria-hidden="true" /> Progress
-                  </dt>
-                  <dd>
-                    {done} of {total} steps done
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            {total !== null && (
-              <div className={styles.lights}>
-                {route.stepIds.map((step, index) => (
-                  <StageWindow key={step} index={index} done={index < done} />
-                ))}
-              </div>
-            )}
-
-            <div className={styles.actions}>
-              <Link href={href} className={storyStyles.primary}>
-                Open my route
-              </Link>
+            </dd>
+          </div>
+          <div>
+            <dt>Saved</dt>
+            <dd>{formatPlanDate(route.confirmedAt.slice(0, 10))}</dd>
+          </div>
+          <div>
+            <dt>Another route</dt>
+            <dd>
+              Open it and press <strong>Save to My route</strong>. It takes the place of this one; your ticks stay on both.
+            </dd>
+            <dd className={styles.remove}>
               <RemoveMyRoute userId={user.id} />
-            </div>
-            <p className={styles.hint}>
-              To switch to another route, open it and press <strong>Confirm this route</strong>; it replaces this one.
-              Rules can change: each step shows its official source and the date DocRoute checked it.
-            </p>
-          </article>
-        )}
+            </dd>
+          </div>
+        </dl>
+        <p className={styles.note}>
+          Rules can change: each step shows its official source and the date DocRoute checked it.
+        </p>
       </div>
     </main>
   );

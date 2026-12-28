@@ -1,0 +1,94 @@
+/* The last days to apply, on plates (ClosingList.tsx). */
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(34px, 5vw, 80px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  padding: 20px 0 22px;
+  border-top: 1px solid var(--border);
+}
+
+.last {
+  justify-self: start;
+  margin: 2px 0 0;
+  padding: 7px 13px 8px;
+}
+
+.last b {
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.last small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.list h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.list h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.list h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.list p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.list div > p {
+  margin: 4px 0 0;
+}
+
+.list .quiet {
+  color: var(--muted);
+}
+
+.quiet img {
+  display: inline-block;
+  margin-right: 8px;
+  border-radius: 2px;
+  vertical-align: -2px;
+}
+
+@media (max-width: 900px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .list li {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .last {
+    padding: 6px 10px 7px;
+  }
+
+  .last b {
+    font-size: 17px;
+  }
+}

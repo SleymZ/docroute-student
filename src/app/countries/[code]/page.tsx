@@ -4,27 +4,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ClosingList } from "@/components/ClosingList";
 import { CoverageSign } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
-import { HouseWindow } from "@/components/house/HouseWindow";
-import house from "@/components/house/House.module.css";
+import { Place, Places } from "@/components/house/Places";
 import page from "@/components/page/Page.module.css";
 import { PageHead } from "@/components/page/PageHead";
 import { PassportTrackBlock } from "@/components/PassportTrackBlock";
-import { thirdCountryStudySource } from "@/data/study-residence-links";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { getLocale, prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
-import { countryPages, countryStudy, findCountryPage, purposeRoute } from "@/lib/countries";
+import { countryPages, countryStudy, findCountryPage } from "@/lib/countries";
 import { coverageRows, coveragePurposes, type CoveragePurpose } from "@/lib/coverage";
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { decisionTimes } from "@/lib/decision-times";
 import { flagSrc } from "@/lib/flags";
-import { unlitAt, type SillThing } from "@/lib/house";
+import type { SillThing } from "@/lib/house";
 import { pageMetadata } from "@/lib/page-metadata";
-import { planPagePath } from "@/lib/plan-pages";
-import { hasPlanPage } from "@/lib/plan-steps";
-import { daysText, shortDay } from "@/lib/timetable-format";
+import { purposeHref } from "@/lib/purpose-href";
+import { daysText } from "@/lib/timetable-format";
 
 import styles from "../Countries.module.css";
 
@@ -52,14 +50,6 @@ const purposeInfo: Record<CoveragePurpose, { title: string; text: string; thing:
   business: { thing: "setup", title: "Business", text: "Self-employment, a company or a start-up." },
 };
 
-/** The page behind a purpose: the plan where steps are checked, otherwise
- *  the checklist of official links. */
-function purposeHref(code: string, purpose: CoveragePurpose, name: string) {
-  if (hasPlanPage(code, purpose)) return planPagePath(code, purpose, null);
-  if (purpose !== "study") return purposeRoute(code, purpose).href;
-  return thirdCountryStudySource(code, name)?.url ?? null;
-}
-
 export default async function CountryPage({ params }: Props) {
   await prepareServerLocale();
   const { code } = await params;
@@ -81,51 +71,35 @@ export default async function CountryPage({ params }: Props) {
       <PageHead
         country={country.code}
         below={
-          <ul className={styles.purposes}>
+          <Places>
             {coveragePurposes.map((purpose, index) => {
-              const href = purposeHref(country.code, purpose, country.name);
               const info = purposeInfo[purpose];
               const level = coverage.levels[purpose];
               const days = waits.filter((time) => time.id.startsWith(`${country.code.toLowerCase()}-`) && time.label.startsWith(info.title));
-              const external = href?.startsWith("http");
-              const body = (
-                <>
-                  {/* Light only where we have checked the steps ourselves. */}
-                  <HouseWindow
-                    set={level === "links" ? "closed" : "step"}
-                    name={level === "links" ? unlitAt(index) : info.thing}
-                    sizes="(max-width: 700px) 112px, 270px"
-                  />
-                  <div className={styles.about}>
-                    <h2 className={house.plate}>{info.title}</h2>
-                    <p>{info.text}</p>
-                    <span className={styles.sign}>
-                      <CoverageSign level={level} />
-                    </span>
-                    {days.length ? (
-                      <span className={styles.wait}>
-                        <span>Decision within</span>{" "}
-                        <b translate="no">{daysText(Math.max(...days.map((item) => item.days)), locale)}</b>
-                      </span>
-                    ) : null}
-                  </div>
-                </>
-              );
               return (
-                <li key={purpose}>
-                  {href && external ? (
-                    <a href={href} target="_blank" rel="noreferrer">
-                      {body}
-                    </a>
-                  ) : href ? (
-                    <Link href={href}>{body}</Link>
-                  ) : (
-                    <div>{body}</div>
-                  )}
-                </li>
+                // Light only where we have checked the steps ourselves.
+                <Place
+                  key={purpose}
+                  title={info.title}
+                  href={purposeHref(country.code, purpose, country.name)}
+                  thing={info.thing}
+                  lit={level !== "links"}
+                  index={index}
+                >
+                  <p>{info.text}</p>
+                  <span className={styles.sign}>
+                    <CoverageSign level={level} />
+                  </span>
+                  {days.length ? (
+                    <span className={styles.wait}>
+                      <span>Decision within</span>{" "}
+                      <b translate="no">{daysText(Math.max(...days.map((item) => item.days)), locale)}</b>
+                    </span>
+                  ) : null}
+                </Place>
               );
             })}
-          </ul>
+          </Places>
         }
       >
         <div className={styles.title}>
@@ -136,7 +110,8 @@ export default async function CountryPage({ params }: Props) {
       <div className={`page-container ${page.page}`}>
         <section className={page.section} aria-labelledby="universities-title">
           <div className={page.text}>
-            <h2 id="universities-title">Universities</h2>
+            <h2 id="universities-title">{deadlines.length ? "Which universities close first" : "Universities"}</h2>
+            {deadlines.length ? <p>The last day to apply for autumn 2027, read on the page of each faculty.</p> : null}
             <p>
               <span>In the directory:</span> <b translate="no">{study.universities}</b>
               {study.top100.length ? (
@@ -155,31 +130,14 @@ export default async function CountryPage({ params }: Props) {
               ) : null}
             </p>
           </div>
-          {deadlines.length ? (
-            <ul className={`${page.rows} ${styles.deadlines}`}>
-              {deadlines.slice(0, 10).map((row) => (
-                <li key={row.key}>
-                  <Link href={row.universityHref}>
-                    <b translate="no">{shortDay(row.deadline, locale)}</b>
-                    <span>
-                      <strong translate="no">{row.universityName}</strong>
-                      <small>
-                        <span>{row.category}</span>, <span translate="no">{row.faculty}</span>
-                      </small>
-                    </span>
-                    <em translate="no">{daysText(row.daysLeft, locale)}</em>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          {deadlines.length ? <ClosingList rows={deadlines.slice(0, 8)} locale={locale} country={false} /> : null}
           <div className={styles.actions}>
             {study.universities > 0 ? (
               <Link href={`/explore/universities?country=${country.code}`} className="secondary-button">
                 Universities in {country.name}
               </Link>
             ) : null}
-            {deadlines.length > 10 ? (
+            {deadlines.length > 8 ? (
               <Link href={`/deadlines?country=${country.code.toLowerCase()}`} className="secondary-button">
                 All application deadlines
               </Link>

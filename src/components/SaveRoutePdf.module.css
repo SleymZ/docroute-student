@@ -38,20 +38,6 @@
   gap: 8px;
 }
 
-.group[data-block="true"] {
-  display: flex;
-  margin-top: 8px;
-}
-
-.group[data-block="true"] .button {
-  flex: 1 1 auto;
-}
-
-.button[data-block="true"] {
-  width: 100%;
-  margin-top: 8px;
-}
-
 .printNote {
   display: none;
 }

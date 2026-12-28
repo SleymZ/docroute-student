@@ -227,11 +227,13 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
             <span>{program.intake}</span>
           </span>
         </p>
+        <div className={steps.headActions}>
+          <SaveRoutePdf title={`Route to ${program.universityName}`} stages={route.stages} completed={completedTasks} asOfDate={asOfDate} />
+        </div>
       </PageHead>
       <div className={steps.page}>
         <PrintNote asOfDate={asOfDate} />
         <PassportBadge citizenship={profile?.citizenshipCountryCode} />
-        <ConfirmRoute title={`${program.programName}, ${program.universityName}`} purpose="study" countryCode={program.countryCode} routePath={confirmPath} routeKey={routeKey} stepIds={actionableTasks.map((task) => task.id)} />
         <PassportWarning citizenship={profile?.citizenshipCountryCode} destination={program.countryCode} residenceStatus={profile?.currentResidenceStatus} />
 
         <dl className={styles.routeFacts}>
@@ -412,12 +414,12 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
               <ArrowUpRight size={17} aria-hidden="true" />
             </a>
 
-            <SaveRoutePdf title={`Route to ${program.universityName}`} block stages={route.stages} completed={completedTasks} asOfDate={asOfDate} />
-
             <p className={styles.panelLinks} data-print-hide="">
               <Link href={universityHref}>Review requirements</Link>
               <Link href={editProfileHref}>Edit my profile</Link>
             </p>
+
+            <ConfirmRoute name={`${program.programName}, ${program.universityName}`} purpose="study" countryCode={program.countryCode} routePath={confirmPath} routeKey={routeKey} stepIds={actionableTasks.map((task) => task.id)} />
           </aside>
         </div>
       </div>

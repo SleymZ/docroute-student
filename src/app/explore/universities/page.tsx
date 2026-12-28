@@ -8,6 +8,7 @@ import { programOptions } from "@/data/demo-destinations";
 import catalog from "@/data/universities.json";
 import { DEFAULT_LOCALE, localizedPath } from "@/i18n/config";
 import { getPathLocale, getT, prepareServerLocale } from "@/i18n/server";
+import { getAdmissionDate } from "@/lib/admission-date";
 import { displayCountryName } from "@/lib/country-name";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -51,7 +52,7 @@ export default async function UniversityResultsPage({ searchParams }: PageProps)
       <Header />
 
       <Suspense fallback={null}>
-        <UniversityResults mode="explore" />
+        <UniversityResults mode="explore" asOfDate={getAdmissionDate()} />
       </Suspense>
     </main>
   );

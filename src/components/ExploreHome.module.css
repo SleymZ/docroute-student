@@ -67,8 +67,7 @@
   font-weight: 650;
 }
 
-.matrix thead img,
-.countries img {
+.matrix thead img {
   border: 1px solid var(--border);
   border-radius: 2px;
 }
@@ -85,37 +84,20 @@
   font-size: 27px;
   font-weight: 800;
   line-height: 1;
-}
-
-.countries {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0 26px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.countries a {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 46px;
-  border-bottom: 1px solid var(--border);
-  font-size: 16px;
-}
-
-.countries small {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 14.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 @media (hover: hover) {
-  .matrix a:hover,
-  .countries a:hover span {
+  .matrix th a:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+
+  .matrix td a:hover {
+    text-decoration-color: currentColor;
   }
 }
 
@@ -151,15 +133,5 @@
 
   .matrix td a {
     font-size: 24px;
-  }
-
-  .countries {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 14px;
-  }
-
-  .countries a {
-    gap: 8px;
-    font-size: 15px;
   }
 }

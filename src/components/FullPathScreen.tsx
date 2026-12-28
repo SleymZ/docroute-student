@@ -15,6 +15,7 @@ import { LockedStep, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
+import { StepsDone } from "@/components/StepsDone";
 import { citizenshipCountryOptions } from "@/data/applicant-countries";
 import { formatPendingDegree, pendingStatusLabel, type PendingProgramGroup } from "@/data/pending-programs";
 import { useApplicantProfile } from "@/hooks/useApplicantProfile";
@@ -204,7 +205,6 @@ export function FullPathScreen({ asOfDate }: { asOfDate: string }) {
   const completed = new Set(routeProgress.values);
   const actionable = path.stages.flatMap((stage) => stage.tasks.filter((task) => isActionableTask(task.status)));
   const completedCount = actionable.filter((task) => completed.has(task.id)).length;
-  const progress = actionable.length ? Math.round((completedCount / actionable.length) * 100) : 100;
   const editParams = new URLSearchParams(searchParams.toString());
   editParams.set("edit", "1");
 
@@ -239,7 +239,6 @@ export function FullPathScreen({ asOfDate }: { asOfDate: string }) {
       <div className={styles.page}>
         <PrintNote asOfDate={asOfDate} />
         <PassportBadge citizenship={path.answers.citizenshipCountryCode} verified={path.residenceCoverage === "verified"} />
-        <ConfirmRoute title={title} purpose="study" countryCode={group.countryCode} routeKey={routeKey} stepIds={actionable.map((task) => task.id)} />
         <PassportWarning citizenship={path.answers.citizenshipCountryCode} destination={group.countryCode} residenceStatus={path.answers.currentResidenceStatus} />
 
         <ol className={styles.strip} aria-label="Path stages">
@@ -362,26 +361,8 @@ export function FullPathScreen({ asOfDate }: { asOfDate: string }) {
                 ))}
               </ol>
             )}
-            <div className={styles.progress}>
-              <div className={styles.progressLine}>
-                <span>
-                  {completedCount} of {actionable.length} steps done
-                </span>
-                <strong>{progress}%</strong>
-              </div>
-              <div className={styles.bar} aria-hidden="true">
-                <span style={{ width: `${progress}%` }} />
-              </div>
-              <p className={styles.sync} data-error={routeProgress.error ? "true" : undefined}>
-                {routeProgress.loading
-                  ? "Loading your progress…"
-                  : routeProgress.error
-                    ? "Sync is unavailable. Progress is still saved on this device."
-                    : routeProgress.signedIn
-                      ? "Progress syncs with your account."
-                      : "Progress is saved on this device."}
-              </p>
-            </div>
+            <StepsDone done={completedCount} total={actionable.length} progress={routeProgress} />
+            <ConfirmRoute name={title} purpose="study" countryCode={group.countryCode} routeKey={routeKey} stepIds={actionable.map((task) => task.id)} />
           </aside>
         </div>
       </div>

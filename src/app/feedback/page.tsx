@@ -29,7 +29,7 @@ export default async function FeedbackPage() {
         </p>
       }
     >
-      <FeedbackForm title="How useful is DocRoute for you?" />
+      <FeedbackForm title="How useful is DocRoute for you?" main />
     </LegalPage>
   );
 }

@@ -191,6 +191,17 @@ main {
   overflow-x: clip;
 }
 
+/* A page that is nothing but a wall: it reaches down to the footer. */
+main:has(> .wall:last-child) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+main > .wall:last-child {
+  flex: 1 0 auto;
+}
+
 button,
 input,
 select,

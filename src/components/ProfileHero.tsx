@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { Camera, ExternalLink, PenLine, Trash2, UserRound } from "lucide-react";
+import { useState } from "react";
+import { Camera, Trash2, UserRound } from "lucide-react";
 
 import { storyLimits, type PublicProfile } from "@/lib/stories";
 
@@ -13,17 +13,14 @@ import { usePublicProfile } from "./usePublicProfile";
 /**
  * The top of /account (owner request 2026-12-07): the person first, not the
  * university application. They look out of a window of the house, with their
- * name and a few words beside it, edited in place; account details (email,
- * plan, log out) sit underneath.
+ * name and a few words beside it, edited in place.
  */
 export function ProfileHero({
   userId,
   initialProfile,
-  account,
 }: {
   userId: string;
   initialProfile: PublicProfile | null;
-  account: ReactNode;
 }) {
   const {
     profile,
@@ -157,11 +154,11 @@ export function ProfileHero({
               and plans stay private.
             </p>
             <div className={styles.actions}>
-              <button type="submit" className={styles.primary} disabled={busy !== null}>
+              <button type="submit" className="primary-button" disabled={busy !== null}>
                 {busy === "save" ? "Saving…" : "Save profile"}
               </button>
               {profile && (
-                <button type="button" className={styles.secondary} onClick={cancel} disabled={busy !== null}>
+                <button type="button" className="secondary-button" onClick={cancel} disabled={busy !== null}>
                   Cancel
                 </button>
               )}
@@ -183,21 +180,16 @@ export function ProfileHero({
             <div className={styles.actions}>
               <button
                 type="button"
-                className={styles.primary}
+                className="secondary-button"
                 onClick={() => {
                   setMessage(null);
                   setEditing(true);
                 }}
               >
-                <PenLine size={16} aria-hidden="true" />
                 {shownBio ? "Edit profile" : "Add a description"}
               </button>
-              <Link href={`/u/${userId}`} className={styles.secondary}>
-                <ExternalLink size={16} aria-hidden="true" />
+              <Link href={`/u/${userId}`} className={styles.quiet}>
                 View public page
-              </Link>
-              <Link href="/stories/new" className={styles.secondary}>
-                Share your story
               </Link>
             </div>
           </div>
@@ -209,8 +201,6 @@ export function ProfileHero({
           {message.text}
         </p>
       )}
-
-      <footer className={styles.account}>{account}</footer>
     </section>
   );
 }

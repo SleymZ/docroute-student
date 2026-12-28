@@ -1,129 +1,64 @@
+/* Keeping a route: the last block of the side column (ConfirmRoute.tsx). */
+
 .box {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 18px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
+/* The place is kept while the account is asked, so nothing jumps. */
 .box[data-loading="true"] {
-  min-height: 72px;
+  min-height: 160px;
   visibility: hidden;
 }
 
-.box[data-confirmed="true"] {
-  border-color: var(--border);
-  background: var(--tint-ok);
+.box strong {
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.icon {
-  display: grid;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  color: var(--text);
-}
-
-.box[data-confirmed="true"] .icon {
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--green);
 }
 
-.copy {
-  flex: 1;
-  min-width: 0;
-}
-
-.copy strong {
-  display: block;
-  color: var(--text);
-  font-size: 15.5px;
-  font-weight: 600;
-}
-
-.copy p {
-  margin: 3px 0 0;
+.box p {
+  margin: 0;
   color: var(--muted);
   font-size: 14.5px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
-.copy b {
+.box p b {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 650;
 }
 
-.copy .error {
+.box .error {
   color: var(--alert);
 }
 
-.actions {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  gap: 8px;
+.box > a,
+.box > button {
+  width: 100%;
+  margin-top: 8px;
 }
 
-.primary,
-.secondary {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 16px;
-  border-radius: 8px;
+.box > .keep {
+  min-height: 44px;
+  margin-top: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
   font: inherit;
   font-size: 15.5px;
   font-weight: 600;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
-}
-
-.primary {
-  border: 1px solid var(--field-border);
-  background: var(--panel);
-  color: var(--text);
-}
-
-.primary:disabled {
-  cursor: progress;
-  opacity: 0.7;
-}
-
-.secondary {
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-}
-
-@media (hover: hover) {
-  .primary:hover:not(:disabled) {
-    border-color: var(--rule);
-  }
-}
-
-@media (max-width: 620px) {
-  .box {
-    flex-wrap: wrap;
-  }
-
-  .copy {
-    flex-basis: calc(100% - 50px);
-  }
-
-  .actions,
-  .box > .primary,
-  .box > .secondary {
-    width: 100%;
-  }
-
-  .actions > * {
-    flex: 1;
-  }
 }
 
 @media print {
@@ -133,5 +68,5 @@
 }
 
 .plusWrap {
-  margin: 0 0 18px;
+  margin: 0;
 }

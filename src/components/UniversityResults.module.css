@@ -318,6 +318,13 @@
   grid-row: span 2;
 }
 
+.names {
+  align-self: center;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .program h3 {
   margin: 0;
   font-size: 19px;

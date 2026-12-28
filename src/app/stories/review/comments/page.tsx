@@ -95,9 +95,7 @@ export default async function ReviewCommentsPage({
     <main>
       <Header />
       <PageHead country="DE" thing="legalise">
-        <h1>
-          Review <span>comments.</span>
-        </h1>
+        <h1>Review comments</h1>
         <p>
           Publish comments that are on topic and safe to show. Decline ones
           with personal data, advertising, insults or anything unlawful.

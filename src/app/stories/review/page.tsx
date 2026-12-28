@@ -98,9 +98,7 @@ export default async function ReviewStoriesPage({
     <main>
       <Header />
       <PageHead country="DE" thing="legalise">
-        <h1>
-          Review <span>stories.</span>
-        </h1>
+        <h1>Review stories</h1>
         <p>
           Publish stories that are personal experience and safe to show.
           Decline ones with personal data (documents, ID numbers,

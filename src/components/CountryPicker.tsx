@@ -32,6 +32,9 @@ type CountryPickerProps = {
   options: readonly CountryOption[];
   placeholder: string;
   onChange: (countryCode: string) => void;
+  /** The question beside the field already says it: the label is only read
+   *  aloud. */
+  quiet?: boolean;
 };
 
 export function CountryPicker({
@@ -40,6 +43,7 @@ export function CountryPicker({
   options,
   placeholder,
   onChange,
+  quiet = false,
 }: CountryPickerProps) {
   const labelId = useId();
   const listboxId = useId();
@@ -129,7 +133,7 @@ export function CountryPicker({
         }
       }}
     >
-      <span className={styles.label} id={labelId}>
+      <span className={quiet ? "sr-only" : styles.label} id={labelId}>
         {label}
       </span>
 

@@ -38,7 +38,7 @@ page `/plus` (the comparison shown to visitors).
 | Stories (read) | yes | yes | yes |
 | Build a route (every `/route/*` page, `/explore/profile`) | no — sent to sign-up at once | yes | yes |
 | Country match quiz (`/match`): answers and the three countries, answers kept only in the address (owner decision 2026-12-06) | yes | yes | yes |
-| Saving the move profile (`/account/match`, card on `/account`; table `move_profiles`; "Save my countries" on `/match`) | no — sent to sign-up, then saved | yes | yes |
+| Saving the move profile (`/account/match`, window "Three countries" on `/account`; table `move_profiles`; "Save my countries" on `/match`) | no — sent to sign-up, then saved | yes | yes |
 | Steps per stage | — | only the key steps are open: the first step of each stage and every "Needs attention" step (`stepAccess`). The others stay in place as locked cards with no text (`LockedStep`), plus "N steps in this stage locked" | all open |
 | Own move/start date, deadline planner, dated steps | — | no (a `move=` date in the address is ignored) | yes |
 | Check of the papers (`/check`, 2026-12-28, `paperCheck` in `src/lib/access.ts`): proposal, the owner decides | no | no | yes |

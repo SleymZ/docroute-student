@@ -1,0 +1,49 @@
+/* Countries by name in columns (CountryIndex.tsx). */
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+}
+
+.list small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.list img {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+@media (hover: hover) {
+  .list a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 760px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+
+  .list a {
+    gap: 8px;
+    font-size: 15px;
+  }
+}

@@ -53,8 +53,10 @@ async function prepareAvatar(
 }
 
 /** State and actions for editing the public profile (name, photo, about),
- *  shared by the profile page and the story editor. */
-export function usePublicProfile(userId: string, initialProfile: PublicProfile | null) {
+ *  shared by the profile page and the story editor. A page that goes on to
+ *  its next step once the profile exists waits for the save, not for the
+ *  photo: `photoRefreshes` is false there. */
+export function usePublicProfile(userId: string, initialProfile: PublicProfile | null, photoRefreshes = true) {
   const [profile, setProfile] = useState(initialProfile);
   const [displayName, setDisplayName] = useState(initialProfile?.display_name ?? "");
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
@@ -170,7 +172,7 @@ export function usePublicProfile(userId: string, initialProfile: PublicProfile |
       }
       setProfile(update.data as PublicProfile);
       setMessage({ tone: "ok", text: "Photo saved. It now appears on your public page and stories." });
-      router.refresh();
+      if (photoRefreshes) router.refresh();
     } catch {
       setMessage({ tone: "error", text: "The photo could not be uploaded. Try another picture (JPG or PNG)." });
     } finally {

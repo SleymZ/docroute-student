@@ -252,9 +252,21 @@ function translateSentences(catalog: Catalog, text: string): string | null {
   return best[sentences.length];
 }
 
+/** A price that stands alone, such as a fee: Russian and Spanish write the
+ *  sign after the number. Null for anything else. */
+function translatePrice(locale: Locale, text: string): string | null {
+  if (locale !== "ru" && locale !== "es") return null;
+  const price = /^(\s*)€(\d{1,3}(?:,\d{3})*)(?:\.(\d+))?(\s*)$/.exec(text);
+  if (!price) return null;
+  const [, lead, whole, cents, trail] = price;
+  const number = whole.replaceAll(",", locale === "ru" ? "\u00a0" : ".") + (cents ? `,${cents}` : "");
+  return `${lead}${number}\u00a0€${trail}`;
+}
+
 /** The translation of one piece of text, or the text itself. */
 export function translateText(catalog: Catalog | null | undefined, text: string): string {
-  if (!catalog || !text || !/[A-Za-z]/.test(text)) return text;
+  if (!catalog || !text) return text;
+  if (!/[A-Za-z]/.test(text)) return translatePrice(catalog.locale, text) ?? text;
   const key = normalise(text);
   const result = translateNormalised(catalog, key, 0);
   if (result === null) return text;

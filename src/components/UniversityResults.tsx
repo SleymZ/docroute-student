@@ -712,6 +712,9 @@ export function UniversityResults({
                   ? firstMatch.summary
                   : null;
               const pathGroup = university.pending ? pendingPathGroup(university) : undefined;
+              // In the directory: what is checked here and can still be met.
+              const openPrograms = directoryPrograms.filter((program) => program.application.deadline >= asOfDate);
+              const openDays = [...new Set(openPrograms.map((program) => program.application.deadline))].sort();
 
               return (
                 <article key={university.id} className={styles.university}>
@@ -817,6 +820,26 @@ export function UniversityResults({
                           })}
                         </ul>
                       </>
+                    ) : openPrograms.length > 0 ? (
+                      <ul className={styles.programs}>
+                        {openDays.map((day) => (
+                          <li key={day}>
+                            <p className={`${house.plate} ${styles.day}`}>
+                              Apply by <strong>{formatPlanDate(day)}</strong>
+                            </p>
+                            <p className={styles.names}>
+                              {openPrograms
+                                .filter((program) => program.application.deadline === day)
+                                .map((program, index) => (
+                                  <span key={program.id}>
+                                    {index > 0 ? ", " : null}
+                                    <span>{program.programName}</span>
+                                  </span>
+                                ))}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
                     ) : (
                       <p className={styles.summary}>
                         {university.pending && mode === "route"
@@ -824,7 +847,7 @@ export function UniversityResults({
                             ? `Coming soon: the faculty has published its ${programLabel} rules for ${profile?.intake ?? "the next intake"}, but DocRoute has not checked them against your profile yet. Open the university for a summary.`
                             : `Coming soon: the ${programLabel} rules for ${profile?.intake ?? "the next intake"} are not approved yet, so your profile has not been checked. Open the university to see last year's rules, for orientation.`
                           : university.pending === "rules-published"
-                          ? `This faculty has published its ${programLabel} admission rules for the next intake. Open the university for a summary; a personalised route is not built yet.`
+                          ? "The faculty has published its rules for the next intake. Read our summary, or open the plan made from them."
                           : university.pending
                           ? "The admission rules for the next intake are not out yet. Open the university to see last year's rules, for orientation."
                           : mode === "route" && profile
@@ -832,7 +855,7 @@ export function UniversityResults({
                               profile.degreeLevel,
                             ).toLowerCase()} ${selectedProgram} programme here for the ${profile.intake} intake. The institution remains visible in the country directory.`
                           : university.verified
-                          ? "DocRoute has checked programmes here. Build a route to see the requirements for your profile."
+                          ? "We have read the admission rules here. Open the university to see them."
                           : anyProgram
                           ? "Open the university to see the programmes we have checked there."
                           : anyCountry
@@ -847,12 +870,20 @@ export function UniversityResults({
                           href={fullPathHref(pathGroup.id, answersFromProfile(profile, university.countryCode))}
                           className="secondary-button"
                         >
-                          Build my full path
+                          {university.pending === "rules-published"
+                            ? "Plan from the published rules"
+                            : "Draft plan by last year's rules"}
                         </Link>
                       )}
-                      <Link href={universityHref} className={styles.more}>
-                        View university
-                      </Link>
+                      {openPrograms.length > 0 ? (
+                        <Link href={universityHref} className="secondary-button">
+                          Rules and papers
+                        </Link>
+                      ) : (
+                        <Link href={universityHref} className={styles.more}>
+                          View university
+                        </Link>
+                      )}
                       <a href={university.website} target="_blank" rel="noopener noreferrer" className={styles.more}>
                         University website
                         <ArrowUpRight size={16} aria-hidden="true" />

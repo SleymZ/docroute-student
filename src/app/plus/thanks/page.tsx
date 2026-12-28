@@ -25,9 +25,7 @@ export default async function PlusThanksPage() {
     <main>
       <Header />
       <PageHead country="CH" thing="money">
-        <h1>
-          Thank you for choosing <span>Plus.</span>
-        </h1>
+        <h1>Thank you for choosing Plus</h1>
       </PageHead>
       <div className={storyStyles.page}>
         <PlusThanks />

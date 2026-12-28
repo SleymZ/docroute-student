@@ -1,30 +1,4 @@
-.panel {
-  display: grid;
-  gap: 16px;
-  margin-top: 28px;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.text h2 {
-  margin: 0;
-  color: var(--text);
-  font-size: 18px;
-}
-
-.text p {
-  margin: 6px 0 0;
-  max-width: 640px;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.55;
-}
-
-.text a {
-  color: var(--text);
-}
+/* The row "Your data" of the account (AccountDataControls.tsx). */
 
 .actions,
 .confirmRow {
@@ -33,67 +7,50 @@
   gap: 10px;
 }
 
-.secondary,
 .danger {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 14.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.secondary {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
-}
-
-.danger {
+  justify-content: center;
+  min-height: 48px;
+  padding: 11px 20px;
   border: 1px solid var(--alert);
-  background: transparent;
+  border-radius: 8px;
   color: var(--alert);
+  font-weight: 600;
 }
 
-.secondary:disabled,
 .danger:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
+/* The question before everything is deleted runs under the whole row. */
+.confirm,
+.message {
+  grid-column: 1 / -1;
+}
+
 .confirm {
   display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--border);
+  gap: 12px;
+  max-width: none;
+  padding: 18px 20px 20px;
   border-radius: 8px;
   background: var(--selected);
 }
 
 .confirm label {
+  max-width: 62ch;
   color: var(--text);
-  font-size: 14.5px;
-  line-height: 1.5;
 }
 
 .confirm input {
-  min-height: 40px;
-  width: 160px;
+  width: 180px;
+  min-height: 48px;
   padding: 0 12px;
   border: 1px solid var(--field-border);
   border-radius: 8px;
   background: var(--panel);
   color: var(--text);
   font: inherit;
-  font-size: 15.5px;
-}
-
-.message {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14.5px;
 }

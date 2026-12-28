@@ -17,13 +17,11 @@ import styles from "./SaveRoutePdf.module.css";
  */
 export function SaveRoutePdf({
   title,
-  block = false,
   stages,
   completed,
   asOfDate,
 }: {
   title: string;
-  block?: boolean;
   stages?: ImageStage[];
   completed?: ReadonlySet<string>;
   asOfDate?: string;
@@ -35,7 +33,6 @@ export function SaveRoutePdf({
       <Link
         href="/plus"
         className={styles.button}
-        data-block={block ? "true" : undefined}
         data-locked="true"
         data-print-hide=""
       >
@@ -74,7 +71,7 @@ export function SaveRoutePdf({
   }
 
   return (
-    <span className={styles.group} data-block={block ? "true" : undefined} data-print-hide="">
+    <span className={styles.group} data-print-hide="">
       <button type="button" className={styles.button} onClick={savePdf}>
         <FileDown size={16} aria-hidden="true" />
         Save as PDF

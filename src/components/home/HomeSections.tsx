@@ -1,17 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Check, FileCheck2, TriangleAlert } from "lucide-react";
 
 import { PaperHouse } from "@/components/check/PaperHouse";
-import house from "@/components/house/House.module.css";
-import { regionName } from "@/data/region-names";
+import { ClosingList } from "@/components/ClosingList";
 import { verifiedPrograms } from "@/data/verified-programs";
 import type { Locale } from "@/i18n/config";
 import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
-import { flagSrc } from "@/lib/flags";
 import { checkPath, inListOrder } from "@/lib/paper-check";
 import { paperExample } from "@/lib/paper-example";
-import { daysText, fullDay, shortDay } from "@/lib/timetable-format";
+import { daysText, fullDay } from "@/lib/timetable-format";
 
 import styles from "./HomeSections.module.css";
 
@@ -81,27 +78,9 @@ export function HomeDeadlines({ today, locale }: { today: string; locale: Locale
           All application deadlines
         </Link>
       </div>
-      <ul className={styles.closing}>
-        {rows.map((row) => (
-          <li key={row.key}>
-            <p className={`${house.plate} ${styles.last}`} translate="no">
-              <b>{shortDay(row.deadline, locale)}</b>
-              <small>{daysText(row.daysLeft, locale)}</small>
-            </p>
-            <div>
-              <h3 translate="no">
-                <Link href={row.universityHref}>{row.universityName}</Link>
-              </h3>
-              <p className={styles.place}>
-                <Image src={flagSrc(row.countryCode)} alt="" width={20} height={15} unoptimized />
-                <span>{regionName(row.countryCode)}</span>, <span>{row.city}</span>
-              </p>
-              <p>{row.programmes.join(", ")}</p>
-              <p className={styles.place}>Taught in {row.languages.join(", ")}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className={styles.closing}>
+        <ClosingList rows={rows} locale={locale} />
+      </div>
     </section>
   );
 }

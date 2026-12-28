@@ -265,64 +265,21 @@
 
 .submitDock {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 20px 22px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
+  gap: 12px 24px;
+}
+
+.submitDock p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
 }
 
 @keyframes syncSpin {
   to {
     transform: rotate(360deg);
   }
-}
-
-.submitDock > div {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  color: var(--green);
-}
-
-.submitDock p,
-.submitDock strong,
-.submitDock span {
-  display: block;
-  margin: 0;
-}
-
-.submitDock strong {
-  color: var(--text);
-  font-size: 14.5px;
-}
-
-.submitDock span {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 14.5px;
-}
-
-.submitDock > button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 50px;
-  padding: 0 19px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--action);
-  color: var(--on-action);
-  font-size: 14.5px;
-  font-weight: 700;
-}
-
-.submitDock > button:disabled {
-  cursor: wait;
-  opacity: 0.64;
 }
 
 .formError {
@@ -344,10 +301,6 @@
 @media (hover: hover) {
   .addLanguage:hover {
     color: var(--text);
-  }
-
-  .submitDock > button:hover {
-    background: var(--action);
   }
 
   .removeLanguage:not(:disabled):hover {
@@ -384,10 +337,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .submitDock {
-    align-items: stretch;
-    flex-direction: column;
-  }
 }
 
 @media (max-width: 620px) {

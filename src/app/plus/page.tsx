@@ -129,9 +129,7 @@ async function Plans() {
     <main>
       <Header />
       <PageHead country="CH" thing="money">
-        <h1>
-          Start free. Go further with <span>Plus.</span>
-        </h1>
+        <h1>Start free, go further with Plus</h1>
         <p>
           Browsing is open to everyone. Building a route needs a free account; Plus adds your dates, the full
           checklist, PDF and PNG, and saving.

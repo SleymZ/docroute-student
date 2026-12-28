@@ -296,8 +296,7 @@ test("EU, EEA and Swiss citizens get a green 'easier' table, translated, with th
 });
 
 test("the countries page never rounds up what is checked", async () => {
-  const { coverageRows } = await import("../src/lib/coverage");
-  const { default: map } = await import("../src/data/coverage-map.json", { with: { type: "json" } });
+  const { checkedCoverage, coverageRows } = await import("../src/lib/coverage");
   const rows = coverageRows();
   assert.equal(rows.length, 28);
   const levels = (code: string) => rows.find((row) => row.code === code)!.levels;
@@ -307,10 +306,11 @@ test("the countries page never rounds up what is checked", async () => {
   assert.deepEqual(levels("PL"), { study: "steps", work: "links", family: "links", business: "links" });
   assert.deepEqual(levels("NL"), { study: "links", work: "links", family: "links", business: "links" });
   assert.deepEqual(levels("FR"), { study: "links", work: "links", family: "links", business: "links" });
-  // Best known first, and the map has dots and a name for each of them.
+  // Best known first. The table holds what is checked, the rest is a list of
+  // names: together they are every country, none of them twice.
   assert.deepEqual(rows.slice(0, 2).map((row) => row.code).sort(), ["CZ", "SK"]);
-  for (const row of rows.filter((item) => item.best !== "links")) {
-    assert.ok((map.dots as Record<string, string>)[row.code], row.code);
-    assert.ok((map.labels as Record<string, number[]>)[row.code], row.code);
-  }
+  const checked = checkedCoverage().map((row) => row.code);
+  assert.deepEqual([...checked].sort(), ["AT", "CH", "CZ", "DE", "NL", "PL", "SK"]);
+  const page = readFileSync(join(root, "src/app/countries/page.tsx"), "utf8");
+  assert.match(page, /filter\(\(row\) => !known\.has\(row\.code\)\)/);
 });

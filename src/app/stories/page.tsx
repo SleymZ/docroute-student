@@ -122,9 +122,7 @@ export default async function StoriesPage({
     <main>
       <Header />
       <PageHead country="DE" thing="civil">
-        <h1>
-          People who made <span>the move.</span>
-        </h1>
+        <h1>People who made the move</h1>
         <p>
           Stories from DocRoute users who moved to study, work, join family
           or start a business, with their photos. Each story and comment is
@@ -170,30 +168,32 @@ export default async function StoriesPage({
           </p>
         )}
 
-        <nav className={styles.filters} aria-label="Filter stories">
-          <Link
-            href={filterHref({ to })}
-            className={styles.chip}
-            aria-current={!purpose ? "true" : undefined}
-          >
-            All reasons
-          </Link>
-          {storyPurposes.map((item) => (
+        {(stories.length > 0 || purpose || to) && (
+          <nav className={styles.filters} aria-label="Filter stories">
             <Link
-              key={item}
-              href={filterHref({ purpose: item, to })}
+              href={filterHref({ to })}
               className={styles.chip}
-              aria-current={purpose === item ? "true" : undefined}
+              aria-current={!purpose ? "true" : undefined}
             >
-              {storyPurposeLabels[item]}
+              All reasons
             </Link>
-          ))}
-          {to && (
-            <Link href={filterHref({ purpose })} className={styles.chip} aria-current="true">
-              To {storyCountryName(to)} ✕
-            </Link>
-          )}
-        </nav>
+            {storyPurposes.map((item) => (
+              <Link
+                key={item}
+                href={filterHref({ purpose: item, to })}
+                className={styles.chip}
+                aria-current={purpose === item ? "true" : undefined}
+              >
+                {storyPurposeLabels[item]}
+              </Link>
+            ))}
+            {to && (
+              <Link href={filterHref({ purpose })} className={styles.chip} aria-current="true">
+                To {storyCountryName(to)} ✕
+              </Link>
+            )}
+          </nav>
+        )}
 
         {failed ? (
           <div className={styles.empty}>
@@ -201,18 +201,15 @@ export default async function StoriesPage({
             <p>Reload the page in a moment.</p>
           </div>
         ) : stories.length === 0 ? (
-          <div className={styles.empty}>
-            <h2>{purpose || to ? "No stories here yet" : "Be the first to share"}</h2>
-            <p>
-              Moved with DocRoute&apos;s help? Your story can show the next
-              person that it is possible.
-            </p>
-            <p>
-              <Link href="/stories/new" className={styles.primary}>
-                Share your story
-              </Link>
-            </p>
-          </div>
+          <section className={styles.first}>
+            <h2>{purpose || to ? "No stories here yet" : "Nobody has told their story yet"}</h2>
+            <p>Yours can be the first. This helps the next person most:</p>
+            <ul>
+              <li>What you applied for, and at which office.</li>
+              <li>How long the decision really took.</li>
+              <li>What you would do differently now.</li>
+            </ul>
+          </section>
         ) : (
           <div className={styles.grid}>
             {stories.map((story) => (

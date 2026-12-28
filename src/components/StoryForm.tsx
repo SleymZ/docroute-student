@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Pencil, Send, Trash2, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 
 import { CountryPicker } from "@/components/CountryPicker";
 import { StoryCard } from "@/components/StoryCard";
@@ -399,7 +399,10 @@ export function StoryForm({
           maxLength={storyLimits.body.max}
         />
         <small>
-          {body.trim().length}/{storyLimits.body.max}, at least {storyLimits.body.min} characters
+          <span>
+            {body.trim().length}/{storyLimits.body.max}
+          </span>
+          {body.trim().length < storyLimits.body.min ? <span>At least {storyLimits.body.min} characters</span> : null}
         </small>
       </label>
 
@@ -445,7 +448,6 @@ export function StoryForm({
 
       <div className={styles.actions}>
         <button type="submit" className={styles.primary} disabled={busy}>
-          <Send size={16} aria-hidden="true" />
           {busy ? "Sending…" : editing ? "Save and send for review" : "Send for review"}
         </button>
         {editing && (
@@ -503,7 +505,6 @@ export function DeleteStoryButton({
       {confirming ? (
         <>
           <button type="button" className={styles.danger} onClick={remove} disabled={busy}>
-            <Trash2 size={15} aria-hidden="true" />
             {busy ? "Deleting…" : "Yes, delete it"}
           </button>
           <button type="button" className={styles.secondary} onClick={() => setConfirming(false)}>
@@ -512,7 +513,6 @@ export function DeleteStoryButton({
         </>
       ) : (
         <button type="button" className={styles.danger} onClick={() => setConfirming(true)}>
-          <Trash2 size={15} aria-hidden="true" />
           Delete story
         </button>
       )}
@@ -567,7 +567,6 @@ export function OwnStory({
       />
       <div className={styles.actions}>
         <button type="button" className={styles.secondary} onClick={() => setEditing(true)}>
-          <Pencil size={15} aria-hidden="true" />
           Edit story
         </button>
         <DeleteStoryButton storyId={story.id} userId={userId} />

@@ -482,6 +482,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* The block below draws its own line. */
+.keyDates li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .keyDates li[data-tone="soon"] strong {
   color: var(--amber);
 }
@@ -510,44 +516,19 @@
   border-top: 1px solid var(--line);
 }
 
-.progressLine {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--body);
-  font-size: 14.5px;
+.progress strong {
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.progressLine strong {
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.bar {
-  height: 6px;
-  margin-top: 10px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--panel-light);
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--green);
-  transition: width 240ms ease;
-}
-
-.sync {
-  margin: 8px 0 0;
+.progress p {
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 14.5px;
+  line-height: 1.5;
 }
 
-.sync[data-error="true"] {
+.progress p[data-error] {
   color: var(--amber);
 }
 
@@ -610,6 +591,11 @@
 .choice:first-child {
   padding-top: 0;
   border-top: 0;
+}
+
+/* On the page of a guide, not inside a form. */
+.page > .choice {
+  padding-bottom: 18px;
 }
 
 .choice legend {
@@ -704,12 +690,6 @@
 @media (hover: hover) {
   .choiceOptions label:hover {
     border-color: var(--border);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bar span {
-    transition: none;
   }
 }
 

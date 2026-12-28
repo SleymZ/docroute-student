@@ -58,6 +58,36 @@ question is remembered for five minutes. The stand-in "a city of the country"
 is gone together with `/api/country-image`: it put a field near Bratislava on an
 academy in Banská Bystrica. Without a photo there are two windows on the wall.
 
+**The other pages, the same evening.** Where boxes, grey buttons and small
+labels were left, the same idea now stands:
+
+- *Find my country* (`/match`, `/account/match`): the first question is four
+  big windows, every answer lights a small one, the result is three houses.
+- *Countries*: the dotted map is gone together with `scripts/coverage-map.mjs`
+  and its data. A table of the seven checked countries, its signs explained, and
+  a list of the others. On the page of a country the four windows
+  (`house/Places.tsx`) and the universities that close first (`ClosingList`).
+- *Universities, top 100, deadlines*: rows with the last day on a plate. A
+  university shows all its open last days, not only three.
+- *Detailed routes*: one quiet column with the key dates, the steps done as
+  small windows (`StepsDone`) and keeping the route (`ConfirmRoute`).
+- *Profile* (`/account`): the person first, then four windows, lit where there
+  is something: My route (it was missing there), the three countries, the study
+  profile, my story. Saved universities are sorted by their next last day.
+  E-mail, price and data are plain rows. One part that does not load says so and
+  leaves the others alone.
+- *My route*: the house of the route, one window for every step.
+- *A new story*: first the name, then the story. The button that led to the
+  same page is gone. A photo added before the name was saved used to skip the
+  words about oneself.
+- The name of a saved route is stored in English and translated where it is
+  shown; before, it stayed in the language in which it was saved. Routes saved
+  earlier keep the name they have.
+- A price standing alone is written as the language writes it: "100 €" in
+  Russian and Spanish, "€100" in English (`translatePrice`).
+- New texts are translated into Russian, Spanish, Chinese and Hindi. Eleven
+  headings of the route guides were English in the last three.
+
 **Would anybody pay?** The answer, the proposed price and the list of what is
 missing before real money are in `docs/PAYMENTS.md` ("What to sell"). The check
 belongs to Plus in `src/lib/access.ts` and is open to everybody while
@@ -96,6 +126,16 @@ notes about sizes and colours outside the scale. Contrast of text on all 31
 walls at least 6.6:1. Home page at 1440 px: pictures 377 KB, fonts 144 KB,
 scripts 231 KB, layout shift 0. The print of `/check` fits one page.
 Not checked: a real phone, Safari, a real screen reader, the Vercel preview.
+
+**Checked again after the other pages** (2026-12-28, the built site): 519 tests
+in 59 files, all pass; types; `npm run build`; `npm run test:ssr`. ESLint: only what
+was there before. 49 pages in Russian at 1440 and 390 px and the changed ones in
+Spanish, Chinese and Hindi: nothing wider than the screen, no script errors, no
+missing files. The pages of a signed-in person were looked at with a stand-in
+for Supabase on this machine and a made-up account: empty, filled and with the
+service down, in both themes and five languages; saving, replacing and removing
+a route, the name and photo before the first story, editing the profile and the
+question before deleting the account. Not checked with a real account.
 
 **Open**: the Czech information portal (`ipc.gov.cz`) did not open from this
 machine on 2026-12-28; the Czech rules of the check come from the pages of the
@@ -346,6 +386,9 @@ EU language names added to the form's language list. Translated
 ru/es/zh/hi. Tests: `tests/quick-profile.test.ts`.
 
 ## Profile page: the person first (2026-12-07)
+
+(Changed on 2026-12-28: the person is still first, the cards are now four
+windows. `MoveProfileCard` is gone; see the first section.)
 
 Owner request 2026-12-07: /account ("My profile") should feel like a
 profile, not a university application, because not everyone who makes a

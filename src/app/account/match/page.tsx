@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz, type MatchPrefill } from "@/components/match/CountryMatchQuiz";
@@ -16,9 +16,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { loadMoveProfile, type SavedMoveProfile } from "@/lib/supabase/move-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import accountStyles from "../AccountPage.module.css";
+import page from "@/components/page/Page.module.css";
 import { PageHead } from "@/components/page/PageHead";
-import styles from "@/components/match/CountryMatch.module.css";
 
 const metadata: Metadata = {
   title: "Find your EU country",
@@ -72,26 +71,22 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
     return (
       <main>
         <Header />
-        <PageHead country="PL" thing="report">
+        <PageHead country="PL" thing="official">
           <nav>
             <Link href="/account">
               <ArrowLeft size={16} aria-hidden="true" />
               Profile
             </Link>
           </nav>
-          <h1>
-            Your three EU <span>countries.</span>
-          </h1>
+          <h1>Your three EU countries</h1>
           <p>
-            One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
-            to see why and what to do next.
+            One where the move is easiest, one that fits how you want to live, and one that balances both.
           </p>
-          <Link href="/account/match?edit=1" className={styles.retake}>
-            <RotateCcw size={16} aria-hidden="true" />
+          <Link href="/account/match?edit=1" className="secondary-button">
             Change answers
           </Link>
         </PageHead>
-        <div className={`${accountStyles.page} ${styles.page}`}>
+        <div className={`page-container ${page.page}`}>
           <CountryMatchResults result={result} answers={saved.answers} updatedAt={saved.updatedAt} />
         </div>
       </main>
@@ -116,30 +111,21 @@ export default async function CountryMatchPage({ searchParams }: MatchPageProps)
   return (
     <main>
       <Header />
-      <PageHead country="PL" thing="official">
-        <nav>
-          <Link href={saved ? "/account/match" : "/account"}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            {saved ? "My countries" : "Profile"}
-          </Link>
-        </nav>
-        <h1>
-          Where in the EU should you <span>move?</span>
-        </h1>
-        <p>
-          Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
-          countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
-        </p>
-      </PageHead>
-      <div className={`${accountStyles.page} ${styles.page}`}>
-        <CountryMatchQuiz
-          userId={user.id}
-          initial={saved?.answers ?? null}
-          prefill={prefill}
-          initialPurpose={initialPurpose}
-          unavailable={unavailable}
-        />
-      </div>
+      <CountryMatchQuiz
+        userId={user.id}
+        initial={saved?.answers ?? null}
+        prefill={prefill}
+        initialPurpose={initialPurpose}
+        unavailable={unavailable}
+        back={
+          <nav>
+            <Link href={saved ? "/account/match" : "/account"}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              {saved ? "My countries" : "Profile"}
+            </Link>
+          </nav>
+        }
+      />
     </main>
   );
 }

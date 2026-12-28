@@ -4,6 +4,7 @@ import Link from "next/link";
 import { countryHref } from "@/lib/country-list";
 import { coverageNames, coveragePurposes, type CoverageLevel, type CoveragePurpose, type CoverageRow } from "@/lib/coverage";
 import { flagSrc } from "@/lib/flags";
+import { purposeHref } from "@/lib/purpose-href";
 
 import styles from "./CoverageTable.module.css";
 
@@ -23,8 +24,8 @@ export function CoverageSign({ level }: { level: CoverageLevel }) {
   );
 }
 
-/** What is checked in each country, without rounding up. `universities`
- *  adds how many universities the directory has there. */
+/** What is checked in each country, without rounding up. Every sign leads to
+ *  its plan. `universities` adds how many the directory has there. */
 export function CoverageTable({
   rows,
   universities,
@@ -34,12 +35,6 @@ export function CoverageTable({
 }) {
   return (
     <div className={styles.wrap}>
-      {/* Phones show the signs alone, so they need the key. */}
-      <div className={styles.legend} aria-hidden="true">
-        {(Object.keys(coverageNames) as CoverageLevel[]).map((level) => (
-          <CoverageSign key={level} level={level} />
-        ))}
-      </div>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -74,11 +69,23 @@ export function CoverageTable({
                   </span>
                 ) : null}
               </th>
-              {coveragePurposes.map((purpose) => (
-                <td key={purpose}>
-                  <CoverageSign level={row.levels[purpose]} />
-                </td>
-              ))}
+              {coveragePurposes.map((purpose) => {
+                const href = purposeHref(row.code, purpose, row.name);
+                const sign = <CoverageSign level={row.levels[purpose]} />;
+                return (
+                  <td key={purpose}>
+                    {!href ? (
+                      sign
+                    ) : href.startsWith("http") ? (
+                      <a href={href} target="_blank" rel="noreferrer">
+                        {sign}
+                      </a>
+                    ) : (
+                      <Link href={href}>{sign}</Link>
+                    )}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>

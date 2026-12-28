@@ -3,24 +3,23 @@ import { OPEN_BETA } from "@/lib/access";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { AccountView } from "./AccountView";
-import { MoveProfileCard } from "@/components/match/MoveProfileCard";
+import { AccountView, type KeptRoute } from "./AccountView";
 import { Header } from "@/components/Header";
 import { PageHead } from "@/components/page/PageHead";
 import catalog from "@/data/universities.json";
 import { verifiedPrograms } from "@/data/verified-programs";
 import { getLocale, prepareServerLocale } from "@/i18n/server";
+import { getAdmissionDate } from "@/lib/admission-date";
+import { normaliseRoutePath } from "@/lib/confirmed-route";
 import { translatedMetadata } from "@/lib/page-metadata";
 import { ordersUrl, whopConfig } from "@/lib/whop";
 import { loadApplicantProfile } from "@/lib/supabase/applicant-profile";
-import { loadMoveProfile, type SavedMoveProfile } from "@/lib/supabase/move-profile";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { countCompletedSteps, loadConfirmedRoute } from "@/lib/supabase/confirmed-route";
+import { loadMoveProfile } from "@/lib/supabase/move-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { loadPublicProfile } from "@/lib/supabase/stories";
+import { loadOwnStories, loadPublicProfile } from "@/lib/supabase/stories";
 import { loadSavedUniversityIds } from "@/lib/supabase/user-memory";
-import type { ApplicantProfile } from "@/types/admission";
-
-import styles from "./AccountPage.module.css";
 
 const metadata: Metadata = {
   title: "My profile",
@@ -35,30 +34,22 @@ export function generateMetadata() {
   return translatedMetadata(metadata);
 }
 
-
-async function loadWorkspaceMemory(
+/** The saved route with how much of it is done; null when none is saved. */
+async function loadRoute(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   userId: string,
-) {
-  try {
-    const [savedIds, progress] = await Promise.all([
-      loadSavedUniversityIds(supabase, userId),
-      supabase
-        .from("route_task_progress")
-        .select("task_id", { count: "exact", head: true })
-        .eq("user_id", userId),
-    ]);
-
-    if (progress.error) throw progress.error;
-
-    return {
-      available: true as const,
-      savedIds,
-      completedSteps: progress.count ?? 0,
-    };
-  } catch {
-    return { available: false as const, savedIds: [], completedSteps: 0 };
-  }
+): Promise<KeptRoute | null> {
+  const route = await loadConfirmedRoute(supabase, userId);
+  const href = route ? normaliseRoutePath(route.routePath) : null;
+  if (!route || !href) return null;
+  return {
+    title: route.title,
+    href,
+    countryCode: route.countryCode,
+    purpose: route.purpose,
+    total: route.stepIds.length,
+    done: route.routeKey ? await countCompletedSteps(supabase, userId, route.routeKey, route.stepIds) : 0,
+  };
 }
 
 type PlanRow = {
@@ -85,16 +76,16 @@ async function loadPlan(
   }
 }
 
-/** "Plan: Free · See Plus" or "Plan: Plus until … · Manage on Whop". */
+/** What the person has and, after the beta, where to change it. */
 function renderPlanLine(plan: PlanRow | null, locale: string) {
   const active = plan?.plan === "plus" && (!plan.plus_until || Date.parse(plan.plus_until) > Date.now());
   if (!active && OPEN_BETA) {
-    return <p className={styles.planLine}>Everything is free during the beta.</p>;
+    return <p>Everything is free during the beta.</p>;
   }
   if (!active) {
     return (
-      <p className={styles.planLine}>
-        Plan: Free · <Link href="/plus">See Plus</Link>
+      <p>
+        <span>Free.</span> <Link href="/plus">See Plus</Link>
       </p>
     );
   }
@@ -102,14 +93,13 @@ function renderPlanLine(plan: PlanRow | null, locale: string) {
     ? new Date(plan.plus_until).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })
     : null;
   if (plan.source !== "payment") {
-    return <p className={styles.planLine}>{until ? <>Plan: Plus (beta) until {until}</> : <>Plan: Plus (beta)</>}</p>;
+    return <p>{until ? <>Plus (beta) until {until}</> : <>Plus (beta)</>}</p>;
   }
   const manage = plan.whop_manage_url ?? ordersUrl(whopConfig());
   const ending = plan.whop_status === "canceling" || plan.whop_status === "canceled" || plan.whop_status === "completed";
   return (
-    <p className={styles.planLine}>
-      {ending ? until ? <>Plan: Plus until {until}</> : <>Plan: Plus</> : <>Plan: Plus · renews automatically</>}
-      {" · "}
+    <p>
+      <span>{ending ? until ? <>Plus until {until}</> : <>Plus</> : <>Plus, renews automatically</>}</span>{" "}
       <a href={manage} target="_blank" rel="noreferrer">
         Manage or cancel on Whop
       </a>
@@ -140,31 +130,18 @@ export default async function AccountPage() {
     redirect("/auth?mode=login&next=/account");
   }
 
-  let profile: ApplicantProfile | null = null;
-  let profileError = false;
-  try {
-    profile = await loadApplicantProfile(supabase, user.id);
-  } catch {
-    profileError = true;
-  }
-
-  let moveProfile: SavedMoveProfile | null = null;
-  let moveProfileUnavailable = false;
-  try {
-    moveProfile = await loadMoveProfile(supabase, user.id);
-  } catch {
-    moveProfileUnavailable = true;
-  }
-
-  const memory = await loadWorkspaceMemory(supabase, user.id);
-  const plan = await loadPlan(supabase, user.id);
-  const locale = await getLocale();
-  const publicProfile = await loadPublicProfile(supabase, user.id).catch(
-    () => null,
-  );
-  const savedUniversities = memory.savedIds
-    .map((id) => catalog.universities.find((university) => university.id === id))
-    .filter((university) => university !== undefined);
+  // One part that does not answer must not take the others with it.
+  const failed = () => "failed" as const;
+  const [route, moveProfile, studyProfile, stories, savedIds, plan, publicProfile, locale] = await Promise.all([
+    loadRoute(supabase, user.id).catch(failed),
+    loadMoveProfile(supabase, user.id).catch(failed),
+    loadApplicantProfile(supabase, user.id).catch(failed),
+    loadOwnStories(supabase, user.id).then((own) => own.length, failed),
+    loadSavedUniversityIds(supabase, user.id).catch(failed),
+    loadPlan(supabase, user.id),
+    loadPublicProfile(supabase, user.id).catch(() => null),
+    getLocale(),
+  ]);
 
   return (
     <AccountView
@@ -172,19 +149,26 @@ export default async function AccountPage() {
       email={user.email ?? ""}
       planLine={renderPlanLine(plan, locale)}
       publicProfile={publicProfile}
-      moveCard={<MoveProfileCard saved={moveProfile} unavailable={moveProfileUnavailable} />}
-      studyProfile={profile}
-      studyProfileError={profileError}
-      savedUniversities={savedUniversities.map((university) => ({
-        id: university.id,
-        name:
-          verifiedPrograms.find((program) => program.universityId === university.id)
-            ?.universityName ?? university.name,
-        country: university.country,
-        countryCode: university.countryCode,
-      }))}
-      savedAvailable={memory.available}
+      route={route}
+      moveProfile={moveProfile}
+      studyProfile={studyProfile}
+      stories={stories}
+      savedUniversities={
+        savedIds === "failed"
+          ? savedIds
+          : savedIds
+              .map((id) => catalog.universities.find((university) => university.id === id))
+              .filter((university) => university !== undefined)
+              .map((university) => ({
+                id: university.id,
+                name:
+                  verifiedPrograms.find((program) => program.universityId === university.id)?.universityName ??
+                  university.name,
+                countryCode: university.countryCode,
+              }))
+      }
+      today={getAdmissionDate()}
+      locale={locale}
     />
   );
 }
-

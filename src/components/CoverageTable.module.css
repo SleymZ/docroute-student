@@ -2,9 +2,6 @@
   width: 100%;
 }
 
-.legend {
-  display: none;
-}
 
 .table {
   width: 100%;
@@ -54,6 +51,17 @@
   font-weight: 450;
 }
 
+.table td a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.table td a:hover .level > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* The three signs: a lit window, a dark window and a dash. */
 .level {
   display: inline-flex;
@@ -93,13 +101,6 @@
 }
 
 @media (max-width: 700px) {
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin-bottom: 14px;
-    font-size: 14.5px;
-  }
 
   .table {
     table-layout: fixed;
@@ -121,6 +122,10 @@
   .table td,
   .table thead th + th {
     text-align: center;
+  }
+
+  .table td a {
+    justify-content: center;
   }
 
   .table tbody th a {

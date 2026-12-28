@@ -128,8 +128,8 @@ Every colour is written `light-dark(<day>, <night>)` in `src/app/globals.css`.
 ### Things
 
 - **Enamel** (#153e9e day, #1b48b4 night, white letters): plates with dates
-  and names, the map, and the chosen option in a form. Nothing else is this
-  blue.
+  and names, and whatever is chosen, in a form or in a filter. Nothing else is
+  this blue.
 - **Red-orange** (#c4421e day, #ff795f night): the one main button of a view.
   The logo keeps its own #d4502f / #ff795f.
 - **Lamplight** (#ffc56b): light in the windows and in small counts of them.
@@ -179,7 +179,8 @@ after its dash.
   on the wall of the chosen house; the check of the papers; the deadlines that
   come first; questions beside the front door; the pavement (footer).
 - **Any other page**: wall with the header, the heading and one window
-  (`PageHead`), then the ground.
+  (`PageHead`), then the ground. A page that is nothing but a wall reaches down
+  to the footer.
 - The street is one row from 1080px, two rows with a square at the end from
   620px, and a street to walk along sideways on phones.
 - **Plan**: four windows in a row and beside them what to do with the plan;
@@ -227,6 +228,14 @@ arrival), `house` (20 flats), `closed` (4 dark windows), `gable` (the roof of
 the house in the check). `StageWindow` is a dark window whose light goes on,
 `StageMark` the same beside a heading.
 
+### Windows in a row
+
+`Places` and `Place`: windows side by side on a wall, each with its name on a
+plate and a few words under it; on phones the words stand beside the window.
+The window, the plate and the words are one link. Used for the four reasons to
+move on the page of a country (lit where the steps are checked) and for what an
+account keeps on the profile (lit where there is something).
+
 ### The house of the papers
 
 `PaperHouse`: the house of the country where one applies, with one window for
@@ -244,6 +253,44 @@ that country's wall beside the text, its window lit only where the steps are
 checked. Without a photo of the university there are two windows on the wall,
 with no frame around them.
 
+### Find my country
+
+The first question is four windows, one for each reason to move. Every answered
+question lights one of the small windows above the form: they are the progress
+bar. The answer is three houses in the paint of their countries, with the reason
+in words under each.
+
+### Countries
+
+A table of the checked countries: a row for a country, a column for a reason to
+move, and one of three signs in every cell. The signs are explained beside the
+table, before it on phones. All other countries are a list by name. No map: a
+map shows where a country is, and the visitor knows that.
+
+### Lists with a last day
+
+`ClosingList`, the deadlines, the catalogue, the top 100 and the saved
+universities share one form: a row between thin rules, the last day on a plate,
+beside it the university, the place, the programmes and the language.
+
+### The page of a route
+
+Beside the steps one quiet column: the key dates, the steps done as a row of
+small windows (`StepsDone`), and keeping the route (`ConfirmRoute`), each
+under its own thin line.
+
+### Pages of a signed-in person
+
+- **Profile**: the person first, looking out of a window; under it four windows
+  with what the account keeps; then the saved universities by their next last
+  day; the account itself as rows (e-mail, price, data).
+- **My route**: the house of the route in the paint of its country, one window
+  for every step, lit when the step is ticked.
+- **A new story**: first the name beside it, then the story. One step at a time.
+- Nothing there yet: the dark window says what would be in it and leads to the
+  place where one gets it. The service does not answer: the window says so and
+  that nothing was deleted.
+
 ### Plate
 
 Cobalt with white letters and an inner white line. Carries a date or a name.
@@ -258,9 +305,9 @@ Never a button, except the two boards of the signpost, which are signs.
 
 ### Choices and inputs
 
-Chosen is enamel with white letters. Filter chips are ink by day and cream at
-night, because they narrow a list and do not answer a question. Inputs are 52px
-high in forms, never under 44px, with the label above.
+Chosen is enamel with white letters, in forms and in filters alike. Inputs are
+52px high in forms, never under 44px, white on their panel, with the label
+above. A form is at most 860px wide.
 
 ### Share picture and email
 
