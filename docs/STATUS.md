@@ -137,11 +137,18 @@ service down, in both themes and five languages; saving, replacing and removing
 a route, the name and photo before the first story, editing the profile and the
 question before deleting the account. Not checked with a real account.
 
+**The Vercel preview** (2026-12-28, in the built-in browser): the home page and
+twelve other sections answer, also the home page in Spanish, Chinese and Hindi.
+Home, countries, find my country, top 100 and the check at 390 px: nothing wider
+than the screen, no missing pictures, no errors in the console. The pages of a
+signed-in person were not opened there.
+
 **Open**: the Czech information portal (`ipc.gov.cz`) did not open from this
 machine on 2026-12-28; the Czech rules of the check come from the pages of the
 Foreign Ministry (`mzv.gov.cz`) named in `filing-papers.ts`. Before the check
-is sold it needs a gate on the server (docs/ACCESS.md, "Limits"). The branch is
-only on this machine: no pull request and no preview yet.
+is sold it needs a gate on the server (docs/ACCESS.md, "Limits"). Pull request
+#133 (`design/new-look` into `main`) also holds the commits of #131, because the
+look was built on top of `relaunch`: once it is merged, #131 is not needed.
 
 ## New look: a window to Europe (2026-12-24)
 
