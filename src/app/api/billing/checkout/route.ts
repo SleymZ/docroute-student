@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { freePlusActive } from "@/lib/access";
+import { OPEN_BETA } from "@/lib/access";
 import { legalInfo } from "@/data/legal";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (!consent) return NextResponse.json({ error: "consent-required" }, { status: 400 });
 
   // Plus is not sold during the free Plus month: every account has it.
-  if (freePlusActive()) return NextResponse.json({ error: "free-plus-month" }, { status: 409 });
+  if (OPEN_BETA) return NextResponse.json({ error: "open-beta" }, { status: 409 });
 
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();

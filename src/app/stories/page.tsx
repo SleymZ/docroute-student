@@ -4,6 +4,9 @@ import { PenLine } from "lucide-react";
 
 import { Header } from "@/components/Header";
 import { StoryCard, storyCountryName } from "@/components/StoryCard";
+import { prepareServerLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/page-metadata";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/Stories.module.css";
 import {
   storyPurposeLabels,
@@ -27,12 +30,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Moving stories",
-  description:
-    "Real stories from people who moved to study, work or join family in Europe with DocRoute.",
-  alternates: { canonical: "/stories" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/stories",
+    title: "Moving stories",
+    description:
+      "Real stories from people who moved to study, work or join family in Europe with DocRoute.",
+  });
+}
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
@@ -45,6 +50,7 @@ export default async function StoriesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   const raw = await searchParams;
   const purposeParam = first(raw.purpose);
   const purpose = storyPurposes.find((item) => item === purposeParam);
@@ -115,26 +121,21 @@ export default async function StoriesPage({
   return (
     <main>
       <Header />
+      <PageHead country="DE" thing="civil">
+        <h1>People who made the move</h1>
+        <p>
+          Stories from DocRoute users who moved to study, work, join family
+          or start a business, with their photos. Each story and comment is
+          read before it is published.
+          Personal experience, not legal advice: rules change, so check
+          your own route.
+        </p>
+        <Link href="/stories/new" className={styles.primary}>
+          <PenLine size={16} aria-hidden="true" />
+          Share your story
+        </Link>
+      </PageHead>
       <div className={styles.page}>
-        <header className={styles.hero}>
-          <div>
-            <p className={styles.eyebrow}>COMMUNITY</p>
-            <h1>
-              People who made <span>the move.</span>
-            </h1>
-            <p className={styles.lead}>
-              Stories from DocRoute users who moved to study, work, join family
-              or start a business, with their photos. Each story and comment is
-              read before it is published.
-              Personal experience, not legal advice: rules change, so check
-              your own route.
-            </p>
-          </div>
-          <Link href="/stories/new" className={styles.primary}>
-            <PenLine size={16} aria-hidden="true" />
-            Share your story
-          </Link>
-        </header>
 
         {reviewQueue !== null && (
           <p className={styles.notice}>
@@ -146,7 +147,7 @@ export default async function StoriesPage({
             </Link>
             {commentQueue > 0 && (
               <>
-                {" · "}
+                {", "}
                 <Link href="/stories/review/comments">
                   {commentQueue === 1
                     ? "1 comment is waiting"
@@ -167,30 +168,32 @@ export default async function StoriesPage({
           </p>
         )}
 
-        <nav className={styles.filters} aria-label="Filter stories">
-          <Link
-            href={filterHref({ to })}
-            className={styles.chip}
-            aria-current={!purpose ? "true" : undefined}
-          >
-            All reasons
-          </Link>
-          {storyPurposes.map((item) => (
+        {(stories.length > 0 || purpose || to) && (
+          <nav className={styles.filters} aria-label="Filter stories">
             <Link
-              key={item}
-              href={filterHref({ purpose: item, to })}
+              href={filterHref({ to })}
               className={styles.chip}
-              aria-current={purpose === item ? "true" : undefined}
+              aria-current={!purpose ? "true" : undefined}
             >
-              {storyPurposeLabels[item]}
+              All reasons
             </Link>
-          ))}
-          {to && (
-            <Link href={filterHref({ purpose })} className={styles.chip} aria-current="true">
-              To {storyCountryName(to)} ✕
-            </Link>
-          )}
-        </nav>
+            {storyPurposes.map((item) => (
+              <Link
+                key={item}
+                href={filterHref({ purpose: item, to })}
+                className={styles.chip}
+                aria-current={purpose === item ? "true" : undefined}
+              >
+                {storyPurposeLabels[item]}
+              </Link>
+            ))}
+            {to && (
+              <Link href={filterHref({ purpose })} className={styles.chip} aria-current="true">
+                To {storyCountryName(to)} ✕
+              </Link>
+            )}
+          </nav>
+        )}
 
         {failed ? (
           <div className={styles.empty}>
@@ -198,18 +201,15 @@ export default async function StoriesPage({
             <p>Reload the page in a moment.</p>
           </div>
         ) : stories.length === 0 ? (
-          <div className={styles.empty}>
-            <h2>{purpose || to ? "No stories here yet" : "Be the first to share"}</h2>
-            <p>
-              Moved with DocRoute&apos;s help? Your story can show the next
-              person that it is possible.
-            </p>
-            <p>
-              <Link href="/stories/new" className={styles.primary}>
-                Share your story
-              </Link>
-            </p>
-          </div>
+          <section className={styles.first}>
+            <h2>{purpose || to ? "No stories here yet" : "Nobody has told their story yet"}</h2>
+            <p>Yours can be the first. This helps the next person most:</p>
+            <ul>
+              <li>What you applied for, and at which office.</li>
+              <li>How long the decision really took.</li>
+              <li>What you would do differently now.</li>
+            </ul>
+          </section>
         ) : (
           <div className={styles.grid}>
             {stories.map((story) => (

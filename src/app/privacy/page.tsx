@@ -2,18 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/LegalPage";
+import { prepareServerLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/page-metadata";
 import styles from "@/components/LegalPage.module.css";
 import { WaitlistLeave } from "@/components/WaitlistLeave";
 import { contact, legalInfo } from "@/data/legal";
 import { FEEDBACK_KEEP_MONTHS } from "@/lib/feedback";
 import { WAITLIST_MAX_MONTHS } from "@/lib/waitlist";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "What personal data DocRoute processes, why, who helps us run the service, how long data is kept and how to download or delete it.",
-  alternates: { canonical: "/privacy" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/privacy",
+    title: "Privacy Policy",
+    description:
+      "What personal data DocRoute processes, why, who helps us run the service, how long data is kept and how to download or delete it.",
+  });
+}
 
 const dataRows = [
   {
@@ -53,7 +57,7 @@ const dataRows = [
     kept: "Until you delete it or your account. Stories and comments we decline or hide stay visible only to you until you delete them. Comments you wrote on a story are removed when its author deletes the story.",
   },
   {
-    what: "Answers to route questions and your move date while you build a route. These live in the page address (URL) and on your device; we save them in our database only when you confirm the route as My route (see above).",
+    what: "Answers to route questions and your move date while you build a route. These live in the page address (URL) and on your device; we save them in our database only when you confirm the route as My route (see above). On the home page a passport is preselected from the country of your internet connection, which our host adds to the request; it is not stored and you can change it. The paper check preselects it the same way. The papers you tick there stay on your device.",
     why: "So the route can be built, reopened and shared as a link.",
     basis: "Contract (Art. 6(1)(b)).",
     kept: "Not stored by us, apart from technical logs below.",
@@ -65,15 +69,15 @@ const dataRows = [
     kept: `Until we send that one email, until you withdraw, or at most ${WAITLIST_MAX_MONTHS} months after you joined, whichever comes first. Then deleted.`,
   },
   {
-    what: "Feedback you send with the feedback form: a rating from 1 to 5 and/or your text, the page address without the part after \u201c?\u201d, and the time. We do not ask who you are; please do not write personal details.",
+    what: "Feedback you send with the feedback form: a rating from 1 to 5 and/or your text, the page address without the part after \u201c?\u201d, and the time. We do not ask who you are; please do not write personal details. If you tell us what the paper check is worth to you, we store the price, the country and the purpose the same way.",
     why: "To find mistakes and improve DocRoute.",
     basis: "Legitimate interest in improving the service (Art. 6(1)(f)).",
     kept: `At most ${FEEDBACK_KEEP_MONTHS} months.`,
   },
   {
-    what: "Visit statistics, only if you choose \u201cAccept all\u201d on the cookie banner: page address without the part after \u201c?\u201d (except campaign tags such as utm_source that say which of our posts or channels a link came from), referring site, country or region, browser, operating system and device type. No cookies; a visit is recognised by a hash that is discarded after 24 hours. We see only totals.",
+    what: "Visit statistics, unless you choose \u201cNecessary only\u201d on the cookie banner or your browser sends Global Privacy Control: page address without the part after \u201c?\u201d (except campaign tags such as utm_source that say which of our posts or channels a link came from), referring site, country or region, browser, operating system and device type. No cookies; a visit is recognised by a hash that is discarded after 24 hours. We see only totals.",
     why: "To see which pages are used and where people get stuck.",
-    basis: "Your consent (Art. 6(1)(a)), which you can withdraw on the Cookies page at any time.",
+    basis: "Legitimate interest in knowing how the site is used and which of our posts bring visitors (Art. 6(1)(f)). You can object at any time by choosing \u201cNecessary only\u201d on the Cookies page.",
     kept: "Aggregated by Vercel under its Web Analytics terms.",
   },
   {
@@ -104,7 +108,7 @@ const processors = [
   },
   {
     name: "Vercel, Inc.",
-    role: "Hosting: delivers the website, records technical logs and, only with \u201cAccept all\u201d, counts visits (Web Analytics).",
+    role: "Hosting: delivers the website, records technical logs and counts visits without cookies (Web Analytics), unless you choose \u201cNecessary only\u201d.",
     link: "https://vercel.com/legal/privacy-policy",
   },
   {
@@ -119,12 +123,13 @@ const processors = [
   },
   {
     name: "Wikimedia Foundation",
-    role: "University and country photos are loaded from upload.wikimedia.org, so your browser sends your IP address to Wikimedia when it shows a photo. No account data is shared.",
+    role: "Photos of universities are loaded from Wikimedia (wikimedia.org), so your browser sends your IP address to Wikimedia when it shows a photo. No account data is shared.",
     link: "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy",
   },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  await prepareServerLocale();
   const {
     operatorDescription,
     minimumAccountAge,
@@ -133,7 +138,6 @@ export default function PrivacyPage() {
 
   return (
     <LegalPage
-      eyebrow="PRIVACY POLICY"
       title="Privacy Policy"
       updated={legalInfo.privacyUpdated}
       summary={
@@ -145,8 +149,8 @@ export default function PrivacyPage() {
           <ul>
             <li>
               No advertising, no tracking across sites, no selling of data.
-              Anonymous visit statistics only if you choose &ldquo;Accept
-              all&rdquo;.
+              Anonymous visit statistics without cookies; you can turn them
+              off with &ldquo;Necessary only&rdquo;.
             </li>
             <li>
               Nothing is shared with universities, employers or authorities.
@@ -346,8 +350,9 @@ export default function PrivacyPage() {
       <h2>8. Cookies</h2>
       <p>
         DocRoute uses strictly necessary cookies and browser storage, for
-        example to keep you signed in, and cookieless visit statistics only
-        if you choose &ldquo;Accept all&rdquo;. Details are in the{" "}
+        example to keep you signed in, and anonymous visit statistics without
+        cookies, which you can turn off with &ldquo;Necessary only&rdquo;.
+        Details are in the{" "}
         <Link href="/cookies">Cookie Policy</Link>.
       </p>
 

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Download, Trash2 } from "lucide-react";
 
 import { AVATAR_BUCKET } from "@/lib/stories";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -182,24 +181,20 @@ export function AccountDataControls() {
   }
 
   return (
-    <section className={styles.panel} aria-labelledby="your-data-heading">
-      <div className={styles.text}>
-        <h2 id="your-data-heading">Your data</h2>
-        <p>
-          Download a copy of everything DocRoute stores for your account, or
-          delete the account with your profile, saved universities, public
-          profile, photo, stories and progress. See the <Link href="/privacy">Privacy Policy</Link>.
-        </p>
-      </div>
-
-      <div className={styles.actions}>
+    <div>
+      <dt>Your data</dt>
+      <dd>
+        Download a copy of everything DocRoute stores for your account, or
+        delete the account with your profile, saved universities, public
+        profile, photo, stories and progress. See the <Link href="/privacy">Privacy Policy</Link>.
+      </dd>
+      <dd className={styles.actions}>
         <button
           type="button"
-          className={styles.secondary}
+          className="secondary-button"
           onClick={downloadData}
           disabled={busy !== null}
         >
-          <Download size={16} aria-hidden="true" />
           {busy === "export" ? "Preparing…" : "Download my data"}
         </button>
 
@@ -210,14 +205,13 @@ export function AccountDataControls() {
             onClick={() => setConfirming(true)}
             disabled={busy !== null}
           >
-            <Trash2 size={16} aria-hidden="true" />
             Delete my account
           </button>
         ) : null}
-      </div>
+      </dd>
 
       {confirming ? (
-        <div className={styles.confirm}>
+        <dd className={styles.confirm}>
           <label htmlFor="delete-confirm">
             This permanently deletes your account and all saved data. It
             cannot be undone. Type <strong>{CONFIRM_WORD}</strong> to confirm.
@@ -243,7 +237,7 @@ export function AccountDataControls() {
             </button>
             <button
               type="button"
-              className={styles.secondary}
+              className="secondary-button"
               onClick={() => {
                 setConfirming(false);
                 setConfirmText("");
@@ -253,14 +247,14 @@ export function AccountDataControls() {
               Cancel
             </button>
           </div>
-        </div>
+        </dd>
       ) : null}
 
       {message ? (
-        <p className={styles.message} role="status">
+        <dd className={styles.message} role="status">
           {message}
-        </p>
+        </dd>
       ) : null}
-    </section>
+    </div>
   );
 }

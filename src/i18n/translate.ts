@@ -14,7 +14,7 @@ type Pattern = { regex: RegExp; value: string; slots: number };
 export type Catalog = {
   locale: Locale;
   exact: ReadonlyMap<string, string>;
-  /** Templates grouped by their first word ("" when they start with a slot). */
+  /** Templates grouped by their first word ("" when a slot is in it). */
   patterns: ReadonlyMap<string, readonly Pattern[]>;
   months: ReadonlyMap<string, number>;
   dateTag: string;
@@ -41,6 +41,13 @@ function firstWord(text: string) {
   return match ? match[0].toLowerCase() : "";
 }
 
+/** Where a template is kept. A word that runs into a slot ("#{0} in …",
+ *  "€{0} …") is only the start of the word on the page, so such a template
+ *  is kept with those that begin with a slot. */
+function bucketOf(key: string) {
+  return /^[^\s{<]+\{/.test(key) ? "" : firstWord(key);
+}
+
 export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
   const exact = new Map<string, string>();
   const patterns = new Map<string, Pattern[]>();
@@ -63,7 +70,7 @@ export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
       last = match.index + match[0].length;
     }
     source += `${escapeRegex(key.slice(last))}$`;
-    const bucket = firstWord(key);
+    const bucket = bucketOf(key);
     const list = patterns.get(bucket) ?? [];
     list.push({ regex: new RegExp(source, "s"), value, slots });
     patterns.set(bucket, list);
@@ -74,13 +81,18 @@ export function buildCatalog(locale: Locale, dictionary: Dictionary): Catalog {
     locale,
     exact,
     patterns,
-    months: new Map(MONTHS.map((name, index) => [name, index])),
+    // Full names and the short ones of "3 Jul 2027".
+    months: new Map([...MONTHS.flatMap((name, index) => [[name, index], [name.slice(0, 3), index]] as const), ["Sept", 8]]),
     dateTag: LOCALE_TAGS[locale],
   };
 }
 
-const DATE_DMY = /^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)( \d{4})?$/;
+const DATE_DMY = /^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)( \d{4})?$/;
 const DATE_MY = /^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/;
+
+/** Intl writes "1 сентября 2027 г."; the site writes dates without the
+ *  abbreviation, which would also double the full stop of a sentence. */
+const plainDate = (text: string) => text.replace(/\s?г\.$/, "");
 
 function translateDate(catalog: Catalog, text: string): string | null {
   let match = DATE_DMY.exec(text);
@@ -89,17 +101,25 @@ function translateDate(catalog: Catalog, text: string): string | null {
     const month = catalog.months.get(match[2])!;
     const year = match[3] ? Number(match[3]) : 2000;
     const date = new Date(Date.UTC(year, month, day));
-    return new Intl.DateTimeFormat(catalog.dateTag, {
-      day: "numeric",
-      month: "long",
-      ...(match[3] ? { year: "numeric" } : {}),
-      timeZone: "UTC",
-    }).format(date);
+    return plainDate(
+      new Intl.DateTimeFormat(catalog.dateTag, {
+        day: "numeric",
+        month: "long",
+        ...(match[3] ? { year: "numeric" } : {}),
+        timeZone: "UTC",
+      }).format(date),
+    );
   }
   match = DATE_MY.exec(text);
   if (match) {
     const date = new Date(Date.UTC(Number(match[2]), catalog.months.get(match[1])!, 1));
-    return new Intl.DateTimeFormat(catalog.dateTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+    return plainDate(new Intl.DateTimeFormat(catalog.dateTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(date));
+  }
+  // "4 Apr 2027 – 3 Jul 2027"
+  const range = text.split(" – ");
+  if (range.length === 2) {
+    const [from, to] = range.map((part) => translateDate(catalog, part));
+    if (from && to) return `${from} – ${to}`;
   }
   return null;
 }
@@ -136,13 +156,26 @@ function looksLikeProse(part: string) {
   });
 }
 
+/** The text of one variable. Countries are listed without an article, but
+ *  a sentence may need one ("Citizens of the Philippines"). A list ("Slovak,
+ *  French") is translated when each of its words has a translation. */
+function translateSlot(catalog: Catalog, part: string, depth: number): string | null {
+  const hit = translateNormalised(catalog, part, depth);
+  if (hit !== null) return hit;
+  if (/^the /i.test(part)) return catalog.exact.get(part.slice(4)) ?? null;
+  const words = part.split(", ").map((word) => catalog.exact.get(word));
+  return words.length > 1 && words.every((word) => word !== undefined)
+    ? words.join(catalog.locale === "zh" ? "、" : ", ")
+    : null;
+}
+
 function matchTemplate(catalog: Catalog, text: string, depth: number): string | null {
   const candidates = [...(catalog.patterns.get(firstWord(text)) ?? []), ...(catalog.patterns.get("") ?? [])];
   for (const pattern of candidates) {
     const match = pattern.regex.exec(text);
     if (!match) continue;
     const parts = match.slice(1);
-    const translated = parts.map((part) => translateNormalised(catalog, part, depth + 1));
+    const translated = parts.map((part) => translateSlot(catalog, part, depth + 1));
     // A variable holds a name, a number or a short phrase. If it swallowed
     // whole English sentences that have no translation, this template is
     // the wrong one ("Citizens of {0} need a visa to enter {1}" must not
@@ -159,7 +192,22 @@ function translateNormalised(catalog: Catalog, text: string, depth: number): str
   const date = translateDate(catalog, text);
   if (date) return date;
   if (depth > 2 || !/[A-Za-z]/.test(text)) return null;
-  return matchTemplate(catalog, text, depth) ?? (depth === 0 ? translateSentences(catalog, text) : null);
+  const template = matchTemplate(catalog, text, depth);
+  if (template !== null || depth > 0) return template;
+  return translateList(catalog, text) ?? translateSentences(catalog, text);
+}
+
+const LIST_MARK = " · ";
+
+/** "Slovakia · Bratislava": each part on its own. A phrase without a
+ *  translation keeps the whole line in English. */
+function translateList(catalog: Catalog, text: string): string | null {
+  const parts = text.split(LIST_MARK);
+  if (parts.length < 2) return null;
+  const translated = parts.map((part) => translateNormalised(catalog, part, 1));
+  if (translated.every((part) => part === null)) return null;
+  if (parts.some((part, index) => translated[index] === null && looksLikeProse(part))) return null;
+  return parts.map((part, index) => translated[index] ?? part).join(LIST_MARK);
 }
 
 const FULL_STOP: Partial<Record<Locale, string>> = { zh: "。", hi: "।" };
@@ -204,9 +252,21 @@ function translateSentences(catalog: Catalog, text: string): string | null {
   return best[sentences.length];
 }
 
+/** A price that stands alone, such as a fee: Russian and Spanish write the
+ *  sign after the number. Null for anything else. */
+function translatePrice(locale: Locale, text: string): string | null {
+  if (locale !== "ru" && locale !== "es") return null;
+  const price = /^(\s*)€(\d{1,3}(?:,\d{3})*)(?:\.(\d+))?(\s*)$/.exec(text);
+  if (!price) return null;
+  const [, lead, whole, cents, trail] = price;
+  const number = whole.replaceAll(",", locale === "ru" ? "\u00a0" : ".") + (cents ? `,${cents}` : "");
+  return `${lead}${number}\u00a0€${trail}`;
+}
+
 /** The translation of one piece of text, or the text itself. */
 export function translateText(catalog: Catalog | null | undefined, text: string): string {
-  if (!catalog || !text || !/[A-Za-z]/.test(text)) return text;
+  if (!catalog || !text) return text;
+  if (!/[A-Za-z]/.test(text)) return translatePrice(catalog.locale, text) ?? text;
   const key = normalise(text);
   const result = translateNormalised(catalog, key, 0);
   if (result === null) return text;

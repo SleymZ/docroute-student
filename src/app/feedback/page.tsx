@@ -2,19 +2,25 @@ import type { Metadata } from "next";
 
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { LegalPage } from "@/components/LegalPage";
+import { prepareServerLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Feedback",
-  description:
-    "Tell DocRoute what is missing, wrong or confusing. Anonymous; no account needed.",
-  alternates: { canonical: "/feedback" },
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/feedback",
+    title: "Feedback",
+    description:
+      "Tell DocRoute what is missing, wrong or confusing. Anonymous; no account needed.",
+  });
+}
 
-export default function FeedbackPage() {
+export default async function FeedbackPage() {
+  await prepareServerLocale();
   return (
     <LegalPage
-      eyebrow="FEEDBACK"
       title="Help improve DocRoute"
+      country="IT"
+      thing="online"
       summary={
         <p>
           DocRoute is a free beta. If a rule looks wrong, a step is missing or
@@ -23,7 +29,7 @@ export default function FeedbackPage() {
         </p>
       }
     >
-      <FeedbackForm title="How useful is DocRoute for you?" />
+      <FeedbackForm title="How useful is DocRoute for you?" main />
     </LegalPage>
   );
 }

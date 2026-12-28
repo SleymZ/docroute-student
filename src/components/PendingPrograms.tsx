@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowRight, Clock3, ExternalLink, History, Route } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import {
   formatPendingDegree,
@@ -10,15 +10,16 @@ import {
 } from "@/data/pending-programs";
 import { fullPathHref, type FullPathAnswers } from "@/lib/full-path";
 import { formatPlanDate } from "@/lib/residence/deadlines";
+import type { OfficialSource } from "@/types/admission";
 
 import styles from "./PendingPrograms.module.css";
+import { RequirementOverview } from "./RequirementOverview";
 
 type PendingProgramsProps = {
   groups: readonly PendingProgramGroup[];
   // Results pages link each group to its university page; the university
-  // page itself shows the group without a link.
+  // page itself shows the faculty, because its name is the heading there.
   universityHref?: (group: PendingProgramGroup) => string;
-  heading?: string;
   // Open the "last year's rules" block by default (the university page);
   // results pages keep it collapsed so the list stays short.
   referenceOpen?: boolean;
@@ -30,7 +31,6 @@ type PendingProgramsProps = {
 export function PendingPrograms({
   groups,
   universityHref,
-  heading = "Coming soon",
   referenceOpen = false,
   pathAnswers,
 }: PendingProgramsProps) {
@@ -39,14 +39,12 @@ export function PendingPrograms({
   }
 
   return (
-    <section className={styles.section} aria-label={heading}>
-      <div className={styles.sectionHeading}>
-        <span className={styles.icon}>
-          <Clock3 size={18} aria-hidden="true" />
-        </span>
-        <div>
-          <p className={styles.eyebrow}>{heading.toUpperCase()}</p>
-          <p className={styles.lead}>
+    <section className={styles.section}>
+      {/* The page of a university says this in its own words. */}
+      {universityHref ? (
+        <div className={styles.intro}>
+          <h2>Coming soon</h2>
+          <p>
             Listed so you can plan ahead. Your profile is not matched against
             them until the approved rules for this intake are published and
             checked. Where available, the faculty&apos;s approved rules (last
@@ -56,32 +54,38 @@ export function PendingPrograms({
             residence step.
           </p>
         </div>
-      </div>
+      ) : null}
 
       {groups.map((group) => (
-        <article key={group.id} className={styles.card}>
-          <div className={styles.cardHeading}>
-            <div>
-              <strong>{group.universityName}</strong>
-              <span>
-                {group.faculty} · {group.city}
-              </span>
-            </div>
-            <span className={styles.badge}>
-              {pendingStatusLabel(group.status)}
-            </span>
-          </div>
-
-          <p className={styles.scope}>
-            {formatPendingDegree(group.degreeLevel, group.category)} · {group.category} ·{" "}
-            {group.intake}
-          </p>
+        <article key={group.id} className={styles.group}>
+          <header>
+            <h3>
+              {universityHref ? (
+                <Link href={universityHref(group)}>{group.universityName}</Link>
+              ) : (
+                group.faculty
+              )}
+            </h3>
+            <p className={styles.scope}>
+              {universityHref ? (
+                <>
+                  <span>{group.faculty}</span>, <span>{group.city}</span>
+                  <br />
+                </>
+              ) : null}
+              <span>{formatPendingDegree(group.degreeLevel, group.category)}</span>, <span>{group.category}</span>, {group.intake}
+            </p>
+            <p className={styles.status}>
+              <strong>{pendingStatusLabel(group.status)}</strong>{" "}
+              <span>checked {formatPlanDate(group.checkedAt)}</span>
+            </p>
+          </header>
 
           <ul className={styles.programs}>
             {group.programs.map((program) => (
               <li key={program.localProgramName}>
                 <strong>{program.programName}</strong>
-                <span>{program.localProgramName}</span>
+                {program.localProgramName !== program.programName ? <span>{program.localProgramName}</span> : null}
               </li>
             ))}
           </ul>
@@ -94,95 +98,83 @@ export function PendingPrograms({
               open={referenceOpen || undefined}
             >
               <summary>
-                <History size={15} aria-hidden="true" />
-                <span>
-                  {isCurrentReference(group)
-                    ? `Published rules (${group.referenceRules.intake}), for reference`
-                    : `Last year's rules (${group.referenceRules.intake}), for orientation`}
-                </span>
+                {isCurrentReference(group)
+                  ? `Published rules (${group.referenceRules.intake}), for reference`
+                  : `Last year's rules (${group.referenceRules.intake}), for orientation`}
               </summary>
-              <p className={styles.previousWarning} role="note">
-                {isCurrentReference(group) ? (
-                  <>
-                    A short summary of the faculty&apos;s published rules for{" "}
-                    {group.intake}. DocRoute has not built a personalised route
-                    from them yet, so read the official document before you
-                    apply.{" "}
-                  </>
-                ) : (
-                  <>
-                    These are <strong>not</strong> the rules for {group.intake}.
-                    They often change little from year to year, but dates,
-                    thresholds and fees can change. Check the {group.intake}{" "}
-                    rules before you apply; DocRoute will replace this block
-                    once they are approved and checked.{" "}
-                  </>
-                )}
-                {group.referenceRules.approvedNote}
-              </p>
-              <dl className={styles.facts}>
-                {group.referenceRules.facts.map((fact) => (
-                  <div key={fact.label}>
-                    <dt>{fact.label}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <ul className={styles.programRules}>
-                {group.referenceRules.programRules.map((item) => {
-                  const program = group.programs.find(
-                    (entry) => entry.localProgramName === item.localProgramName,
-                  );
-                  return (
-                    <li key={item.localProgramName}>
-                      <strong>
-                        {program?.programName ?? item.localProgramName}
-                      </strong>
-                      <span>{item.rule}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <ul className={styles.sources}>
-                {group.referenceRules.sources.map((source) => (
-                  <li key={source.id}>
-                    <a href={source.url} target="_blank" rel="noopener noreferrer">
-                      {source.title}
-                      <ExternalLink size={13} aria-hidden="true" />
-                    </a>
-                    <small>checked {formatPlanDate(source.checkedAt)}</small>
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <p className={styles.warning} role="note">
+                  {isCurrentReference(group) ? (
+                    <>
+                      A short summary of the faculty&apos;s published rules for{" "}
+                      {group.intake}. DocRoute has not built a personalised route
+                      from them yet, so read the official document before you
+                      apply.{" "}
+                    </>
+                  ) : (
+                    <>
+                      These are <strong>not</strong> the rules for {group.intake}.
+                      They often change little from year to year, but dates,
+                      thresholds and fees can change. Check the {group.intake}{" "}
+                      rules before you apply; DocRoute will replace this block
+                      once they are approved and checked.{" "}
+                    </>
+                  )}
+                  {group.referenceRules.approvedNote}
+                </p>
+                <RequirementOverview {...group.referenceRules.overview} />
+                <dl className={styles.facts}>
+                  {group.referenceRules.facts.map((fact) => (
+                    <div key={fact.label}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                  {group.referenceRules.programRules.map((item) => {
+                    const program = group.programs.find(
+                      (entry) => entry.localProgramName === item.localProgramName,
+                    );
+                    return (
+                      <div key={item.localProgramName}>
+                        <dt>{program?.programName ?? item.localProgramName}</dt>
+                        <dd>{item.rule}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+                <Sources sources={group.referenceRules.sources} />
+              </div>
             </details>
           )}
 
-          <ul className={styles.sources}>
-            {group.sources.map((source) => (
-              <li key={source.id}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer">
-                  {source.title}
-                  <ExternalLink size={13} aria-hidden="true" />
-                </a>
-                <small>checked {formatPlanDate(source.checkedAt)}</small>
-              </li>
-            ))}
-          </ul>
+          <Sources sources={group.sources} />
 
-          <div className={styles.actions}>
-            <Link href={fullPathHref(group.id, pathAnswers?.(group))} className={styles.pathButton}>
-              <Route size={15} aria-hidden="true" />
+          <p className={styles.actions}>
+            <Link href={fullPathHref(group.id, pathAnswers?.(group))} className="secondary-button">
               Build my full path
             </Link>
             {universityHref && (
-              <Link href={universityHref(group)} className={styles.link}>
-                View university
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
+              <Link href={universityHref(group)}>View university</Link>
             )}
-          </div>
+          </p>
         </article>
       ))}
     </section>
+  );
+}
+
+function Sources({ sources }: { sources: readonly Pick<OfficialSource, "id" | "url" | "title" | "checkedAt">[] }) {
+  return (
+    <ul className={styles.sources}>
+      {sources.map((source) => (
+        <li key={source.id}>
+          <a href={source.url} target="_blank" rel="noopener noreferrer">
+            {source.title}
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>{" "}
+          <span>checked {formatPlanDate(source.checkedAt)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

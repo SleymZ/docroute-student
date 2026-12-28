@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { tierFromPlan, type AccessTier } from "@/lib/access";
+import { OPEN_BETA, tierFromPlan, type AccessTier } from "@/lib/access";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -33,8 +33,8 @@ async function lookupTier(): Promise<AccessTier> {
     if (error) return tierFromPlan(null);
     return tierFromPlan(row);
   } catch {
-    // Table missing (migration not run yet) or offline: the Free plan, or
-    // Plus during the free Plus month.
+    // Table missing (migration not run yet) or offline: the plan of an
+    // account without a row.
     return tierFromPlan(null);
   }
 }
@@ -68,8 +68,10 @@ export async function refreshAccess(): Promise<AccessTier> {
   return tier;
 }
 
-/** The visitor's plan: guest, free or plus (see src/lib/access.ts). While it
- *  loads, the Free plan is shown so nothing Plus-only flashes up. */
+/** The visitor's plan: guest, free or plus (see src/lib/access.ts). `plus`
+ *  says whether the full route is open: to everyone during the open beta,
+ *  guests included. Otherwise the Free plan is shown while it loads, so
+ *  nothing Plus-only flashes up. */
 export function useAccess(): AccessState {
   const [tier, setTier] = useState<AccessTier | null>(null);
 
@@ -87,5 +89,5 @@ export function useAccess(): AccessState {
   }, []);
 
   const shown = tier ?? "free";
-  return { tier: shown, loading: tier === null, plus: shown === "plus" };
+  return { tier: shown, loading: tier === null, plus: OPEN_BETA || shown === "plus" };
 }

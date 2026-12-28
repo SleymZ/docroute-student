@@ -8,19 +8,21 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   CalendarDays,
   Check,
   ExternalLink,
   Info,
 } from "lucide-react";
 
+import { RouteFor } from "@/components/RouteFor";
+import { SourceNote } from "@/components/SourceNote";
 import { CountryPicker } from "@/components/CountryPicker";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
+import { StepsDone } from "@/components/StepsDone";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { WaitlistCta } from "@/components/WaitlistCta";
 import { applicantCountryOptions, citizenshipCountryOptions } from "@/data/applicant-countries";
@@ -30,7 +32,6 @@ import { useRouteProgress } from "@/hooks/useRouteProgress";
 import { getResidenceStatusLabel } from "@/lib/profile-options";
 import {
   addDays,
-  formatPlanDate,
   isIsoDate,
   planPurposeResidenceDeadlines,
 } from "@/lib/residence/deadlines";
@@ -58,6 +59,9 @@ import { currentResidenceStatuses, type CurrentResidenceStatus } from "@/types/a
 import type { RouteTaskStatus } from "@/types/route-preview";
 
 import { DateInput } from "./DateInput";
+import { StageMark } from "@/components/house/StageMark";
+import { StageWindow } from "@/components/house/StageWindow";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "./WorkRouteScreen.module.css";
 import { citizenshipFromUrl } from "@/data/region-names";
 import { PassportBadge } from "@/components/PassportBadge";
@@ -247,7 +251,6 @@ function Questionnaire({ kind, initial }: { kind: PurposeKind; initial: URLSearc
 
       <button type="submit" className={styles.submit}>
         {copy[kind].submit}
-        <ArrowRight size={17} aria-hidden="true" />
       </button>
     </form>
   );
@@ -330,8 +333,8 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
   }
 
   const breadcrumb = (
-    <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-print-hide="">
-      <Link href={`/home?purpose=${kind}#route-builder`}>
+    <nav aria-label="Breadcrumb" data-print-hide="">
+      <Link href={`/?for=${kind}`}>
         <ArrowLeft size={15} aria-hidden="true" />
         Home
       </Link>
@@ -342,20 +345,21 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
 
   if (!route || editing) {
     return (
-      <div className={styles.page}>
-        {breadcrumb}
-        <section className={styles.intro}>
+      <>
+        <PageHead thing={kind === "family" ? "civil" : "setup"}>
+          {breadcrumb}
           <h1>{text.title}</h1>
           <p>{text.intro}</p>
-        </section>
-        <Questionnaire kind={kind} initial={new URLSearchParams(searchParams.toString())} />
-      </div>
+        </PageHead>
+        <div className={styles.page}>
+          <Questionnaire kind={kind} initial={new URLSearchParams(searchParams.toString())} />
+        </div>
+      </>
     );
   }
 
   const actionable = route.stages.flatMap((stage) => stage.tasks.filter((task) => isActionableTask(task.status)));
   const completedCount = actionable.filter((task) => completed.has(task.id)).length;
-  const progress = actionable.length ? Math.round((completedCount / actionable.length) * 100) : 100;
   const editParams = new URLSearchParams(searchParams.toString());
   editParams.set("edit", "1");
   const citizenshipName =
@@ -363,227 +367,203 @@ export function PurposeRouteScreen({ kind, asOfDate }: { kind: PurposeKind; asOf
     route.profile.citizenshipCountryCode;
 
   return (
-    <div className={styles.page}>
-      {breadcrumb}
-
-      <header className={styles.head}>
-        <div>
-          <h1>{text.title}</h1>
-          <p className={styles.summary}>
-            <strong>{route.headline}</strong> For a citizen of {citizenshipName}.
-          </p>
-        </div>
+    <>
+      <PageHead thing={kind === "family" ? "civil" : "setup"}>
+        {breadcrumb}
+        <h1>{text.title}</h1>
+        <p className={styles.summary}>
+          <strong>{route.headline}</strong> <RouteFor passport={citizenshipName} />
+        </p>
         <div className={styles.headActions}>
           <SaveRoutePdf title={text.title} stages={route.stages} completed={completed} asOfDate={asOfDate} />
           <Link href={`/route/${kind}?${editParams.toString()}`} className={styles.editLink} data-print-hide="">
             Edit answers
           </Link>
         </div>
-      </header>
-      <PrintNote asOfDate={asOfDate} />
-      <PassportBadge citizenship={route.profile.citizenshipCountryCode} />
-      <ConfirmRoute title={text.title} purpose={kind} countryCode="SK" routeKey={routeKey} stepIds={actionable.map((task) => task.id)} />
+      </PageHead>
+      <div className={styles.page}>
+        <PrintNote asOfDate={asOfDate} />
+        <PassportBadge citizenship={route.profile.citizenshipCountryCode} />
 
-      {route.applicable && (
-        <ol className={styles.strip} aria-label="Route stages">
-          {route.stages.map((stage, index) => {
-            const tasks = stage.tasks.filter((task) => isActionableTask(task.status));
-            const done = tasks.filter((task) => completed.has(task.id)).length;
-            const complete = tasks.length > 0 && done === tasks.length;
-            const filingItem = stage.id === "residence-application" ? plan?.items.find((item) => item.id === "residence-filing") : undefined;
-            return (
-              <li key={stage.id} data-complete={complete || undefined}>
-                <a href={`#stage-${stage.id}`}>
-                  <span className={styles.stop} aria-hidden="true">
-                    {complete ? <Check size={13} /> : index + 1}
-                  </span>
-                  <strong>{stage.stripLabel ?? stage.eyebrow.charAt(0) + stage.eyebrow.slice(1).toLowerCase()}</strong>
-                  <span className={styles.when} data-tone={filingItem?.tone}>
-                    {filingItem ? `File ${filingItem.dateLabel.replace(/^By /, "by ")}` : stage.timing}
-                  </span>
-                  {tasks.length > 0 && (
-                    <small>
-                      {done} of {tasks.length} done
-                    </small>
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          {plan && plan.warnings.length > 0 && (
-            <div className={styles.notice} role="status">
-              <AlertTriangle size={17} aria-hidden="true" />
-              <ul>
-                {plan.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {route.stages.map((stage, index) => (
-            <section
-              key={stage.id}
-              id={`stage-${stage.id}`}
-              className={styles.stage}
-              aria-labelledby={`stage-${stage.id}-title`}
-            >
-              <header className={styles.stageHead}>
-                <span className={styles.stageNumber} aria-hidden="true">
-                  {route.applicable ? index + 1 : <Info size={15} />}
-                </span>
-                <div>
-                  <h2 id={`stage-${stage.id}-title`}>{stage.title}</h2>
-                  <p>{stage.description}</p>
-                </div>
-              </header>
-
-              <ul className={styles.tasks}>
-                {stepAccess(stage.tasks, access.tier).map(({ task, locked }, order) => {
-                  if (locked) return <LockedStep key={task.id} order={order} className={styles.task} />;
-                  const canTick = isActionableTask(task.status);
-                  const done = completed.has(task.id);
-                  const due = datedLabels.get(task.id) ?? task.dueLabel;
-                  const dueTone = plan?.items.find((item) => item.taskId === task.id)?.tone;
-                  return (
-                    <li key={task.id} className={styles.task} data-status={task.status} data-done={done || undefined}>
-                      {canTick ? (
-                        <button
-                          type="button"
-                          className={styles.tick}
-                          aria-pressed={done}
-                          aria-label={done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
-                          onClick={() => routeProgress.toggle(task.id)}
-                        >
-                          {done && <Check size={14} aria-hidden="true" />}
-                        </button>
-                      ) : (
-                        <span className={styles.infoMark} aria-hidden="true">
-                          <Info size={14} />
-                        </span>
-                      )}
-                      <div className={styles.taskBody}>
-                        <div className={styles.taskTitle}>
-                          <h3>{task.title}</h3>
-                          {task.status === "attention" && <span className={styles.flag}>Needs attention</span>}
-                        </div>
-                        <p>{task.description}</p>
-                        <div className={styles.taskMeta}>
-                          {due && (
-                            <span className={styles.due} data-tone={dueTone}>
-                              <CalendarDays size={13} aria-hidden="true" />
-                              {due}
-                            </span>
-                          )}
-                          {route.sources
-                            .filter((source) => task.sourceIds.includes(source.id))
-                            .map((source) => (
-                              <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer">
-                                {source.title}
-                              </a>
-                            ))}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <PlusMoreSteps hidden={lockedStepCount(stage.tasks, access.tier)} />
-            </section>
-          ))}
-
-          <section className={styles.sourceList} aria-labelledby={`${kind}-sources`}>
-            <h2 id={`${kind}-sources`}>Sources</h2>
-            <ul>
-              {route.sources
-                .filter((source) => route.stages.some((stage) => stage.tasks.some((task) => task.sourceIds.includes(source.id))) || source.authority === "official")
-                .map((source) => (
-                  <li key={source.id}>
-                    <a href={source.url} target="_blank" rel="noopener noreferrer">
-                      {source.title}
-                      <ExternalLink size={13} aria-hidden="true" />
-                    </a>
-                    <span>
-                      {source.publisher}
-                      {source.authority === "official" ? " (official)" : ""}, checked {formatPlanDate(source.checkedAt)}
+        {route.applicable && (
+          <ol className={styles.strip} aria-label="Route stages">
+            {route.stages.map((stage, index) => {
+              const tasks = stage.tasks.filter((task) => isActionableTask(task.status));
+              const done = tasks.filter((task) => completed.has(task.id)).length;
+              const complete = tasks.length > 0 && done === tasks.length;
+              const filingItem = stage.id === "residence-application" ? plan?.items.find((item) => item.id === "residence-filing") : undefined;
+              return (
+                <li key={stage.id} data-complete={complete || undefined}>
+                  <a href={`#stage-${stage.id}`}>
+                    <StageWindow index={index} done={complete} />
+                    <strong>{stage.stripLabel ?? stage.eyebrow}</strong>
+                    <span className={styles.when} data-tone={filingItem?.tone}>
+                      {filingItem ? `File ${filingItem.dateLabel.replace(/^By /, "by ")}` : stage.timing}
                     </span>
-                  </li>
-                ))}
-            </ul>
-            <p className={styles.disclaimer}>{route.disclaimer}</p>
-          </section>
-          <FeedbackForm route={kind === "family" ? "family-sk" : "business-sk"} />
-          <WaitlistCta route={kind === "family" ? "family-sk" : "business-sk"} />
-        </div>
+                    {tasks.length > 0 && (
+                      <small>
+                        {done} of {tasks.length} done
+                      </small>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
-        <aside className={styles.side} aria-label="Dates and progress">
-          {route.applicable ? (
-            access.plus ? (
-              <>
-              <label className={styles.dateField}>
-                <span>{kind === "family" ? "When do you want to move?" : "When do you want to start?"}</span>
-                <DateInput
-                  value={moveDate}
-                  min={addDays(asOfDate, 1)}
-                  onCommit={changeMoveDate}
-                />
-              </label>
-              {!plan && (
-                <p className={styles.sideHint}>
-                  Pick a date to see when each step has to happen. Dates use the published maximum decision period.
-                </p>
-              )}
-              {plan && (
-                <ol className={styles.keyDates}>
-                  {plan.items.map((item) => (
-                    <li key={item.id} data-tone={item.tone}>
-                      <span>{item.title}</span>
-                      <strong>{item.dateLabel}</strong>
+        <div className={styles.layout}>
+          <div className={styles.main}>
+            {plan && plan.warnings.length > 0 && (
+              <div className={styles.notice} role="status">
+                <AlertTriangle size={17} aria-hidden="true" />
+                <ul>
+                  {plan.warnings.map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {route.stages.map((stage, index) => (
+              <section
+                key={stage.id}
+                id={`stage-${stage.id}`}
+                className={styles.stage}
+                aria-labelledby={`stage-${stage.id}-title`}
+              >
+                <header className={styles.stageHead}>
+                  {route.applicable ? (
+                    <StageMark index={index} tasks={stage.tasks} completed={completed} />
+                  ) : (
+                    <span className={styles.stageNumber} aria-hidden="true">
+                      <Info size={15} />
+                    </span>
+                  )}
+                  <div>
+                    <h2 id={`stage-${stage.id}-title`}>{stage.title}</h2>
+                    <p>{stage.description}</p>
+                  </div>
+                </header>
+
+                <ul className={styles.tasks}>
+                  {stepAccess(stage.tasks, access.tier).map(({ task, locked }, order) => {
+                    if (locked) return <LockedStep key={task.id} order={order} className={styles.task} />;
+                    const canTick = isActionableTask(task.status);
+                    const done = completed.has(task.id);
+                    const due = datedLabels.get(task.id) ?? task.dueLabel;
+                    const dueTone = plan?.items.find((item) => item.taskId === task.id)?.tone;
+                    return (
+                      <li key={task.id} className={styles.task} data-status={task.status} data-done={done || undefined}>
+                        {canTick ? (
+                          <button
+                            type="button"
+                            className={styles.tick}
+                            aria-pressed={done}
+                            aria-label={done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
+                            onClick={() => routeProgress.toggle(task.id)}
+                          >
+                            {done && <Check size={14} aria-hidden="true" />}
+                          </button>
+                        ) : (
+                          <span className={styles.infoMark} aria-hidden="true">
+                            <Info size={14} />
+                          </span>
+                        )}
+                        <div className={styles.taskBody}>
+                          <div className={styles.taskTitle}>
+                            <h3>{task.title}</h3>
+                            {task.status === "attention" && <span className={styles.flag}>Needs attention</span>}
+                          </div>
+                          <p>{task.description}</p>
+                          <div className={styles.taskMeta}>
+                            {due && (
+                              <span className={styles.due} data-tone={dueTone}>
+                                <CalendarDays size={13} aria-hidden="true" />
+                                {due}
+                              </span>
+                            )}
+                            {route.sources
+                              .filter((source) => task.sourceIds.includes(source.id))
+                              .map((source) => (
+                                <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer">
+                                  {source.title}
+                                </a>
+                              ))}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <PlusMoreSteps hidden={lockedStepCount(stage.tasks, access.tier)} />
+              </section>
+            ))}
+
+            <section className={styles.sourceList} aria-labelledby={`${kind}-sources`}>
+              <h2 id={`${kind}-sources`}>Sources</h2>
+              <ul>
+                {route.sources
+                  .filter((source) => route.stages.some((stage) => stage.tasks.some((task) => task.sourceIds.includes(source.id))) || source.authority === "official")
+                  .map((source) => (
+                    <li key={source.id}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {source.title}
+                        <ExternalLink size={13} aria-hidden="true" />
+                      </a>
+                      <SourceNote source={source} />
                     </li>
                   ))}
-                </ol>
-              )}
-              {plan && (
-                <p className={styles.sideHint}>Working days skip weekends and Slovak public holidays.</p>
-              )}
-              <RemindersNote />
-              </>
-            ) : (
-              <PlusFeature feature="dates" />
-            )
-          ) : (
-            <p className={styles.sideHint}>No residence deadlines to plan for your answers.</p>
-          )}
-
-          <div className={styles.progress}>
-            <div className={styles.progressLine}>
-              <span>
-                {completedCount} of {actionable.length} steps done
-              </span>
-              <strong>{progress}%</strong>
-            </div>
-            <div className={styles.bar} aria-hidden="true">
-              <span style={{ width: `${progress}%` }} />
-            </div>
-            <p className={styles.sync} data-error={routeProgress.error ? "true" : undefined}>
-              {routeProgress.loading
-                ? "Loading your progress…"
-                : routeProgress.error
-                  ? "Sync is unavailable. Progress is still saved on this device."
-                  : routeProgress.syncing
-                    ? "Saving progress…"
-                    : routeProgress.signedIn
-                      ? "Progress syncs with your account."
-                      : "Progress is saved on this device."}
-            </p>
+              </ul>
+              <p className={styles.disclaimer}>{route.disclaimer}</p>
+            </section>
+            <FeedbackForm route={kind === "family" ? "family-sk" : "business-sk"} />
+            <WaitlistCta route={kind === "family" ? "family-sk" : "business-sk"} />
           </div>
-        </aside>
+
+          <aside className={styles.side} aria-label="Dates and progress">
+            {route.applicable ? (
+              access.plus ? (
+                <>
+                <label className={styles.dateField}>
+                  <span>{kind === "family" ? "When do you want to move?" : "When do you want to start?"}</span>
+                  <DateInput
+                    value={moveDate}
+                    min={addDays(asOfDate, 1)}
+                    onCommit={changeMoveDate}
+                  />
+                </label>
+                {!plan && (
+                  <p className={styles.sideHint}>
+                    Pick a date to see when each step has to happen. Dates use the published maximum decision period.
+                  </p>
+                )}
+                {plan && (
+                  <ol className={styles.keyDates}>
+                    {plan.items.map((item) => (
+                      <li key={item.id} data-tone={item.tone}>
+                        <span>{item.title}</span>
+                        <strong>{item.dateLabel}</strong>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {plan && (
+                  <p className={styles.sideHint}>Working days skip weekends and Slovak public holidays.</p>
+                )}
+                </>
+              ) : (
+                <PlusFeature feature="dates" />
+              )
+            ) : (
+              <p className={styles.sideHint}>No residence deadlines to plan for your answers.</p>
+            )}
+
+            <StepsDone done={completedCount} total={actionable.length} progress={routeProgress} />
+            <ConfirmRoute name={text.title} purpose={kind} countryCode="SK" routeKey={routeKey} stepIds={actionable.map((task) => task.id)} />
+          </aside>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

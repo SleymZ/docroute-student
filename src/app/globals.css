@@ -1,42 +1,92 @@
 @import "tailwindcss";
 
 /* ========================================
-   1. Общие настройки
+   1. Theme: a street in Europe (2026-12-28)
+
+   The pictures carry the colour: rendered houses in the sun or in the
+   evening, with the lights on. Everything around them is quiet: a sky, one
+   neutral ground for reading, and the plaster of one house behind a heading
+   or a plan. Colours are written as light-dark(<day>, <night>); the switch
+   sets data-theme on <html> (see src/lib/theme.ts). The pictures are
+   rendered by design/house/house.py and design/house/street.py.
    ======================================== */
 
 :root {
-  /* Theme: follows the system by default. The header toggle stores an
-     explicit choice and sets data-theme on <html> (see ThemeScript). Every
-     colour is written as light-dark(<light>, <dark>). */
   color-scheme: light dark;
 
-  --background: light-dark(#eef2f4, #07121b);
-  --foreground: light-dark(#22211d, #f5f3ee);
+  /* The plaster of a wall, in the sun and in the evening. A page about one
+     country sets its own (paint() in src/lib/house.ts). */
+  --pigment: #bed0dc;
+  --pigment-night: #26334b;
+  --wall-ink: light-dark(#17213a, #fbeed6);
+  --wall-soft: light-dark(#2f3a56, #d6cfca);
+  --wall-line: light-dark(rgba(23, 33, 58, 0.3), rgba(251, 238, 214, 0.28));
+  /* The two ends of the sky, see HomeHero.module.css. */
+  --sky: light-dark(#bdd4e4, #0b1129);
+  --sky-low: light-dark(#e3ecf0, #25345f);
+  /* Enamel house plates: cobalt with white letters, day and night. */
+  --enamel: light-dark(#153e9e, #1b48b4);
+  --enamel-ink: #ffffff;
+  /* Lamplight. */
+  --lamp: #ffc56b;
+  /* The plate that holds a form on a wall. */
+  --plate: light-dark(#ffffff, #212739);
+  --plate-ink: light-dark(#17213a, #ece8df);
 
-  --panel: light-dark(#ffffff, #0b1b27);
-  --panel-light: light-dark(#f7fafb, #102633);
-  --border: light-dark(rgba(62, 113, 133, 0.25), rgba(132, 184, 206, 0.25));
+  /* The ground everything is read on: neutral, never one of the paints. */
+  --background: light-dark(#f4f4f1, #161a28);
+  --foreground: light-dark(#17213a, #ece8df);
 
-  --text: light-dark(#22211d, #f5f3ee);
-  --muted: light-dark(#4c616c, #a6bdca);
-  --cyan: light-dark(#0b7686, #79ddef);
+  --panel: light-dark(#ffffff, #212739);
+  --panel-light: light-dark(#eaedef, #2b3247);
+  --border: light-dark(#ccd2d6, #3c445b);
+  --rule: light-dark(#17213a, #ece8df);
+
+  --text: light-dark(#17213a, #ece8df);
+  --muted: light-dark(#4d576b, #b3b8c7);
+  /* Links and focus: enamel by day, lamplight at night. */
+  --cyan: light-dark(#153e9e, #ffcf87);
+  /* Brand red-orange: the logo and the main button. */
   --coral: light-dark(#d4502f, #ff795f);
-  --coral-hover: light-dark(#bf4429, #ff927b);
-  --green: light-dark(#17895a, #77e4ac);
+  /* The same red one step deeper, so white button text reads (4.9:1). */
+  --action: light-dark(#c4421e, #ff795f);
+  --action-hover: light-dark(#a93716, #ff927b);
+  --on-action: light-dark(#ffffff, #1c1020);
+  --coral-hover: var(--action-hover);
+  --green: light-dark(#14704a, #84e5b3);
+  --warn: light-dark(#6f4c00, #f8d583);
+  --alert: light-dark(#a5300f, #ffa892);
+  /* What is chosen, and small quiet notes. */
+  --selected: light-dark(#ffe9b8, #4a3f22);
+  --tint-ok: light-dark(#dcefe5, #1b3b38);
+  --tint-warn: light-dark(#fdeec9, #3c3527);
+  --field-border: light-dark(#7c8798, #737d99);
 
-  --page-gutter: 24px;
-  --header-height: 72px;
+  /* Commissioner (Kostas Bartsokas) for everything. As text it is a plain
+     humanist face; for lettering on the wall its flares are switched on
+     (--sign), like letters painted or cut for a shop front. */
+  --font-body: var(--font-commissioner), Arial, Helvetica, sans-serif;
+  --font-sign: var(--font-commissioner), Arial, Helvetica, sans-serif;
+  --sign: "FLAR" 100, "VOLM" 100;
+  /* The least room between the lines of a heading, see :lang below. */
+  --lead: 0;
+
+  --h1: clamp(33px, 4.5vw, 60px);
+  --h2: clamp(25px, 2.7vw, 36px);
+
+  /* Pieces of the house that repeat or lie behind something. */
+  --pic-plaster: url("/house/plaster-day.webp");
+  --pic-plinth: url("/house/plinth-day.webp");
+  --pic-unlit: url("/house/closed-day-00-s.webp");
+  --pic-lit: url("/house/house-day-07-s.webp");
+  --pic-door: url("/house/door-day.webp");
+
+  --page-gutter: 40px;
+  --page-width: 1240px;
+  --header-height: 66px;
   --page-padding: 20px;
-  --hero-gap: 28px;
-
-  /*
-   * Резерв под компактную нижнюю панель
-   * и расстояние между ней и hero.
-   */
-  --journey-reserve: 180px;
-
-  --radius: 16px;
-  --transition: 180ms ease;
+  --radius: 10px;
+  --transition: 160ms ease;
 }
 
 :root[data-theme="light"] {
@@ -45,7 +95,34 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --pic-plaster: url("/house/plaster-night.webp");
+  --pic-plinth: url("/house/plinth-night.webp");
+  --pic-unlit: url("/house/closed-night-00-s.webp");
+  --pic-lit: url("/house/house-night-07-s.webp");
+  --pic-door: url("/house/door-night.webp");
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pic-plaster: url("/house/plaster-night.webp");
+    --pic-plinth: url("/house/plinth-night.webp");
+    --pic-unlit: url("/house/closed-night-00-s.webp");
+    --pic-lit: url("/house/house-night-07-s.webp");
+    --pic-door: url("/house/door-night.webp");
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --page-gutter: 16px;
+    --header-height: 58px;
+    --page-padding: 16px;
+  }
+}
+
+/* ========================================
+   2. Base
+   ======================================== */
 
 *,
 *::before,
@@ -57,38 +134,72 @@ html {
   min-height: 100%;
   background: var(--background);
   scroll-padding-top: 24px;
+  scrollbar-color: light-dark(#9aa3ae, #4a526b) transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
-
-  background:
-    radial-gradient(
-      ellipse at 75% 32%,
-      light-dark(rgba(162, 208, 223, 0.18), rgba(31, 103, 122, 0.18)),
-      transparent 58%
-    ),
-    radial-gradient(
-      ellipse at 8% 85%,
-      light-dark(rgba(237, 197, 195, 0.07), rgba(113, 66, 65, 0.07)),
-      transparent 45%
-    ),
-    var(--background);
-
+  background: var(--background);
   color: var(--text);
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  caret-color: var(--action);
+  font-family: var(--font-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Decorative backgrounds bleed past the page gutters (e.g. Explore's atlas
-   lines). Clip them so phones cannot scroll pages sideways. Set on <main>,
-   not <body>: body overflow is moved to the viewport and stops clipping.
-   Unlike hidden, clip keeps position: sticky working. */
+/* Tight headings are made for Latin and Cyrillic. Devanagari has signs above
+   and below the line, and Chinese characters fill their whole square. */
+:root:lang(hi) {
+  --lead: 1.25;
+}
+
+:root:lang(zh) {
+  --lead: 1.12;
+}
+
+/* Headings are lettering on the wall: heavy, with flared ends. */
+:where(h1, h2) {
+  line-height: max(1.06, var(--lead));
+  text-wrap: balance;
+}
+
+/* No single word alone on the last line. */
+:where(p, li, dd, figcaption) {
+  text-wrap: pretty;
+}
+
+main h1,
+main h2 {
+  font-family: var(--font-sign);
+  font-variation-settings: var(--sign);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Tight tracking is for Latin and Cyrillic letters only. */
+main :is(h1, h2):is(:lang(hi), :lang(zh)) {
+  letter-spacing: 0;
+}
+
+/* Decorative parts may bleed past the page gutters: phones must not scroll
+   sideways. Set on <main>, not <body>: body overflow is moved to the
+   viewport and stops clipping. Unlike hidden, clip keeps sticky working. */
 main {
   overflow-x: clip;
+}
+
+/* A page that is nothing but a wall: it reaches down to the footer. */
+main:has(> .wall:last-child) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+main > .wall:last-child {
+  flex: 1 0 auto;
 }
 
 button,
@@ -126,87 +237,59 @@ a svg {
 }
 
 ::selection {
-  background: light-dark(rgba(72, 175, 192, 0.25), rgba(121, 221, 239, 0.25));
-  color: light-dark(#161616, #ffffff);
+  background: var(--lamp);
+  color: #17213a;
 }
 
-:where(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 4px;
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
 }
 
 /* ========================================
-   2. Шапка
+   3. Shared pieces
    ======================================== */
 
-.site-header,
-.page-container {
-  width: calc(100% - var(--page-gutter) * 2);
+/* Anything painted. --wall is worked out here and not on :root, because the
+   paint is set on the same element. */
+.painted,
+.wall {
+  --wall: light-dark(var(--pigment), var(--pigment-night));
+  background: var(--wall) var(--pic-plaster) 0 0 / 420px;
+  color: var(--wall-ink);
+}
+
+/* A painted wall under a whole page: everything on it takes its ink from it. */
+.wall {
+  --text: var(--wall-ink);
+  --muted: var(--wall-soft);
+  --border: var(--wall-line);
+  --rule: var(--wall-ink);
+  transition: background-color 900ms ease;
+}
+
+/* The plate that holds a form on a wall: the ink of the page again, not of
+   the wall. */
+.desk {
+  --text: var(--plate-ink);
+  --muted: light-dark(#4d576b, #b3b8c7);
+  --border: light-dark(#ccd2d6, #3c445b);
+  --rule: var(--plate-ink);
+  --panel: light-dark(#ffffff, #1a1f2f);
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  box-shadow: 0 1px 2px rgba(12, 18, 34, 0.14), 0 10px 26px rgba(12, 18, 34, 0.12);
+}
+
+/* :where(), so that a page can set its own padding whatever the order in
+   which the style sheets load. */
+:where(.page-container) {
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
   margin-inline: auto;
+  padding-block: var(--page-padding);
 }
-
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-
-  min-height: var(--header-height);
-  border-bottom: 1px solid var(--border);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-
-  color: var(--text);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.brand-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: light-dark(rgba(244, 251, 255, 0.55), rgba(16, 38, 51, 0.55));
-  color: var(--coral);
-}
-
-.site-header nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 2vw, 32px);
-}
-
-.site-header nav a {
-  padding-block: 10px;
-  color: var(--muted);
-  font-size: 14px;
-  transition: color var(--transition);
-}
-
-.site-header nav a:hover {
-  color: var(--text);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-/* ========================================
-   3. Кнопки
-   ======================================== */
 
 .primary-button,
 .secondary-button {
@@ -214,537 +297,83 @@ a svg {
   align-items: center;
   justify-content: center;
   gap: 10px;
-
-  min-height: 44px;
-  padding: 11px 18px;
+  min-height: 48px;
+  padding: 11px 20px;
   border: 1px solid transparent;
-  border-radius: 11px;
-
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: center;
-
   transition:
     background-color var(--transition),
-    border-color var(--transition),
-    box-shadow var(--transition);
+    border-color var(--transition);
 }
 
 .primary-button {
-  background: var(--coral);
-  color: light-dark(#101820, #101820);
-  box-shadow: 0 6px 20px light-dark(rgba(238, 105, 80, 0.1), rgba(255, 121, 95, 0.1));
+  background: var(--action);
+  color: var(--on-action);
 }
 
 .secondary-button {
   border-color: var(--border);
-  background: light-dark(rgba(242, 247, 252, 0.5), rgba(11, 27, 39, 0.5));
+  background: var(--panel);
   color: var(--text);
 }
 
 @media (hover: hover) {
   .primary-button:not(:disabled):hover {
-    background: var(--coral-hover);
-    box-shadow: 0 8px 24px light-dark(rgba(238, 105, 80, 0.17), rgba(255, 121, 95, 0.17));
+    background: var(--action-hover);
   }
 
   .secondary-button:not(:disabled):hover {
-    border-color: light-dark(rgba(68, 107, 123, 0.5), rgba(132, 184, 206, 0.5));
-    background: var(--panel-light);
+    border-color: var(--rule);
   }
 }
 
-/* ========================================
-   4. Основная компоновка
-   ======================================== */
-
-.page-container {
-  padding-block: var(--page-padding);
+/* On a painted wall the quiet button is only an outline. */
+.wall .secondary-button {
+  border-color: var(--wall-ink);
+  background: transparent;
 }
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
-  align-items: stretch;
-  gap: var(--hero-gap);
-}
-
-.hero > * {
-  min-width: 0;
-}
-
-.hero-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  padding-block: 8px;
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--cyan);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.6;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.hero h1 {
-  margin: 18px 0 0;
-  color: var(--text);
-  font-size: clamp(36px, 3.1vw, 58px);
-  font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: -0.055em;
-}
-
-.hero h1 span {
-  color: var(--coral);
-}
-
-.hero-description {
-  max-width: 600px;
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.hero-deadlines-link {
-  display: inline-block;
-  margin-top: 14px;
-  color: light-dark(#1a6f7b, #8cdae7);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-decoration: none;
-}
-
-.hero-deadlines-link:hover {
-  text-decoration: underline;
-}
-
-/* ========================================
-   5. Форма маршрута
-   ======================================== */
-
-.route-form {
-  width: 100%;
-  margin-top: 20px;
-  padding: 16px;
-
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-
-  background: linear-gradient(
-    145deg,
-    light-dark(rgba(244, 250, 254, 0.94), rgba(16, 36, 48, 0.94)),
-    light-dark(rgba(241, 246, 250, 0.94), rgba(9, 24, 35, 0.94))
-  );
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-  gap: 8px;
-}
-
-/* Three fields: "Documents issued in" gets its own row, so country and
-   programme names are not cut to two letters in the narrow hero column. */
-.form-grid:not(.form-grid-two) > :first-child {
-  grid-column: 1 / -1;
-}
-
-.form-grid.form-grid-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-/* Laptops: the hero column is narrow, so the three study fields stack and
-   programme names ("Computer Science", "Economics & Business") stay whole. */
-@media (min-width: 1200px) and (max-width: 1699px) {
-  .form-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .form-grid.form-grid-two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.form-grid label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.form-grid select {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  padding: 9px 8px;
-
-  border: 1px solid var(--border);
-  border-radius: 9px;
-
-  background: light-dark(#f4fafe, #102431);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: normal;
-  text-transform: none;
-
-  transition:
-    border-color var(--transition),
-    background-color var(--transition);
-}
-
-.form-grid select:hover {
-  border-color: light-dark(rgba(68, 107, 123, 0.5), rgba(132, 184, 206, 0.5));
-}
-
-.form-grid select:focus-visible {
-  border-color: var(--cyan);
-  outline-offset: 2px;
-}
-
-.form-grid option {
+.desk .secondary-button {
+  border-color: var(--field-border);
   background: var(--panel);
-  color: var(--text);
 }
 
-.route-button {
-  width: 100%;
-  min-height: 46px;
-  margin-top: 12px;
-  padding: 12px;
-  font-size: 14px;
-}
+@media (hover: hover) {
+  .wall .secondary-button:not(:disabled):hover {
+    background: var(--wall-ink);
+    color: light-dark(#ffffff, #17213a);
+  }
 
-.trust-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.trust-row > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.trust-row svg {
-  flex-shrink: 0;
-  color: var(--green);
-}
-
-.trust-row > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: light-dark(#1a6f7b, #8cdae7);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.trust-row > a svg {
-  color: inherit;
-}
-
-/* ========================================
-   6. Результат создания маршрута
-   ======================================== */
-
-.generated-result {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 10px;
-
-  margin-top: 14px;
-  padding: 14px;
-
-  border: 1px solid light-dark(rgba(38, 157, 106, 0.25), rgba(119, 228, 172, 0.25));
-  border-radius: 12px;
-  background: light-dark(rgba(71, 183, 129, 0.05), rgba(119, 228, 172, 0.05));
-
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.generated-result > svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--green);
-}
-
-.generated-result > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.generated-result strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.generated-result p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.generated-result > span {
-  flex-basis: 100%;
-  color: var(--green);
-  font-size: 11px;
-}
-
-/* ========================================
-   7. Высота первого экрана на компьютере
-   ======================================== */
-
-@media (min-width: 1200px) and (min-height: 800px) {
-  .hero {
-    min-height: calc(
-      100svh
-      - var(--header-height)
-      - var(--page-padding)
-      - var(--page-padding)
-      - var(--journey-reserve)
-    );
+  .desk .secondary-button:not(:disabled):hover {
+    background: var(--panel-light);
+    color: var(--text);
   }
 }
 
-/* ========================================
-   8. Планшет и небольшой ноутбук
-   ======================================== */
-
-@media (max-width: 1199px) {
-  .site-header nav {
-    display: none;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero-copy {
-    max-width: 720px;
-    padding: 0;
-  }
-
-  .hero h1 {
-    font-size: clamp(40px, 5vw, 58px);
-  }
+/* The theme switch lets the evening fall (ThemeToggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 640ms;
 }
 
-/* ========================================
-   9. Телефон
-   ======================================== */
-
-@media (max-width: 700px) {
-  :root {
-    --page-gutter: 14px;
-    --header-height: 68px;
-    --page-padding: 18px;
-    --hero-gap: 20px;
-  }
-
-  .site-header {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-block: 12px;
-  }
-
-  .brand {
-    gap: 8px;
-    font-size: 16px;
-  }
-
-  .brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-  }
-
-  .header-actions {
-    gap: 8px;
-  }
-
-  .header-actions .primary-button,
-  .header-actions .secondary-button {
-    min-height: 40px;
-    padding: 9px 11px;
-    font-size: 12px;
-  }
-
-  .hero h1 {
-    font-size: clamp(36px, 9vw, 48px);
-  }
-
-  .hero-description {
-    font-size: 15px;
-  }
-
-  .route-form {
-    padding: 16px;
-  }
-
-  .form-grid,
-  .form-grid.form-grid-two {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .form-grid label {
-    font-size: 10px;
-  }
-
-  .form-grid select {
-    min-height: 46px;
-    padding-inline: 12px;
-    font-size: 16px;
-  }
-
-  .route-button {
-    min-height: 48px;
-  }
-}
-
-/* ========================================
-   10. Уменьшение анимаций
-   ======================================== */
-
-@media (prefers-reduced-motion: reduce) {
-  .primary-button,
-  .secondary-button,
-  .site-header nav a,
-  .form-grid select {
-    transition: none;
-  }
-}
-/* Общий декоративный фон первого экрана */
-.hero {
-  position: relative;
-  isolation: isolate;
-}
-
-/* Большая сетка с мягким освещением */
-.hero::before {
-  content: "";
+.sr-only {
   position: absolute;
-  inset: -20px calc(-1 * var(--page-gutter)) -16px;
-  z-index: -1;
-  pointer-events: none;
-
-  background:
-    linear-gradient(
-      light-dark(rgba(72, 175, 192, 0.055), rgba(121, 221, 239, 0.055)) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      light-dark(rgba(72, 175, 192, 0.055), rgba(121, 221, 239, 0.055)) 1px,
-      transparent 1px
-    ),
-    radial-gradient(
-      ellipse at 28% 20%,
-      light-dark(rgba(52, 139, 164, 0.13), rgba(52, 139, 164, 0.13)),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse at 80% 65%,
-      light-dark(rgba(42, 116, 140, 0.1), rgba(42, 116, 140, 0.1)),
-      transparent 55%
-    );
-
-  background-size:
-    56px 56px,
-    56px 56px,
-    100% 100%,
-    100% 100%;
-
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 8%,
-    black 85%,
-    transparent
-  );
-
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 8%,
-    black 85%,
-    transparent
-  );
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* Широкие дуги в стиле картографического атласа */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: -20px calc(-1 * var(--page-gutter)) -16px;
-  z-index: -1;
-  pointer-events: none;
+/* ========================================
+   4. Print ("Save as PDF" of a route)
+   ======================================== */
 
-  background: repeating-radial-gradient(
-    ellipse at 72% -25%,
-    transparent 0,
-    transparent 78px,
-    light-dark(rgba(72, 175, 192, 0.085), rgba(121, 221, 239, 0.085)) 79px,
-    transparent 80px,
-    transparent 125px
-  );
-
-  -webkit-mask-image: radial-gradient(
-    ellipse at 38% 25%,
-    black 10%,
-    light-dark(rgba(238, 238, 238, 0.5), rgba(0, 0, 0, 0.5)) 55%,
-    transparent 85%
-  );
-
-  mask-image: radial-gradient(
-    ellipse at 38% 25%,
-    black 10%,
-    light-dark(rgba(238, 238, 238, 0.5), rgba(0, 0, 0, 0.5)) 55%,
-    transparent 85%
-  );
-}
-
-@media (max-width: 700px) {
-  .hero::before {
-    opacity: 0.65;
-  }
-
-  .hero::after {
-    opacity: 0.5;
-  }
-}
-
-/* Printing / "Save as PDF" of a route: light colours, no site chrome,
-   panels in normal flow. */
 @media print {
   :root {
     color-scheme: light;
@@ -752,6 +381,10 @@ a svg {
 
   body {
     background: #ffffff !important;
+  }
+
+  .wall {
+    background: none;
   }
 
   [data-print-hide] {
@@ -770,136 +403,5 @@ a svg {
   section,
   li {
     break-inside: avoid;
-  }
-}
-
-/* Home: the map sits in a wrapper so phones can drop it (RoutePlanner). */
-.hero-map {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.hero-map > :first-child {
-  flex: 1;
-}
-
-/* One column (tablets and small laptops, 701–1199px): the map needs its
-   own height (540px from EuropeMap). With flex: 1 it collapsed to 0 and
-   its search box slid over the numbers below it. After the rule above, so
-   it wins. */
-@media (max-width: 1199px) {
-  .hero-map > :first-child {
-    flex: none;
-  }
-}
-
-#route-builder {
-  scroll-margin-top: 12px;
-}
-
-@media (max-width: 700px) {
-  .hero-map {
-    display: none;
-  }
-
-  /* Phone first screen (PhoneHero) replaces the desktop headline. */
-  .phone-hero-on .hero-copy > .eyebrow,
-  .phone-hero-on .hero-copy > h1,
-  .phone-hero-on .hero-copy > .hero-description {
-    display: none;
-  }
-}
-
-/* Free Plus month badge under the route form (FreePlusBadge). */
-.hero-free-plus {
-  align-self: flex-start;
-  margin-top: 12px;
-}
-
-/* One field in "Last details" (work, family, business). */
-.form-grid.form-grid-one {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* /home first screen (owner decision 2026-12-06, mockup "Variant 4 B",
-   like Airbnb): the question, goal tabs and one rounded search bar, centred,
-   without a card around the form. Keeps the .hero background. */
-.hero.home-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 0;
-  padding-top: clamp(16px, 5vh, 56px);
-  padding-bottom: 8px;
-  text-align: center;
-}
-
-.home-hero-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-  color: var(--text);
-}
-
-.home-hero-word {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.home-hero h1 {
-  margin: 0;
-  font-size: clamp(34px, 3.6vw, 50px);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-}
-
-.home-hero .hero-description {
-  max-width: 620px;
-  margin: 12px auto 0;
-  font-size: 16px;
-}
-
-.home-hero .route-form {
-  max-width: 960px;
-  margin-top: 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  text-align: left;
-}
-
-.home-hero .trust-row {
-  justify-content: center;
-  margin-top: 10px;
-  font-size: 11.5px;
-}
-
-.home-hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 18px;
-  margin-top: 18px;
-}
-
-.home-hero-links .hero-deadlines-link,
-.home-hero-links .hero-free-plus {
-  margin: 0;
-}
-
-@media (max-width: 700px) {
-  .home-hero h1 {
-    font-size: clamp(30px, 8.6vw, 38px);
-  }
-
-  .home-hero .hero-description {
-    font-size: 14.5px;
   }
 }

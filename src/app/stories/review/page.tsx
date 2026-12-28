@@ -5,7 +5,10 @@ import { notFound, redirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { StoryCard } from "@/components/StoryCard";
 import { StoryModerationActions } from "@/components/StoryModeration";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
+import { translatedMetadata } from "@/lib/page-metadata";
 import type { PublicProfile, StoryPhoto, StoryStatus, SuccessStory } from "@/lib/stories";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,10 +23,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Review stories",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 const tabs: { status: StoryStatus; label: string }[] = [
   { status: "pending", label: "Waiting for review" },
@@ -38,6 +45,7 @@ export default async function ReviewStoriesPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) notFound();
 
   const supabase = await createSupabaseServerClient();
@@ -89,29 +97,23 @@ export default async function ReviewStoriesPage({
   return (
     <main>
       <Header />
+      <PageHead country="DE" thing="legalise">
+        <h1>Review stories</h1>
+        <p>
+          Publish stories that are personal experience and safe to show.
+          Decline ones with personal data (documents, ID numbers,
+          addresses), advertising, or anything unlawful or offensive.
+          Check every photo too: no documents, tickets or people who may
+          not want to be shown. You can remove a single photo from its
+          story page. A
+          declined story stays visible only to its author. Authors who
+          edit a story send it back here.
+        </p>
+        <Link href="/stories" className={styles.secondary}>
+          Open the Stories page
+        </Link>
+      </PageHead>
       <div className={styles.page}>
-        <header className={styles.hero}>
-          <div>
-            <p className={styles.eyebrow}>MODERATION</p>
-            <h1>
-              Review <span>stories.</span>
-            </h1>
-            <p className={styles.lead}>
-              Publish stories that are personal experience and safe to show.
-              Decline ones with personal data (documents, ID numbers,
-              addresses), advertising, or anything unlawful or offensive.
-              Check every photo too: no documents, tickets or people who may
-              not want to be shown. You can remove a single photo from its
-              story page. A
-              declined story stays visible only to its author. Authors who
-              edit a story send it back here.
-            </p>
-          </div>
-          <Link href="/stories" className={styles.secondary}>
-            Open the Stories page
-          </Link>
-        </header>
-
         <nav className={styles.filters} aria-label="Story status">
           {tabs.map((tab) => (
             <Link

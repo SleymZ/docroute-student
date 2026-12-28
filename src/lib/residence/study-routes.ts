@@ -67,7 +67,7 @@ const austria: StudyResidenceRoute = {
     {
       id: "residence-at-permit",
       number: "05",
-      eyebrow: "RESIDENCE PERMIT",
+      eyebrow: "Residence permit",
       title: "Residence permit “Students”",
       description:
         "For regular or extraordinary studies at a university, university of applied sciences or private university (courses of at least 40 ECTS that are not only language learning).",
@@ -114,7 +114,7 @@ const austria: StudyResidenceRoute = {
     {
       id: "residence-at-after",
       number: "06",
-      eyebrow: "AFTER ARRIVAL",
+      eyebrow: "After arrival",
       title: "Entry, card, registration and extension",
       description: "Duties once you live in Austria.",
       timing: "After arrival",
@@ -196,7 +196,7 @@ const germany: StudyResidenceRoute = {
     {
       id: "residence-de-visa",
       number: "05",
-      eyebrow: "VISA",
+      eyebrow: "Visa",
       title: "National visa for studying",
       description: "Apply at the German mission abroad before you travel.",
       timing: "Right after admission",
@@ -224,7 +224,7 @@ const germany: StudyResidenceRoute = {
     {
       id: "residence-de-after",
       number: "06",
-      eyebrow: "AFTER ARRIVAL",
+      eyebrow: "After arrival",
       title: "Registration and residence permit",
       description: "The visa is followed by a residence permit from the local foreigners authority.",
       timing: "After arrival",
@@ -274,7 +274,7 @@ const poland: StudyResidenceRoute = {
     {
       id: "residence-pl-visa",
       number: "05",
-      eyebrow: "VISA OR VISA-FREE ENTRY",
+      eyebrow: "Visa or visa-free entry",
       title: "National D visa for studies",
       description:
         "A long-stay D visa from a Polish consulate, valid for at most one year. Some nationalities can enter visa-free for up to 90 days in any 180 days instead.",
@@ -304,7 +304,7 @@ const poland: StudyResidenceRoute = {
     {
       id: "residence-pl-permit",
       number: "06",
-      eyebrow: "RESIDENCE PERMIT",
+      eyebrow: "Residence permit",
       title: "Temporary residence permit for studies",
       description: "Needed when your stay lasts longer than the visa allows. The voivode (provincial office) decides.",
       timing: "Before the visa expires",
@@ -340,7 +340,7 @@ const poland: StudyResidenceRoute = {
     {
       id: "residence-pl-after",
       number: "07",
-      eyebrow: "AFTER THE DECISION",
+      eyebrow: "After the decision",
       title: "Card, work and duties",
       description: "A first permit for a first-year student is usually granted for 15 months.",
       timing: "After the decision",
@@ -393,7 +393,7 @@ const switzerland: StudyResidenceRoute = {
     {
       id: "residence-ch-permit",
       number: "05",
-      eyebrow: "PERMIT BEFORE ARRIVAL",
+      eyebrow: "Permit before arrival",
       title: "Residence permit for studies",
       description: "Non-EU/EFTA students apply to the canton before they arrive.",
       timing: "Right after admission",
@@ -429,7 +429,7 @@ const switzerland: StudyResidenceRoute = {
     {
       id: "residence-ch-during",
       number: "06",
-      eyebrow: "DURING AND AFTER STUDIES",
+      eyebrow: "During and after studies",
       title: "Work while studying and after graduating",
       description: "What the permit allows once you study in Switzerland.",
       timing: "During studies",
@@ -457,7 +457,7 @@ function germanyVisaFreeStage(noWork: boolean): RouteStage {
   return {
     id: "residence-de-visa",
     number: "05",
-    eyebrow: "ENTRY",
+    eyebrow: "Entry",
     title: "Enter without a visa, apply in Germany",
     description: noWork
       ? "Your nationality may apply for the permit after arriving, but only if you do not intend to take up employment; otherwise apply for a visa first."

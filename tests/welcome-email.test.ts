@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { test } from "node:test";
 
-import { LOCALES } from "@/i18n/config";
+import { LOCALES, localizedPath } from "@/i18n/config";
 import { sendWelcomeIfNew, WELCOME_WINDOW_MS, type WelcomeMail } from "@/lib/welcome";
 import { welcomeCopy, welcomeEmail } from "@/lib/welcome-email";
 
@@ -13,11 +14,16 @@ test("the welcome email exists in every site language with working links", () =>
     const copy = welcomeCopy(locale);
     assert.ok(mail.subject.length > 10, locale);
     assert.equal(copy.steps.length, 3, locale);
-    for (const path of ["/home", "/explore/top", "/explore/profile", "/privacy", "/email/docroute-logo.png"]) {
-      assert.ok(mail.html.includes(SITE + path), `${locale}: ${path}`);
+    for (const path of ["/", "/deadlines", "/my-route", "/privacy"]) {
+      // Links open in the language of the email.
+      assert.ok(mail.html.includes(`href="${SITE}${localizedPath(path, locale)}"`), `${locale}: ${path}`);
+    }
+    for (const picture of ["docroute-logo.png", "house.jpg"]) {
+      assert.ok(mail.html.includes(`${SITE}/email/${picture}`), `${locale}: ${picture}`);
+      assert.ok(statSync(`${process.env.REPO_ROOT ?? process.cwd()}/public/email/${picture}`).size > 1000, picture);
     }
     assert.ok(!mail.html.includes(SITE + "//"), `${locale}: double slash`);
-    assert.ok(mail.text.includes(`${SITE}/home`), locale);
+    assert.ok(mail.text.includes(SITE), locale);
     assert.ok(mail.html.includes("docroutestu@gmail.com"), locale);
     if (locale !== "en") assert.notEqual(copy.title, welcomeCopy("en").title, `${locale} is translated`);
   }

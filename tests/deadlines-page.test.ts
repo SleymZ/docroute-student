@@ -31,7 +31,7 @@ test("the deadlines list shows every verified programme once, soonest first", ()
     assert.ok(row.daysLeft >= 0);
     assert.match(row.applicationUrl, /^https:\/\//);
     assert.match(row.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(row.countryCode === "SK" || row.countryCode === "CZ");
+    assert.ok(["SK", "CZ", "NL", "AT", "DE"].includes(row.countryCode), row.countryCode);
   }
 });
 
@@ -48,12 +48,14 @@ test("only verified programmes are listed, never coming-soon ones", () => {
 
 test("a closed deadline drops out, or moves to a later round", () => {
   const program = verifiedPrograms[0];
-  assert.deepEqual(openDeadline(program, "2026-11-16"), { deadline: program.application.deadline, laterRound: false });
+  assert.deepEqual(openDeadline(program, "2026-11-16"), { deadline: program.application.deadline, laterRound: false, nextRound: null });
   const withRound = {
     ...program,
     application: { ...program.application, deadline: "2027-03-31", laterRounds: [{ deadline: "2027-06-30", admissionDate: "2027-07-10" }] },
   };
-  assert.deepEqual(openDeadline(withRound, "2027-04-01"), { deadline: "2027-06-30", laterRound: true });
+  assert.deepEqual(openDeadline(withRound, "2027-04-01"), { deadline: "2027-06-30", laterRound: true, nextRound: null });
+  // While the first round is open, the next one is named: it is not the last chance.
+  assert.equal(openDeadline(withRound, "2026-12-01")?.nextRound, "2027-06-30");
   assert.equal(openDeadline(withRound, "2027-07-01"), null);
   assert.equal(upcomingFacultyDeadlines(verifiedPrograms, "2030-01-01").length, 0);
 });
@@ -68,12 +70,10 @@ test("filters by country and field", () => {
 
 test("guests can open the deadlines page, it is indexable and linked", () => {
   assert.equal(needsAccount("/deadlines"), false);
-  assert.match(read("src/app/sitemap.ts"), /\/deadlines`/);
-  assert.match(read("src/app/deadlines/page.tsx"), /canonical: "\/deadlines"/);
-  assert.match(read("src/components/SiteFooter.tsx"), /href="\/deadlines"/);
-  // Short links land on the entry screen (owner decision 2026-11-20), which links here.
-  assert.match(read("src/lib/short-links.ts"), /SHORT_LINK_TARGET = "\/"/);
-  assert.match(read("src/components/EntryScreen.tsx"), /href="\/deadlines"/);
+  assert.match(read("src/app/sitemap.ts"), /inEveryLanguage\("\/deadlines"/);
+  assert.match(read("src/app/deadlines/page.tsx"), /path: "\/deadlines"/);
+  assert.match(read("src/components/SiteFooter.tsx"), /href: "\/deadlines"/);
+  assert.match(read("src/components/home/HomeSections.tsx"), /href="\/deadlines"/);
 });
 
 test("a faculty with programmes in two fields keeps each under its own field filter", () => {
@@ -99,9 +99,14 @@ test("each deadline card opens its own programme and offers the route for it", (
     assert.equal(route.pathname, "/route/profile");
     assert.equal(route.searchParams.get("country"), row.countryCode);
     assert.equal(route.searchParams.get("program"), row.category);
-    assert.ok(needsAccount(route.pathname), "guests are asked to sign up first");
+    assert.equal(needsAccount(route.pathname), false, "routes open without an account");
   }
   // Comenius medicine (the first card in November) must open medicine, not computer science.
   const medicine = rows.find((row) => row.faculty.startsWith("Faculty of Medicine (LF UK Bratislava)"));
   assert.ok(medicine?.universityHref.includes("programId=uniba-lf-"), medicine?.universityHref);
+});
+
+test("the deadlines page names and filters the five verified countries", () => {
+  const page = read("src/app/deadlines/page.tsx");
+  for (const code of ["SK", "CZ", "NL", "AT", "DE"]) assert.match(page, new RegExp(`${code}: "`));
 });

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { ANALYTICS_SCRIPT_SRC, prepareAnalyticsEvent } from "@/lib/analytics";
-import { hasOptionalConsent, subscribeCookieConsent } from "@/lib/cookie-consent";
+import { statisticsAllowed, subscribeCookieConsent } from "@/lib/cookie-consent";
 
 type VaQueue = ((...args: unknown[]) => void) & { q?: unknown[] };
 
@@ -21,10 +21,10 @@ function load() {
     function (...args: unknown[]) {
       (window.vaq = window.vaq || []).push(args);
     };
-  // Re-checks consent on every event, so "Necessary only" later stops
+  // Re-checks the choice on every event, so "Necessary only" later stops
   // sending even though the script stays loaded until the next page load.
   window.va("beforeSend", (event: { url: string }) =>
-    prepareAnalyticsEvent(event, hasOptionalConsent()),
+    prepareAnalyticsEvent(event, statisticsAllowed()),
   );
   const script = document.createElement("script");
   script.src = ANALYTICS_SCRIPT_SRC;
@@ -33,14 +33,15 @@ function load() {
 }
 
 /**
- * Loads visit statistics only when the visitor chose "Accept all" on the
- * cookie banner (or on /cookies), and only on the production site.
+ * Loads cookieless visit statistics on the production site for every
+ * visitor, unless they chose "Necessary only" on the cookie banner (or on
+ * /cookies) or the browser sends Global Privacy Control.
  */
 export function ConsentedAnalytics() {
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_VERCEL_ENV !== "production") return;
     const check = () => {
-      if (hasOptionalConsent()) load();
+      if (statisticsAllowed()) load();
     };
     check();
     return subscribeCookieConsent(check);

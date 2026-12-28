@@ -1,777 +1,586 @@
+/* The page of one university: its photo in a window on the country's wall,
+   then what one has to do and by what day. Text between thin rules; the only
+   things in a frame are the plate with the last day and the piece of wall
+   about what comes after admission. */
+
 .page {
-  position: relative;
-  width: calc(100% - var(--page-gutter, 24px) * 2);
-  max-width: 1500px;
-  margin-inline: auto;
-  padding: 34px 0 80px;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-bottom: 22px;
-  color: light-dark(#4d6875, #7995a3);
-  font-size: 11px;
-}
-
-.breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: light-dark(#156f7d, #8bdbea);
-  text-decoration: none;
-}
-
-.breadcrumb strong {
-  overflow: hidden;
-  max-width: 360px;
-  color: light-dark(#334147, #c7d8df);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hero {
   display: grid;
-  grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr);
-  min-height: 430px;
-  overflow: hidden;
-  border: 1px solid light-dark(#89a5b3, #294a59);
-  border-radius: 24px;
-  background:
-    radial-gradient(
-      circle at 85% 15%,
-      light-dark(rgba(241, 115, 91, 0.1), rgba(255, 128, 103, 0.1)),
-      transparent 34%
-    ),
-    linear-gradient(145deg, light-dark(#f5fbff, #102936), light-dark(#f1f7fb, #081b26));
+  grid-template-columns: minmax(0, 1fr) 306px;
+  align-items: start;
+  gap: 44px clamp(36px, 5.6vw, 84px);
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+  padding: clamp(30px, 4vw, 54px) 0 clamp(40px, 5vw, 72px);
 }
 
-.heroVisual {
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(46px, 5.4vw, 74px);
+  max-width: 850px;
+}
+
+/* The photo hangs in a white window frame on the country's wall. */
+.photo {
   position: relative;
-  min-height: 430px;
-  overflow: hidden;
-  background: light-dark(#f6fbff, #102a37);
+  aspect-ratio: 4 / 3;
+  margin: 6px 14px 40px;
+  border: clamp(9px, 1.1vw, 15px) solid var(--panel);
+  box-shadow: 0 1px 0 1px rgba(15, 26, 63, 0.14), 12px 16px 26px -8px rgba(7, 12, 34, 0.42);
 }
 
-.imageLabel {
+/* Until there is a photo there is nothing to frame: its two windows stand on
+   the wall of the page itself. */
+.photo:not(:has([data-photo])) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.photo:not(:has([data-photo]))::before,
+.photo:not(:has([data-photo]))::after {
+  display: none;
+}
+
+.photo:not(:has([data-photo])) > div,
+.photo:not(:has([data-photo])) :global(.painted) {
+  background: none;
+}
+
+/* The frame throws a little shade on the glass. */
+.photo::before {
+  content: "";
   position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 11px;
-  border: 1px solid light-dark(rgba(56, 92, 102, 0.18), rgba(166, 216, 230, 0.18));
-  border-radius: 10px;
-  background: light-dark(rgba(240, 245, 248, 0.72), rgba(4, 18, 26, 0.72));
-  color: light-dark(#223237, #d4e8ee);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  backdrop-filter: blur(12px);
+  z-index: 1;
+  inset: 0;
+  box-shadow: inset 3px 5px 9px rgba(7, 12, 34, 0.42);
+  pointer-events: none;
 }
 
-.heroContent {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(32px, 5vw, 72px);
+/* The sill. */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: auto -28px -34px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--panel);
+  box-shadow: 0 1px 0 rgba(15, 26, 63, 0.16), 6px 12px 18px -4px rgba(7, 12, 34, 0.4);
 }
 
 .location {
   display: flex;
   align-items: center;
   gap: 11px;
-  margin-bottom: 26px;
-  color: light-dark(#506771, #9eb7c2);
-  font-size: 12px;
+  color: var(--wall-ink);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .location img {
-  width: 29px;
-  height: 20px;
-  object-fit: cover;
+  width: 32px;
+  height: auto;
+  border: 1px solid var(--wall-line);
   border-radius: 3px;
-}
-
-.eyebrow {
-  margin: 0 0 12px;
-  color: light-dark(#0a707d, #76dced);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
-.heroContent h1 {
-  max-width: 720px;
-  margin: 0;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: clamp(38px, 4.4vw, 66px);
-  font-weight: 500;
-  line-height: 1.03;
-  letter-spacing: -0.055em;
-}
-
-.heroDescription {
-  max-width: 630px;
-  margin: 22px 0 0;
-  color: light-dark(#495e67, #a9c0ca);
-  font-size: 14px;
-  line-height: 1.75;
 }
 
 .heroActions {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 11px;
-  margin-top: 31px;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 6px;
 }
 
-.primaryAction,
-.secondaryAction {
+/* The two buttons build a route; the rest are plain links after them. */
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-right: 8px;
+  color: var(--wall-ink);
+  font-size: 16px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.quiet:hover {
+  text-decoration-thickness: 2px;
+}
+
+.primaryAction {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   min-height: 46px;
   padding: 0 17px;
-  border-radius: 11px;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  transition:
-    transform 180ms ease,
-    background-color 180ms ease,
-    border-color 180ms ease;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 650;
+  background: var(--action);
+  color: var(--on-action);
 }
 
-.primaryAction {
-  background: light-dark(#f1735b, #ff8067);
-  color: light-dark(#071821, #071821);
-}
+/* ----------------------------------------------- the programme, on the wall */
 
-.secondaryAction {
-  border: 1px solid light-dark(#809daa, #365867);
-  background: light-dark(rgba(245, 251, 255, 0.72), rgba(13, 42, 55, 0.72));
-  color: light-dark(#243337, #d5e7ed);
-}
-
-.facts {
+.programme {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
-}
-
-.facts article {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  min-height: 126px;
-  padding: 20px;
-  border: 1px solid light-dark(#8aa6b2, #294957);
-  border-radius: 16px;
-  background: linear-gradient(145deg, light-dark(#f3fbff, #0d2632), light-dark(#f2f8fc, #091d28));
-}
-
-.factIcon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border: 1px solid light-dark(rgba(208, 95, 64, 0.2), rgba(255, 137, 105, 0.2));
-  border-radius: 11px;
-  background: light-dark(rgba(241, 115, 91, 0.08), rgba(255, 128, 103, 0.08));
-  color: light-dark(#bc5238, #ff9277);
-}
-
-.facts small,
-.facts strong,
-.facts p {
-  display: block;
-}
-
-.facts small {
-  margin-bottom: 7px;
-  color: light-dark(#466978, #7195a5);
-  font-size: 8px;
-  letter-spacing: 0.15em;
-}
-
-.facts strong {
-  color: light-dark(#23221e, #f4f2ed);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.facts p {
-  margin: 7px 0 0;
-  color: light-dark(#506772, #92abb7);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.contentLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.7fr);
-  align-items: start;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.requirementsPanel,
-.verifiedProgramTitle {
-  display: grid;
-  gap: 7px;
-  margin: 8px 0 22px;
-  color: light-dark(#526771, #9bb2bd);
-  font-size: 12px;
-}
-
-.verifiedProgramTitle strong {
-  color: light-dark(#212323, #eef2f1);
-  font-size: 22px;
-  font-weight: 500;
-}
-
-.verifiedStatus {
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: light-dark(rgba(72, 175, 192, 0.08), rgba(121, 221, 239, 0.08));
-  color: light-dark(#156f7d, #8bdbea);
-  font-size: 10px;
-}
-
-.matchSummary {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 18px;
-  border: 1px solid light-dark(#88a5b2, #294b59);
-  border-radius: 14px;
-  background: light-dark(rgba(72, 175, 192, 0.04), rgba(121, 221, 239, 0.04));
-}
-
-.matchSummary > span {
-  color: light-dark(#bc5238, #ff9277);
-}
-
-.matchSummary h3 {
-  margin: 0;
-  font-size: 15px;
-}
-
-.matchSummary p,
-.detailHeading p,
-.checkList p,
-.documentList p {
-  margin: 7px 0 0;
-  color: light-dark(#526771, #9bb2bd);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.deadlineGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.deadlineGrid article {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid light-dark(#88a5b2, #294b59);
-  border-radius: 12px;
-  background: light-dark(rgba(241, 246, 250, 0.4), rgba(6, 24, 34, 0.4));
-}
-
-.deadlineGrid svg {
-  color: light-dark(#bc5238, #ff9277);
-}
-
-.deadlineGrid small {
-  color: light-dark(#4c6874, #819fac);
-  font-size: 9px;
-  letter-spacing: 0.06em;
-}
-
-.deadlineGrid strong {
-  font-size: 15px;
-}
-
-.detailSection {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid light-dark(rgba(68, 107, 123, 0.14), rgba(132, 184, 206, 0.14));
-}
-
-.detailHeading h3 {
-  margin: 8px 0 0;
-  font-size: 21px;
-  font-weight: 500;
-}
-
-.detailSection > ol {
-  color: light-dark(#3f5158, #b6cbd3);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.checkList,
-.documentList,
-.sourceList {
-  display: grid;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.checkList article {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid light-dark(#88a5b2, #294b59);
-  border-radius: 12px;
-}
-
-.checkList strong,
-.documentList strong {
-  color: light-dark(#202526, #eaf1f2);
-  font-size: 13px;
-}
-
-.checkIcon {
-  flex: 0 0 auto;
-  color: light-dark(#855d14, #efb978);
-}
-
-.checkMet {
-  color: light-dark(#157048, #75dba9);
-}
-
-.checkMissing {
-  color: light-dark(#bc5238, #ff9277);
-}
-
-.checkAction {
-  color: light-dark(#0e707e, #79ddef);
-}
-
-.documentList {
-  padding: 0;
-  list-style: none;
-}
-
-.documentList li {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 8px 12px;
-  padding: 14px;
-  border: 1px solid light-dark(#88a5b2, #294b59);
-  border-radius: 12px;
-}
-
-.documentList li > span {
-  color: light-dark(#bc5238, #ff9277);
-  font-size: 10px;
-}
-
-.documentList li > small {
-  grid-column: 2;
-  color: light-dark(#855d14, #efb978);
-  font-size: 10px;
-}
-
-.sourceList > a {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid light-dark(#88a5b2, #294b59);
-  border-radius: 12px;
-  color: light-dark(#156f7d, #8bdbea);
-  font-size: 12px;
-}
-
-.sourceList small {
-  display: block;
-  margin-top: 6px;
-  color: light-dark(#4c6874, #819fac);
-  font-size: 10px;
-}
-
-.routePanel {
-  border: 1px solid light-dark(#8aa6b2, #294957);
-  border-radius: 20px;
-  background:
-    linear-gradient(
-      145deg,
-      light-dark(rgba(244, 251, 255, 0.98), rgba(15, 40, 52, 0.98)),
-      light-dark(rgba(241, 247, 250, 0.98), rgba(7, 25, 35, 0.98))
-    );
-}
-
-.requirementsPanel {
-  padding: clamp(24px, 4vw, 38px);
-}
-
-.sectionHeading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.sectionHeading h2,
-.routePanel h2 {
-  margin: 0;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: clamp(24px, 2.4vw, 34px);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-}
-
-.pendingStatus {
-  flex: 0 0 auto;
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: light-dark(rgba(210, 142, 61, 0.09), rgba(255, 184, 105, 0.09));
-  color: light-dark(#855d14, #efb978);
-  font-size: 9px;
-}
-
-.pendingBox {
-  display: flex;
-  gap: 15px;
-  margin-top: 28px;
-  padding: 20px;
-  border: 1px solid light-dark(rgba(40, 150, 167, 0.16), rgba(121, 221, 239, 0.16));
-  border-radius: 14px;
-  background: light-dark(rgba(72, 175, 192, 0.04), rgba(121, 221, 239, 0.04));
-}
-
-.pendingIcon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: light-dark(rgba(72, 175, 192, 0.08), rgba(121, 221, 239, 0.08));
-  color: light-dark(#0e707e, #79ddef);
-}
-
-.pendingBox h3 {
-  margin: 0;
-  color: light-dark(#202526, #eaf1f2);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.pendingBox p {
-  max-width: 650px;
-  margin: 8px 0 0;
-  color: light-dark(#526771, #9bb2bd);
-  font-size: 12px;
-  line-height: 1.65;
-}
-
-.requirementPreview {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.requirementPreview div {
-  min-height: 112px;
-  padding: 17px;
-  border: 1px dashed light-dark(#87a1ae, #31505e);
-  border-radius: 13px;
-  background: light-dark(rgba(241, 246, 250, 0.46), rgba(6, 24, 34, 0.46));
-}
-
-.requirementPreview span {
-  color: light-dark(#bc5238, #ff9277);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-}
-
-.requirementPreview p {
-  margin: 22px 0 0;
-  color: light-dark(#3f5158, #b6cbd3);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.requirementGroupTitle {
-  margin: 22px 0 -8px;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.requirementPreviewFilled div {
-  border-style: solid;
-}
-
-.requirementPreviewFilled span {
-  font-size: 12px;
-}
-
-.requirementPreviewFilled p {
-  margin-top: 10px;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.requirementPreviewFilled ul {
-  display: grid;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding-left: 16px;
-  color: light-dark(#38474d, #c2d3db);
-  font-size: 12px;
+  gap: 2px;
+  color: var(--wall-soft);
+  font-size: 16.5px;
   line-height: 1.45;
 }
 
-.routePanel {
-  position: sticky;
-  top: 20px;
-  padding: 28px;
+.programme strong {
+  color: var(--wall-ink);
+  font-size: 23px;
+  font-weight: 750;
+  line-height: max(1.25, var(--lead));
 }
 
-.routeSteps {
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 30px;
+  margin: 8px 0 6px;
+}
+
+.key dt {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.key > div:not([class]) dt {
+  color: var(--wall-soft);
+}
+
+.key dd {
+  max-width: 24ch;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.key > [data-long] dd {
+  max-width: 32ch;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.key > [class] dd {
+  font-size: 21px;
+  font-weight: 780;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- the text */
+
+.part {
   display: grid;
-  gap: 0;
-  margin: 28px 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3.2vw, 40px);
+}
+
+.part h2 {
+  margin: 0;
+  font-size: var(--h2);
+}
+
+.about {
+  max-width: 66ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+/* When we read the rules, beside the heading they belong to. */
+.checked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.checked svg {
+  flex: none;
+}
+
+.block h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: max(1.25, var(--lead));
+}
+
+.block > .about {
+  margin-top: 6px;
+}
+
+.block > :is(dl, ul, ol, div) {
+  margin-top: 16px;
+}
+
+.rows {
+  margin: 0;
+  border-top: 2px solid var(--rule);
+}
+
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  gap: 6px 30px;
+  padding: 16px 0 17px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rows dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rows dt svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.rows dt svg[data-status="met"] {
+  color: var(--green);
+}
+
+.rows dt svg[data-status="missing"] {
+  color: var(--warn);
+}
+
+.rows dd {
+  margin: 0;
+}
+
+.rows p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+/* Several papers for one day: the day is said once. */
+.papers {
+  display: grid;
+  gap: 18px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.routeSteps li {
-  position: relative;
-  display: flex;
-  gap: 14px;
-  padding-bottom: 25px;
+.papers h4 {
+  margin: 0 0 3px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
-.routeSteps li:not(:last-child)::after {
-  position: absolute;
-  top: 31px;
-  bottom: 5px;
-  left: 15px;
-  width: 1px;
-  background: light-dark(#c4deea, #294b59);
-  content: "";
-}
-
-.routeSteps li > span {
-  position: relative;
-  z-index: 1;
+.next {
   display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 31px;
-  height: 31px;
-  border: 1px solid light-dark(#7698a5, #3a6373);
-  border-radius: 50%;
-  background: light-dark(#f3fbff, #0c2733);
-  color: light-dark(#0e707e, #79ddef);
-  font-size: 10px;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: 17px;
+  line-height: 1.5;
+  list-style: disc;
 }
 
-.routeSteps strong {
-  color: light-dark(#202424, #ecf2f2);
-  font-size: 13px;
+.next li::marker {
+  color: var(--muted);
+}
+
+/* The number of an official page, as in the notes of a book. */
+.refs a {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 4px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--panel-light);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.refs a:hover {
+  background: var(--text);
+  color: var(--background);
+}
+
+.sources {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol.sources {
+  padding-left: 26px;
+  list-style: decimal;
+}
+
+ol.sources > li::marker {
+  font-weight: 650;
+}
+
+.sources a {
+  color: var(--text);
+  font-size: 16.5px;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.routeSteps p {
-  margin: 6px 0 0;
-  color: light-dark(#4f6872, #8fa9b5);
-  font-size: 11px;
+.sources svg {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -1px;
+}
+
+.sources small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.notice {
+  max-width: 68ch;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------- checked programmes */
+
+.programmes {
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--rule);
+  list-style: none;
+}
+
+.programmes > li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 30px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.programmes > li > p {
+  justify-self: start;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.programmes > li > p strong {
+  font-size: 17px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.programmes > li > .closed {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.programmes h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.programmes ul {
+  display: grid;
+  gap: 10px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.programmes a {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.programmes a:hover {
+  text-decoration-color: currentColor;
+}
+
+.programmes small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.programmes .apart {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+/* ------------------------------------------------ Europe's top hundred */
+
+.topBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.topLink {
+  justify-self: start;
+  font-size: 16px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* -------------------------------------------------------- what comes next */
+
+.after {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: end;
+  gap: 0 18px;
+  padding: 20px 22px 24px;
+  border-radius: 10px;
+}
+
+.after h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.after > div {
+  padding-bottom: 14px;
+}
+
+.after > p {
+  grid-column: 1 / -1;
+  margin: 8px 0 18px;
+  color: var(--wall-soft);
+  font-size: 16px;
   line-height: 1.5;
 }
 
-.routeNotice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding-top: 19px;
-  border-top: 1px solid light-dark(rgba(68, 107, 123, 0.14), rgba(132, 184, 206, 0.14));
-  color: light-dark(#157048, #75dba9);
+.after > a {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
-.routeNotice svg {
-  flex: 0 0 auto;
+.after .wait {
+  margin: 8px 0 0;
+  color: var(--wall-soft);
+  font-size: 15.5px;
+  line-height: 1.35;
 }
 
-.routeNotice p {
-  margin: 0;
-  color: light-dark(#516770, #9db5bf);
-  font-size: 10px;
-  line-height: 1.6;
+.wait b {
+  display: block;
+  color: var(--wall-ink);
+  font-size: 18px;
 }
 
 @media (hover: hover) {
-  .breadcrumb a:hover {
-    color: light-dark(#161616, #ffffff);
-  }
-
   .primaryAction:hover {
-    background: light-dark(#e17f68, #ff9a82);
-    transform: translateY(-1px);
-  }
-
-  .secondaryAction:hover {
-    border-color: light-dark(#628490, #5b8797);
     transform: translateY(-1px);
   }
 }
 
-@media (max-width: 920px) {
-  .hero {
+@media (max-width: 1000px) {
+  .page {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .heroVisual {
-    min-height: 330px;
-  }
-
-  .facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .contentLayout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .routePanel {
+  .after {
     position: static;
+    max-width: 560px;
   }
 }
 
 @media (max-width: 620px) {
-  .deadlineGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .page {
-    padding-top: 24px;
-  }
-
-  .hero {
-    border-radius: 18px;
-  }
-
-  .heroVisual {
-    min-height: 250px;
-  }
-
-  .heroContent {
-    padding: 25px 20px 30px;
-  }
-
   .heroActions,
-  .primaryAction,
-  .secondaryAction {
+  .heroActions .primaryAction {
     width: 100%;
   }
 
-  .sectionHeading {
-    flex-direction: column;
-  }
-
-  .requirementPreview {
+  .rows > div,
+  .programmes > li {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .requirementsPanel,
-  .routePanel {
-    padding: 21px;
+  .rows > div {
+    padding: 14px 0 15px;
+  }
+
+  .key {
+    gap: 14px 24px;
   }
 }
 
-/* Top 100 reference facts (same content as the /explore/top card) */
-.topPanel {
-  margin-top: 16px;
-  padding: clamp(20px, 3.5vw, 32px);
-  border: 1px solid light-dark(#8aa6b2, #294957);
-  border-radius: 16px;
-  background: linear-gradient(145deg, light-dark(#f3fbff, #0d2632), light-dark(#f2f8fc, #091d28));
+/* The cookie choice comes first: both bars would lie on top of each other. */
+:global(body:has([data-cookie-notice])) .stickyAction {
+  display: none;
 }
 
-.topHeading {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-}
-
-.topHeading h2 {
-  margin: 0;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: clamp(22px, 2.4vw, 28px);
-  font-weight: 500;
-}
-
-.topRank {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 64px;
-  height: 64px;
-  padding: 0 10px;
-  border: 1px solid light-dark(rgba(10, 112, 125, 0.35), rgba(118, 220, 237, 0.35));
-  border-radius: 16px;
-  color: light-dark(#0a707d, #76dced);
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.topMeta {
-  max-width: 760px;
-  margin: 8px 0 0;
-  color: light-dark(#506772, #92abb7);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.topBody {
-  display: grid;
-  gap: 14px;
-  margin-top: 22px;
-}
-
-.topLink {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 6px;
-  color: light-dark(#0a707d, #76dced);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .topHeading {
-    flex-direction: column;
-    gap: 12px;
+/* The main action stays at hand on a long page. It comes when the same button
+   under the name has scrolled away: two of them at once would ask which one
+   to press. A browser without scroll timelines shows it from the start. */
+@supports (animation-timeline: scroll()) {
+  .stickyAction {
+    animation: stickyAction linear both;
+    animation-timeline: scroll(root);
+    animation-range: 430px 500px;
   }
 }
 
-/* Main route action, always on screen (the page is long). */
+@keyframes stickyAction {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
 .stickyAction {
   position: fixed;
   right: 20px;
@@ -782,11 +591,9 @@
   gap: 14px;
   max-width: min(520px, calc(100vw - 40px));
   padding: 10px 10px 10px 18px;
-  border: 1px solid light-dark(rgba(213, 90, 67, 0.35), rgba(255, 128, 103, 0.35));
-  border-radius: 16px;
-  background: light-dark(rgba(250, 253, 255, 0.96), rgba(8, 28, 39, 0.96));
-  box-shadow: 0 14px 40px light-dark(rgba(20, 50, 64, 0.18), rgba(0, 0, 0, 0.45));
-  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
 }
 
 .stickyAction p {
@@ -798,25 +605,25 @@
 
 .stickyAction strong {
   overflow: hidden;
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: 13px;
+  color: var(--text);
+  font-size: 14.5px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stickyAction span {
-  color: light-dark(#4f6871, #93adb8);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 .stickyAction .primaryAction {
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .withStickyAction {
-  padding-bottom: 110px;
+  padding-bottom: 40px;
 }
 
 @media (max-width: 620px) {

@@ -18,9 +18,12 @@ const ratingLabels = ["Not useful", "Slightly", "Somewhat", "Useful", "Very usef
 export function FeedbackForm({
   route,
   title = "How useful was this route?",
+  main = false,
 }: {
   route?: WaitlistRoute;
   title?: string;
+  /** The page is about this form, so its button is the main one. */
+  main?: boolean;
 }) {
   const id = useId();
   const pathname = usePathname() ?? "/";
@@ -66,7 +69,6 @@ export function FeedbackForm({
 
   return (
     <section className={styles.card} aria-labelledby={`${id}-title`} data-print-hide="">
-      <p className={styles.eyebrow}>FEEDBACK · ANONYMOUS</p>
       <h2 id={`${id}-title`} className={styles.title}>
         {title}
       </h2>
@@ -118,7 +120,7 @@ export function FeedbackForm({
         )}
 
         <div className={styles.actions}>
-          <button type="submit" className={styles.secondary} disabled={state === "sending"}>
+          <button type="submit" className={main ? "primary-button" : styles.secondary} disabled={state === "sending"}>
             {state === "sending" ? "Sending…" : "Send feedback"}
           </button>
         </div>

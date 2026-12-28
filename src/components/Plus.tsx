@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, CalendarClock, FileImage, ListChecks, LockKeyhole, MapPinned, Sparkles } from "lucide-react";
+import { BellRing, CalendarClock, FileImage, FolderCheck, ListChecks, LockKeyhole, MapPinned, Sparkles } from "lucide-react";
 
 import styles from "./Plus.module.css";
 
@@ -57,6 +57,11 @@ const featureText = {
     title: "Your dates are part of Plus",
     text: "Set your move or start date and get a date for every step. Email reminders are coming soon.",
   },
+  check: {
+    icon: FolderCheck,
+    title: "The check of your papers is part of Plus",
+    text: "Tick what you have. The check counts the age of every paper for the day you apply and says what to order and when.",
+  },
   export: {
     icon: FileImage,
     title: "PDF and PNG with Plus",
@@ -87,16 +92,6 @@ export function PlusFeature({ feature, compact = false }: { feature: keyof typeo
         </Link>
       </div>
     </div>
-  );
-}
-
-/** Small note for Plus members where email reminders will live. */
-export function RemindersNote() {
-  return (
-    <p className={styles.reminders} data-print-hide="">
-      <BellRing size={14} aria-hidden="true" />
-      Email reminders for these dates are coming soon.
-    </p>
   );
 }
 

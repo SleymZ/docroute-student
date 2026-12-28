@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
 import { AuthScreen } from "@/components/AuthScreen";
+import { prepareServerLocale } from "@/i18n/server";
 import { linkErrorMessage } from "@/lib/auth-errors";
 import { chooseAuthMode } from "@/lib/auth-mode";
+import { translatedMetadata } from "@/lib/page-metadata";
 import { hasAuthCookie, HAS_ACCOUNT_COOKIE } from "@/lib/visited";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Account",
   description:
     "Create your DocRoute account or return to your saved university application routes.",
@@ -15,6 +17,10 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 type AuthPageProps = {
   searchParams: Promise<{
@@ -27,6 +33,7 @@ type AuthPageProps = {
 export default async function AuthPage({
   searchParams,
 }: AuthPageProps) {
+  await prepareServerLocale();
   const query = await searchParams;
   const rawMode = Array.isArray(query.mode)
     ? query.mode[0]
@@ -47,6 +54,9 @@ export default async function AuthPage({
 
   return (
     <AuthScreen
+      // "Log in" in the header while "Create account" is open changes only
+      // the address: start the form again for the mode asked for.
+      key={initialMode}
       initialMode={initialMode}
       nextPath={rawNext}
       initialMessage={linkErrorMessage(rawError)}

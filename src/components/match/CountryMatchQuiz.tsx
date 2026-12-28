@@ -1,28 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import Link from "next/link";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BriefcaseBusiness,
-  Building2,
-  Check,
-  Clock,
-  GraduationCap,
-  HeartHandshake,
-  Languages,
-  Plus,
-  ShieldCheck,
-  Snowflake,
-  Store,
-  Sun,
-  TrendingUp,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 import { CountryPicker, type CountryOption } from "@/components/CountryPicker";
 import { applicantCountryOptions, citizenshipCountryOptions } from "@/data/applicant-countries";
@@ -41,6 +21,11 @@ import {
   type MatchPurpose,
   type SponsorStatus,
 } from "@/lib/country-match-answers";
+import { HouseWindow } from "@/components/house/HouseWindow";
+import house from "@/components/house/House.module.css";
+import { StageWindow } from "@/components/house/StageWindow";
+import { PageHead } from "@/components/page/PageHead";
+import page from "@/components/page/Page.module.css";
 import { countryPages } from "@/lib/country-list";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -53,6 +38,7 @@ import {
   levelChoices,
   lifestyleQuestions,
   purposeChoices,
+  purposeThings,
   sponsorChoices,
 } from "./labels";
 import styles from "./CountryMatch.module.css";
@@ -66,27 +52,6 @@ const steps: ReadonlyArray<{ id: StepId; label: string }> = [
   { id: "details", label: "Your plan" },
   { id: "lifestyle", label: "How you live" },
 ];
-
-type Icon = ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>;
-
-const purposeIcons: Record<MatchPurpose, Icon> = {
-  study: GraduationCap,
-  work: BriefcaseBusiness,
-  family: HeartHandshake,
-  business: Store,
-};
-
-const lifestyleIcons: Record<keyof Lifestyle, Icon> = {
-  city: Building2,
-  winter: Snowflake,
-  summer: Sun,
-  budget: Wallet,
-  rhythm: Clock,
-  language: Languages,
-  people: Users,
-  safety: ShieldCheck,
-  jobs: TrendingUp,
-};
 
 const euOptions: readonly CountryOption[] = countryPages.filter((country) => country.code !== "CH");
 
@@ -137,24 +102,37 @@ function initialDraft(initial: MatchAnswers | null, prefill: MatchPrefill | null
   };
 }
 
-function stepComplete(step: StepId, draft: Draft) {
+/** The questions of a step that still have no answer, from top to bottom. */
+function unanswered(step: StepId, draft: Draft): string[] {
+  const need: Array<[id: string, answered: boolean]> = [];
   switch (step) {
     case "purpose":
-      return Boolean(draft.purpose);
+      need.push(["purpose", Boolean(draft.purpose)]);
+      break;
     case "you":
-      return Boolean(draft.citizenship && draft.education);
+      need.push(["citizenship", Boolean(draft.citizenship)], ["education", Boolean(draft.education)]);
+      break;
     case "languages":
-      return true;
+      break;
     case "details":
-      if (draft.purpose === "study") return Boolean(draft.studyField && draft.studyEnglish);
-      if (draft.purpose === "work") return draft.hasOffer === "no" || (draft.hasOffer === "yes" && Boolean(draft.offerCountry));
-      if (draft.purpose === "family")
-        return Boolean(draft.sponsorStatus) && (draft.familyWhere === "outside" || (draft.familyWhere === "eu" && Boolean(draft.sponsorCountry)));
-      if (draft.purpose === "business") return Boolean(draft.businessKind);
-      return false;
+      if (draft.purpose === "study") {
+        need.push(["field", Boolean(draft.studyField)], ["english", Boolean(draft.studyEnglish)]);
+      } else if (draft.purpose === "work") {
+        need.push(["offer", Boolean(draft.hasOffer)]);
+        if (draft.hasOffer === "yes") need.push(["offer-country", Boolean(draft.offerCountry)]);
+      } else if (draft.purpose === "family") {
+        need.push(["family-where", Boolean(draft.familyWhere)]);
+        if (draft.familyWhere === "eu") need.push(["sponsor-country", Boolean(draft.sponsorCountry)]);
+        need.push(["sponsor", Boolean(draft.sponsorStatus)]);
+      } else if (draft.purpose === "business") {
+        need.push(["business", Boolean(draft.businessKind)]);
+      }
+      break;
     case "lifestyle":
-      return lifestyleKeys.every((key) => Boolean(draft.lifestyle[key]));
+      for (const key of lifestyleKeys) need.push([key, Boolean(draft.lifestyle[key])]);
+      break;
   }
+  return need.filter(([, answered]) => !answered).map(([id]) => id);
 }
 
 function toAnswers(draft: Draft): MatchAnswers | null {
@@ -173,50 +151,80 @@ function toAnswers(draft: Draft): MatchAnswers | null {
   });
 }
 
-function Choice<T extends string>({
-  legend,
+/** One question: the words on the left, the answers on the right. */
+function Question({
+  id,
+  title,
   hint,
+  missing,
+  group = true,
+  children,
+}: {
+  id: string;
+  title: ReactNode;
+  hint?: string;
+  missing: readonly string[];
+  /** The answers are one group of radio buttons. */
+  group?: boolean;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  const open = missing.includes(id);
+  return (
+    <div className={styles.question} id={`match-${id}`} data-missing={open || undefined}>
+      <div>
+        <h3 id={titleId}>{title}</h3>
+        {hint && <p>{hint}</p>}
+        {open && <p className={styles.missing}>Not answered yet</p>}
+      </div>
+      <div role={group ? "radiogroup" : undefined} aria-labelledby={group ? titleId : undefined}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Options<T extends string>({
   name,
   value,
   options,
   onChange,
 }: {
-  legend: string;
-  hint?: string;
   name: string;
   value: T | "";
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className={styles.choice}>
-      <legend>{legend}</legend>
-      {hint && <p className={styles.hint}>{hint}</p>}
-      <div className={styles.pills}>
-        {options.map((option) => (
-          <label key={option.value} data-checked={value === option.value || undefined}>
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-            />
-            {value === option.value && <Check size={15} aria-hidden="true" />}
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className={styles.options}>
+      {options.map((option) => (
+        <label key={option.value}>
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={value === option.value}
+            onChange={() => onChange(option.value)}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
   );
 }
 
+/**
+ * The country match. The first question is four windows on the wall; the
+ * other four steps are windows too, and each one lights up when it is
+ * answered.
+ */
 export function CountryMatchQuiz({
   userId,
   initial,
   prefill,
   initialPurpose,
   unavailable = false,
+  back,
 }: {
   /** null for a guest: the answers go to /match in the address and nothing
    *  is saved until they create an account (owner decision 2026-12-06). */
@@ -227,6 +235,8 @@ export function CountryMatchQuiz({
    *  and the quiz opens at step 2. */
   initialPurpose?: MatchPurpose | null;
   unavailable?: boolean;
+  /** The way back to where the person came from. */
+  back?: ReactNode;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(() => {
@@ -234,6 +244,7 @@ export function CountryMatchQuiz({
     return initialPurpose ? { ...start, purpose: initialPurpose } : start;
   });
   const [stepIndex, setStepIndex] = useState(() => (initialPurpose ? 1 : 0));
+  const [missing, setMissing] = useState<readonly string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -252,42 +263,40 @@ export function CountryMatchQuiz({
   }, [stepIndex]);
 
   function update(patch: Partial<Draft>) {
-    setDraft((current) => ({ ...current, ...patch }));
-    setError(null);
-  }
-
-  function setLifestyle(key: keyof Lifestyle, value: string) {
-    setDraft((current) => ({ ...current, lifestyle: { ...current.lifestyle, [key]: value } }));
+    const nextDraft = { ...draft, ...patch };
+    setDraft(nextDraft);
+    // A question that has just been answered stops asking.
+    if (missing.length) {
+      const left = unanswered(step, nextDraft);
+      setMissing((current) => current.filter((id) => left.includes(id)));
+    }
     setError(null);
   }
 
   function updateLanguage(key: number, patch: Partial<LanguageRow>) {
-    setDraft((current) => ({
-      ...current,
-      languages: current.languages.map((language) => (language.key === key ? { ...language, ...patch } : language)),
-    }));
+    update({ languages: draft.languages.map((language) => (language.key === key ? { ...language, ...patch } : language)) });
   }
 
   function addLanguage() {
-    setDraft((current) => ({
-      ...current,
-      languages: [...current.languages, { key: Math.max(0, ...current.languages.map((language) => language.key)) + 1, code: "", level: "good" }],
-    }));
-  }
-
-  function removeLanguage(key: number) {
-    setDraft((current) => ({ ...current, languages: current.languages.filter((language) => language.key !== key) }));
+    const key = Math.max(0, ...draft.languages.map((language) => language.key)) + 1;
+    update({ languages: [...draft.languages, { key, code: "", level: "good" }] });
   }
 
   function go(index: number) {
     moved.current = true;
     setError(null);
+    setMissing([]);
     setStepIndex(index);
   }
 
   async function next() {
-    if (!stepComplete(step, draft)) {
+    const left = unanswered(step, draft);
+    if (left.length) {
+      setMissing(left);
       setError("Answer the questions above to continue.");
+      const row = document.getElementById(`match-${left[0]}`);
+      row?.scrollIntoView({ block: "center", behavior: "smooth" });
+      row?.querySelector<HTMLElement>("input, button, select")?.focus({ preventScroll: true });
       return;
     }
     if (!last) {
@@ -319,149 +328,200 @@ export function CountryMatchQuiz({
 
   const usedLanguages = new Set(draft.languages.map((language) => language.code).filter(Boolean));
   const livesElsewhere = Boolean(draft.livesIn) && draft.livesIn !== draft.citizenship;
+  const trouble = unavailable && (
+    <p className={styles.warning} role="status">
+      Your saved answers could not be loaded right now. You can still answer again; saving may also fail until the
+      service is back.
+    </p>
+  );
+
+  if (step === "purpose") {
+    return (
+      <>
+        <PageHead
+          country="PL"
+          below={
+            <ul className={styles.start} aria-label="What is your move for?">
+              {purposeChoices.map((item) => (
+                <li key={item.value}>
+                  <button
+                    type="button"
+                    aria-pressed={draft.purpose === item.value}
+                    onClick={() => {
+                      setDraft((current) => ({ ...current, purpose: item.value }));
+                      go(1);
+                    }}
+                  >
+                    <HouseWindow set="step" name={purposeThings[item.value]} sizes="(max-width: 700px) 112px, 270px" />
+                    <span>
+                      <strong className={house.plate}>{item.label}</strong>
+                      <span>{item.text}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          }
+        >
+          {back}
+          <h1>Where in the EU should you move?</h1>
+          <p>What is your move for? Press your window. Four short steps later you will see your three countries.</p>
+        </PageHead>
+        <div className={`page-container ${page.page}`}>
+          {trouble}
+          <section aria-labelledby="match-three">
+            <h2 id="match-three" className={styles.heading}>
+              How the three countries are chosen
+            </h2>
+            <dl className={styles.facts}>
+              <div>
+                <dt>Easiest to move to</dt>
+                <dd>From your passport, your plan and the routes DocRoute checked on official websites.</dd>
+              </div>
+              <div>
+                <dt>Fits how you want to live</dt>
+                <dd>Your answers compared with official Eurostat figures for every EU country.</dd>
+              </div>
+              <div>
+                <dt>Best all-round</dt>
+                <dd>A third country that balances both.</dd>
+              </div>
+            </dl>
+            <p className={styles.note}>
+              <span>Each country says whether DocRoute has a checked route there or official links only.</span>{" "}
+              {!userId && <span>No account needed. Your answers are not stored unless you choose to save them.</span>}
+            </p>
+          </section>
+        </div>
+      </>
+    );
+  }
 
   return (
-    <div className={styles.quiz}>
-      <ol className={styles.rail} aria-label="Steps">
-        {steps.map((item, index) => {
-          const state = index === stepIndex ? "current" : index < stepIndex ? "done" : "next";
-          return (
-            <li key={item.id} data-state={state} aria-current={state === "current" ? "step" : undefined}>
-              {index < stepIndex ? (
-                <button type="button" onClick={() => go(index)}>
-                  <span className={styles.railMark}>
-                    <Check size={14} aria-hidden="true" />
-                  </span>
-                  <span>{item.label}</span>
-                </button>
-              ) : (
-                <span className={styles.railItem}>
-                  <span className={styles.railMark}>{index + 1}</span>
-                  <span>{item.label}</span>
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+    <>
+      <PageHead
+        country="PL"
+        view={
+          <ol className={styles.steps} aria-label="Steps">
+            {steps.map((item, index) => {
+              const state = index === stepIndex ? "current" : index < stepIndex ? "done" : "next";
+              const picture =
+                index === 0 && draft.purpose ? (
+                  <HouseWindow set="step" name={purposeThings[draft.purpose]} sizes="110px" />
+                ) : (
+                  <StageWindow index={index} done={index < stepIndex} />
+                );
+              return (
+                <li key={item.id} aria-current={state === "current" ? "step" : undefined}>
+                  {state === "done" ? (
+                    <button type="button" onClick={() => go(index)}>
+                      {picture}
+                      <span>{item.label}</span>
+                    </button>
+                  ) : (
+                    <div>
+                      {picture}
+                      <span className={state === "current" ? house.plate : undefined}>{item.label}</span>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        }
+      >
+        {back}
+        <h1>Where in the EU should you move?</h1>
+        {!userId && <p>No account needed. Your answers are not stored unless you choose to save them.</p>}
+      </PageHead>
 
       <form
-        className={styles.panel}
+        className={`page-container ${page.page} ${styles.form}`}
         onSubmit={(event) => {
           event.preventDefault();
           void next();
         }}
         noValidate
       >
-        <p className={styles.stepCount}>
-          Step {stepIndex + 1} of {steps.length}
-        </p>
-
-        {unavailable && (
-          <p className={styles.warning} role="status">
-            Your saved answers could not be loaded right now. You can still answer again; saving may also fail until the
-            service is back.
-          </p>
-        )}
-
-        {step === "purpose" && (
-          <>
-            <h2 ref={headingRef} tabIndex={-1}>
-              What is your move for?
-            </h2>
-            <p className={styles.lead}>We compare all 27 EU countries for this purpose.</p>
-            <fieldset className={styles.purposeGrid}>
-              <legend className={styles.srOnly}>Purpose</legend>
-              {purposeChoices.map((item) => {
-                const PurposeIcon = purposeIcons[item.value];
-                const checked = draft.purpose === item.value;
-                return (
-                  <label key={item.value} className={styles.purposeCard} data-checked={checked || undefined}>
-                    <input
-                      type="radio"
-                      name="purpose"
-                      value={item.value}
-                      checked={checked}
-                      onChange={() => update({ purpose: item.value })}
-                    />
-                    <span className={styles.purposeIcon}>
-                      <PurposeIcon size={22} aria-hidden="true" />
-                    </span>
-                    <strong>{item.label}</strong>
-                    <small>{item.text}</small>
-                    {checked && (
-                      <span className={styles.purposeCheck}>
-                        <Check size={15} aria-hidden="true" />
-                      </span>
-                    )}
-                  </label>
-                );
-              })}
-            </fieldset>
-          </>
-        )}
+        {trouble}
 
         {step === "you" && (
           <>
-            <h2 ref={headingRef} tabIndex={-1}>
-              About you
-            </h2>
-            <p className={styles.lead}>Your passport decides most of the rules. We never ask for documents.</p>
-            <div className={styles.fieldGrid}>
+            <div className={styles.title}>
+              <h2 ref={headingRef} tabIndex={-1}>
+                About you
+              </h2>
+              <p>Your passport decides most of the rules. We never ask for documents.</p>
+            </div>
+            <Question id="citizenship" title="Citizenship" missing={missing} group={false}>
               <CountryPicker
+                quiet
                 label="Citizenship"
                 value={draft.citizenship}
                 options={citizenshipCountryOptions}
                 placeholder="Choose your citizenship"
                 onChange={(code) => update({ citizenship: code })}
               />
+            </Question>
+            <Question id="lives" title="Where do you live now?" missing={missing} group={false}>
               <CountryPicker
+                quiet
                 label="Where do you live now?"
                 value={draft.livesIn}
                 options={applicantCountryOptions}
                 placeholder="Choose a country"
                 onChange={(code) => update({ livesIn: code })}
               />
-            </div>
-            {livesElsewhere && (
-              <label className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={draft.residentWhereLives}
-                  onChange={(event) => update({ residentWhereLives: event.target.checked })}
-                />
-                <span>I have a residence permit or a long-stay visa there</span>
-              </label>
-            )}
-            <Choice
-              legend="Your highest finished education"
+              {livesElsewhere && (
+                <label className={styles.check}>
+                  <input
+                    type="checkbox"
+                    checked={draft.residentWhereLives}
+                    onChange={(event) => update({ residentWhereLives: event.target.checked })}
+                  />
+                  <span>I have a residence permit or a long-stay visa there</span>
+                </label>
+              )}
+            </Question>
+            <Question
+              id="education"
+              title="Your highest finished education"
               hint={
                 draft.purpose === "study"
                   ? "For study we look for your next degree: a bachelor's after secondary school, a master's after a bachelor's."
                   : undefined
               }
-              name="education"
-              value={draft.education}
-              options={educationChoices}
-              onChange={(value) => update({ education: value })}
-            />
+              missing={missing}
+            >
+              <Options
+                name="education"
+                value={draft.education}
+                options={educationChoices}
+                onChange={(value) => update({ education: value })}
+              />
+            </Question>
           </>
         )}
 
         {step === "languages" && (
           <>
-            <h2 ref={headingRef} tabIndex={-1}>
-              Languages you speak
-            </h2>
-            <p className={styles.lead}>
-              Include your native language. Speaking a country&apos;s language makes the move and daily life easier.
-            </p>
-            <ul className={styles.languageList}>
-              {draft.languages.map((language, index) => (
-                <li key={language.key}>
+            <div className={styles.title}>
+              <h2 ref={headingRef} tabIndex={-1}>
+                Languages you speak
+              </h2>
+              <p>
+                Include your native language. Speaking a country&apos;s language makes the move and daily life easier.
+              </p>
+            </div>
+            {draft.languages.map((language, index) => (
+              <div key={language.key} className={styles.question}>
+                <div>
                   <label className={styles.field}>
-                    <span>Language {index + 1}</span>
-                    <select value={language.code} onChange={(event) => updateLanguage(language.key, { code: event.target.value })}>
+                    <span className="sr-only">Language {index + 1}</span>
+                    <select
+                      value={language.code}
+                      onChange={(event) => updateLanguage(language.key, { code: event.target.value })}
+                    >
                       <option value="">Choose language</option>
                       {matchLanguages
                         .filter((option) => option.code === language.code || !usedLanguages.has(option.code))
@@ -472,22 +532,28 @@ export function CountryMatchQuiz({
                         ))}
                     </select>
                   </label>
-                  <Choice
-                    legend="Level"
+                </div>
+                <div role="radiogroup" aria-label="Level" className={styles.level}>
+                  <Options
                     name={`level-${language.key}`}
                     value={language.level}
                     options={levelChoices}
                     onChange={(value) => updateLanguage(language.key, { level: value })}
                   />
-                  <button type="button" className={styles.remove} onClick={() => removeLanguage(language.key)} aria-label="Remove language">
-                    <X size={16} aria-hidden="true" />
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    onClick={() => update({ languages: draft.languages.filter((item) => item.key !== language.key) })}
+                    aria-label="Remove language"
+                  >
+                    <X size={18} aria-hidden="true" />
                   </button>
-                </li>
-              ))}
-            </ul>
+                </div>
+              </div>
+            ))}
             {draft.languages.length < MAX_LANGUAGES && (
-              <button type="button" className={styles.addLanguage} onClick={addLanguage}>
-                <Plus size={16} aria-hidden="true" />
+              <button type="button" className={styles.add} onClick={addLanguage}>
+                <Plus size={18} aria-hidden="true" />
                 Add a language
               </button>
             )}
@@ -496,181 +562,158 @@ export function CountryMatchQuiz({
 
         {step === "details" && (
           <>
-            <h2 ref={headingRef} tabIndex={-1}>
-              Your plan
-            </h2>
+            <div className={styles.title}>
+              <h2 ref={headingRef} tabIndex={-1}>
+                Your plan
+              </h2>
+              {draft.purpose === "study" && <p>We check where DocRoute has verified programmes for you.</p>}
+              {draft.purpose === "work" && <p>A job offer usually decides the country.</p>}
+              {draft.purpose === "family" && (
+                <p>Family reunification happens in the country where your family member lives.</p>
+              )}
+              {draft.purpose === "business" && <p>The kind of business decides which permit you need.</p>}
+            </div>
             {draft.purpose === "study" && (
               <>
-                <p className={styles.lead}>We check where DocRoute has verified programmes for you.</p>
-                <Choice
-                  legend="What do you want to study?"
-                  name="field"
-                  value={draft.studyField}
-                  options={fieldChoices}
-                  onChange={(value) => update({ studyField: value })}
-                />
-                <Choice
-                  legend="Do you want to study in English?"
-                  name="english"
-                  value={draft.studyEnglish}
-                  options={[
-                    { value: "yes", label: "Yes, in English" },
-                    { value: "no", label: "The local language is fine" },
-                  ]}
-                  onChange={(value) => update({ studyEnglish: value })}
-                />
+                <Question id="field" title="What do you want to study?" missing={missing}>
+                  <Options
+                    name="field"
+                    value={draft.studyField}
+                    options={fieldChoices}
+                    onChange={(value) => update({ studyField: value })}
+                  />
+                </Question>
+                <Question id="english" title="Do you want to study in English?" missing={missing}>
+                  <Options
+                    name="english"
+                    value={draft.studyEnglish}
+                    options={[
+                      { value: "yes", label: "Yes, in English" },
+                      { value: "no", label: "The local language is fine" },
+                    ]}
+                    onChange={(value) => update({ studyEnglish: value })}
+                  />
+                </Question>
               </>
             )}
             {draft.purpose === "work" && (
               <>
-                <p className={styles.lead}>A job offer usually decides the country.</p>
-                <Choice
-                  legend="Do you already have a job offer in an EU country?"
-                  name="offer"
-                  value={draft.hasOffer}
-                  options={[
-                    { value: "no", label: "Not yet" },
-                    { value: "yes", label: "Yes" },
-                  ]}
-                  onChange={(value) => update({ hasOffer: value })}
-                />
+                <Question id="offer" title="Do you already have a job offer in an EU country?" missing={missing}>
+                  <Options
+                    name="offer"
+                    value={draft.hasOffer}
+                    options={[
+                      { value: "no", label: "Not yet" },
+                      { value: "yes", label: "Yes" },
+                    ]}
+                    onChange={(value) => update({ hasOffer: value })}
+                  />
+                </Question>
                 {draft.hasOffer === "yes" && (
-                  <div className={styles.fieldGrid}>
+                  <Question id="offer-country" title="Country of the job offer" missing={missing} group={false}>
                     <CountryPicker
+                      quiet
                       label="Country of the job offer"
                       value={draft.offerCountry}
                       options={euOptions}
                       placeholder="Choose a country"
                       onChange={(code) => update({ offerCountry: code })}
                     />
-                  </div>
+                  </Question>
                 )}
               </>
             )}
             {draft.purpose === "family" && (
               <>
-                <p className={styles.lead}>Family reunification happens in the country where your family member lives.</p>
-                <Choice
-                  legend="Where does your family member live?"
-                  name="family-where"
-                  value={draft.familyWhere}
-                  options={[
-                    { value: "eu", label: "In an EU country" },
-                    { value: "outside", label: "Outside the EU" },
-                  ]}
-                  onChange={(value) => update({ familyWhere: value })}
-                />
+                <Question id="family-where" title="Where does your family member live?" missing={missing}>
+                  <Options
+                    name="family-where"
+                    value={draft.familyWhere}
+                    options={[
+                      { value: "eu", label: "In an EU country" },
+                      { value: "outside", label: "Outside the EU" },
+                    ]}
+                    onChange={(value) => update({ familyWhere: value })}
+                  />
+                </Question>
                 {draft.familyWhere === "eu" && (
-                  <div className={styles.fieldGrid}>
+                  <Question id="sponsor-country" title="Their country" missing={missing} group={false}>
                     <CountryPicker
+                      quiet
                       label="Their country"
                       value={draft.sponsorCountry}
                       options={euOptions}
                       placeholder="Choose a country"
                       onChange={(code) => update({ sponsorCountry: code })}
                     />
-                  </div>
+                  </Question>
                 )}
-                <Choice
-                  legend="Your family member is"
-                  name="sponsor"
-                  value={draft.sponsorStatus}
-                  options={sponsorChoices}
-                  onChange={(value) => update({ sponsorStatus: value })}
-                />
+                <Question id="sponsor" title="Your family member is" missing={missing}>
+                  <Options
+                    name="sponsor"
+                    value={draft.sponsorStatus}
+                    options={sponsorChoices}
+                    onChange={(value) => update({ sponsorStatus: value })}
+                  />
+                </Question>
               </>
             )}
             {draft.purpose === "business" && (
-              <>
-                <p className={styles.lead}>The kind of business decides which permit you need.</p>
-                <Choice
-                  legend="What do you plan?"
+              <Question id="business" title="What do you plan?" missing={missing}>
+                <Options
                   name="business"
                   value={draft.businessKind}
                   options={businessChoices}
                   onChange={(value) => update({ businessKind: value })}
                 />
-              </>
+              </Question>
             )}
           </>
         )}
 
         {step === "lifestyle" && (
           <>
-            <h2 ref={headingRef} tabIndex={-1}>
-              How do you want to live?
-            </h2>
-            <p className={styles.lead}>
-              There are no right answers. We compare them with official EU statistics, never with opinions about people.
-            </p>
-            <div className={styles.lifestyleList}>
-              {lifestyleQuestions.map((question) => {
-                const QuestionIcon = lifestyleIcons[question.key];
-                const value = draft.lifestyle[question.key] ?? "";
-                return (
-                  <fieldset key={question.key} className={styles.lifestyleRow}>
-                    <legend>
-                      <span className={styles.lifestyleIcon}>
-                        <QuestionIcon size={17} aria-hidden="true" />
-                      </span>
-                      {question.legend}
-                    </legend>
-                    <div className={styles.pills}>
-                      {question.options.map((option) => (
-                        <label key={option.value} data-checked={value === option.value || undefined}>
-                          <input
-                            type="radio"
-                            name={`lifestyle-${question.key}`}
-                            value={option.value}
-                            checked={value === option.value}
-                            onChange={() => setLifestyle(question.key, option.value)}
-                          />
-                          {value === option.value && <Check size={15} aria-hidden="true" />}
-                          <span>{option.label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                );
-              })}
+            <div className={styles.title}>
+              <h2 ref={headingRef} tabIndex={-1}>
+                How do you want to live?
+              </h2>
+              <p>
+                There are no right answers. We compare them with official EU statistics, never with opinions about
+                people.
+              </p>
             </div>
+            {lifestyleQuestions.map((question) => (
+              <Question key={question.key} id={question.key} title={question.legend} missing={missing}>
+                <Options
+                  name={`lifestyle-${question.key}`}
+                  value={draft.lifestyle[question.key] ?? ""}
+                  options={question.options}
+                  onChange={(value) =>
+                    update({ lifestyle: { ...draft.lifestyle, [question.key]: value } as Partial<Lifestyle> })
+                  }
+                />
+              </Question>
+            ))}
           </>
         )}
 
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
-
         <div className={styles.actions}>
-          {stepIndex > 0 ? (
-            <button type="button" className={styles.secondary} onClick={() => go(stepIndex - 1)}>
-              <ArrowLeft size={17} aria-hidden="true" />
-              Back
-            </button>
-          ) : !userId ? (
-            <Link href="/home" className={styles.secondary}>
-              <ArrowLeft size={17} aria-hidden="true" />
-              Back to homepage
-            </Link>
-          ) : initial ? (
-            <Link href="/account/match" className={styles.secondary}>
-              <ArrowLeft size={17} aria-hidden="true" />
-              Back to my countries
-            </Link>
-          ) : (
-            <Link href="/account" className={styles.secondary}>
-              <ArrowLeft size={17} aria-hidden="true" />
-              Back to profile
-            </Link>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
           )}
-          <button type="submit" className={styles.primary} disabled={saving}>
+          <button type="submit" className="primary-button" disabled={saving}>
             {last ? (saving ? (userId ? "Saving…" : "Loading…") : "Show my 3 countries") : "Next"}
-            <ArrowRight size={17} aria-hidden="true" />
           </button>
+          <button type="button" className="secondary-button" onClick={() => go(stepIndex - 1)}>
+            Back
+          </button>
+          <span className={styles.count}>
+            Step {stepIndex + 1} of {steps.length}
+          </span>
         </div>
       </form>
-    </div>
+    </>
   );
 }

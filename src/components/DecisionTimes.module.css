@@ -1,0 +1,105 @@
+/* Rows of lit windows, ten days each. The picture is one window repeated, so
+   half a window can be cut. */
+
+.waiting {
+  container-type: inline-size;
+  display: grid;
+  /* A container of its own has no width from what is in it. */
+  width: 100%;
+  gap: clamp(28px, 3.4vw, 48px);
+}
+
+.chart {
+  --label: 15.5rem;
+  /* The longest row and its number fill the wall. */
+  --one: calc((100cqw - var(--label) - 7rem) / var(--most));
+  display: block;
+  width: 100%;
+}
+
+.chart caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 750;
+  text-align: left;
+}
+
+.chart caption img {
+  border-radius: 2px;
+}
+
+.chart tbody,
+.chart tfoot {
+  display: block;
+}
+
+.chart tbody tr {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  align-items: center;
+}
+
+.chart tbody th {
+  padding: 0 18px 0 0;
+  font-size: 17px;
+  font-weight: 550;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.chart tbody td {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 3px 0;
+}
+
+.lights {
+  flex: none;
+  width: calc(var(--n) * var(--one));
+  aspect-ratio: calc(var(--n) * 1.62) / 2.42;
+  background: var(--pic-lit) 0 6% / calc(var(--one)) auto repeat-x;
+}
+
+.value {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.chart tfoot td {
+  display: block;
+  padding-top: 10px;
+  font-size: 14px;
+}
+
+.chart tfoot a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .chart {
+    --label: 0rem;
+  }
+
+  .chart tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  .chart {
+    --one: calc((100cqw - 5.4rem) / var(--most));
+  }
+
+  .value {
+    font-size: 16.5px;
+  }
+}

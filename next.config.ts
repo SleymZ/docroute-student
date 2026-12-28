@@ -17,6 +17,11 @@ export const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Fonts and windows read from disk by the share picture; the bundler
+  // cannot see them.
+  outputFileTracingIncludes: {
+    "/api/timetable-image": ["./src/assets/fonts/*.woff", "./src/assets/share/*.png"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

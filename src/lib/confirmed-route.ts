@@ -19,13 +19,6 @@ export type ConfirmedRoute = ConfirmedRouteInput & {
   updatedAt: string;
 };
 
-export const purposeLabels: Record<RoutePurpose, string> = {
-  study: "Study",
-  work: "Work",
-  family: "Family",
-  business: "Business",
-};
-
 const internalOrigin = "https://docroute.invalid";
 
 /** The stored route address, or null when it is not one of our route pages.

@@ -1,0 +1,114 @@
+/* Windows in a row on a wall, each with a name on a plate (Places.tsx). */
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px clamp(16px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places > li > :first-child {
+  display: grid;
+  align-content: start;
+  border-radius: 8px;
+}
+
+.about {
+  display: grid;
+  justify-items: start;
+  padding-inline: 5%;
+}
+
+.about h2 {
+  margin: -7% 0 12px;
+  padding: 7px 16px 9px;
+  font-size: 23px;
+  letter-spacing: -0.005em;
+}
+
+.about p {
+  margin: 0 0 10px;
+  color: var(--wall-soft);
+  font-size: 16px;
+  line-height: 1.42;
+}
+
+/* What one has there: words in full colour. */
+.about p strong {
+  color: var(--wall-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* What happens when the window is pressed. */
+.about .act {
+  margin: 0;
+  color: var(--wall-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.more {
+  padding: 6px 5% 0;
+  font-size: 16px;
+}
+
+.more a {
+  color: var(--wall-soft);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .places a:hover .act {
+    text-decoration-thickness: 2px;
+  }
+
+  .places a:not(:has(.act)):hover p {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .more a:hover {
+    color: var(--wall-ink);
+  }
+}
+
+@media (max-width: 900px) {
+  .places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .places {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .places > li > :first-child {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .about {
+    align-content: start;
+    padding: 8px 0 0;
+  }
+
+  .about h2 {
+    margin: 0 0 10px;
+    padding: 6px 13px 7px;
+    font-size: 20px;
+  }
+
+  .more {
+    padding: 4px 0 0 126px;
+  }
+}

@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Bookmark, Compass, RotateCcw, Scale, Sparkles } from "lucide-react";
 
-import { AccountBackdrop } from "../account/AccountBackdrop";
 import { Header } from "@/components/Header";
 import { CountryMatchQuiz } from "@/components/match/CountryMatchQuiz";
 import { CountryMatchResults } from "@/components/match/CountryMatchResults";
+import { prepareServerLocale } from "@/i18n/server";
 import { signUpHref } from "@/lib/access";
 import { decodeMatchAnswers, encodeMatchAnswers, matchPurposes, type MatchPurpose } from "@/lib/country-match-answers";
 import { computeCountryMatch } from "@/lib/country-match";
+import { pageMetadata } from "@/lib/page-metadata";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { saveMatchAnswers } from "./actions";
 
-import accountStyles from "../account/AccountPage.module.css";
+import page from "@/components/page/Page.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/match/CountryMatch.module.css";
 
 // The country match for everyone (owner decision 2026-12-06): a guest
@@ -24,11 +25,17 @@ import styles from "@/components/match/CountryMatch.module.css";
 // stored until the person chooses "Save my countries", which goes through
 // sign-up and back here with save=1. Signed-in people keep /account/match.
 
-export const metadata: Metadata = {
-  title: "Find your EU country",
-  description: "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
-  robots: { index: false, follow: false },
-};
+/** Only the empty quiz can be listed by search engines: answers live in
+ *  the address. */
+export async function generateMetadata({ searchParams }: MatchPageProps): Promise<Metadata> {
+  return pageMetadata({
+    path: "/match",
+    title: "Which EU country should you move to? A five-question quiz",
+    description:
+      "Three EU countries for your move: the easiest to move to, the best fit for how you want to live, and the best all-round.",
+    index: Object.keys(await searchParams).length === 0,
+  });
+}
 
 type MatchPageProps = {
   searchParams: Promise<{
@@ -43,6 +50,7 @@ type MatchPageProps = {
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default async function PublicMatchPage({ searchParams }: MatchPageProps) {
+  await prepareServerLocale();
   const query = await searchParams;
   const answers = decodeMatchAnswers(first(query.a));
   const editing = decodeMatchAnswers(first(query.edit));
@@ -73,60 +81,57 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
     const justSignedUp = Boolean(userId) && first(query.save) === "1";
     const saveFailed = first(query.error) === "save";
     const result = computeCountryMatch(answers);
+    const save = (
+      <section className={page.next}>
+        <div>
+          <h2>{justSignedUp ? "Your account is ready" : "Keep these three countries"}</h2>
+          <p>
+            {justSignedUp
+              ? "Save these three countries to your profile, so your route starts filled in."
+              : "Free account, email or Google. Your answers move to your profile, so your route starts filled in. Until then nothing is stored."}
+          </p>
+          {saveFailed && (
+            <p className={styles.saveError} role="alert">
+              We could not save your answers. Please try again in a moment.
+            </p>
+          )}
+        </div>
+        {userId ? (
+          <form action={saveMatchAnswers}>
+            <input type="hidden" name="a" value={encoded} />
+            <button type="submit" className={justSignedUp ? "primary-button" : "secondary-button"}>
+              Save to my profile
+            </button>
+          </form>
+        ) : (
+          <Link href={signUpHref(saveTarget)} className="secondary-button">
+            Save my countries
+          </Link>
+        )}
+      </section>
+    );
     return (
       <main>
         <Header />
-        <div className={`${accountStyles.page} ${styles.page}`}>
-          <AccountBackdrop />
-          <nav className={styles.breadcrumb}>
-            <Link href="/home">
-              <ArrowLeft size={16} aria-hidden="true" />
-              Home
-            </Link>
-          </nav>
-          <header className={styles.hero}>
-            <p className={styles.eyebrow}>COUNTRY MATCH</p>
-            <h1>
-              Your three EU <span>countries.</span>
-            </h1>
-            <p className={styles.heroLead}>
-              One where the move is easiest, one that fits how you want to live, and one that balances both. Open each
-              to see why and what to do next.
-            </p>
-            <Link href={`/match?edit=${encoded}`} className={styles.retake}>
-              <RotateCcw size={16} aria-hidden="true" />
-              Change answers
-            </Link>
-          </header>
-          <section className={styles.savePanel} aria-label="Save">
-            <Bookmark size={22} aria-hidden="true" />
-            <div>
-              <strong>{justSignedUp ? "Your account is ready" : "Not saved yet"}</strong>
-              <p>
-                {justSignedUp
-                  ? "Save these three countries to your profile, so your route starts filled in."
-                  : "Free account, email or Google. Your answers move to your profile, so your route starts filled in. Until then nothing is stored."}
-              </p>
-              {saveFailed && (
-                <p className={styles.saveError} role="alert">
-                  We could not save your answers. Please try again in a moment.
-                </p>
-              )}
-            </div>
-            {userId ? (
-              <form action={saveMatchAnswers}>
-                <input type="hidden" name="a" value={encoded} />
-                <button type="submit" className={styles.primary}>
-                  Save to my profile
-                </button>
-              </form>
-            ) : (
-              <Link href={signUpHref(saveTarget)} className={styles.primary}>
-                Save my countries
-              </Link>
-            )}
-          </section>
-          <CountryMatchResults result={result} answers={answers} updatedAt={null} editHref={`/match?edit=${encoded}`} />
+        <PageHead country="PL" thing="official">
+          <h1>Your three EU countries</h1>
+          <p>
+            One where the move is easiest, one that fits how you want to live, and one that balances both.
+          </p>
+          <Link href={`/match?edit=${encoded}`} className="secondary-button">
+            Change answers
+          </Link>
+        </PageHead>
+        <div className={`page-container ${page.page}`}>
+          {/* Back from sign-up the person came to save. */}
+          {justSignedUp || saveFailed ? save : null}
+          <CountryMatchResults
+            result={result}
+            answers={answers}
+            updatedAt={null}
+            editHref={`/match?edit=${encoded}`}
+            save={justSignedUp || saveFailed ? null : save}
+          />
         </div>
       </main>
     );
@@ -135,58 +140,7 @@ export default async function PublicMatchPage({ searchParams }: MatchPageProps) 
   return (
     <main>
       <Header />
-      <div className={`${accountStyles.page} ${styles.page}`}>
-        <AccountBackdrop />
-        <nav className={styles.breadcrumb}>
-          <Link href="/home">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Home
-          </Link>
-        </nav>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>COUNTRY MATCH · 5 SHORT STEPS</p>
-          <h1>
-            Where in the EU should you <span>move?</span>
-          </h1>
-          <p className={styles.heroLead}>
-            Answer a few questions about your passport, languages, plans and how you like to live. We suggest three EU
-            countries: the easiest to move to, the one that fits your lifestyle, and the best all-round.
-          </p>
-          <p className={styles.heroNote}>No account needed. Your answers are not stored unless you choose to save them.</p>
-        </header>
-        <div className={styles.publicLayout}>
-          <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
-          <aside className={styles.publicAside} aria-label="What you get">
-            <p className={styles.eyebrow}>WHAT YOU GET</p>
-            <ul>
-              <li>
-                <Compass size={20} aria-hidden="true" />
-                <span>
-                  <strong>Easiest to move to</strong>
-                  From your passport, your plan and the routes DocRoute checked on official websites.
-                </span>
-              </li>
-              <li>
-                <Sparkles size={20} aria-hidden="true" />
-                <span>
-                  <strong>Fits how you want to live</strong>
-                  Your answers compared with official Eurostat figures for every EU country.
-                </span>
-              </li>
-              <li>
-                <Scale size={20} aria-hidden="true" />
-                <span>
-                  <strong>Best all-round</strong>
-                  A third country that balances both.
-                </span>
-              </li>
-            </ul>
-            <p className={styles.asideNote}>
-              Each country says whether DocRoute has a checked route there or official links only.
-            </p>
-          </aside>
-        </div>
-      </div>
+      <CountryMatchQuiz userId={null} initial={editing} prefill={null} initialPurpose={purpose} />
     </main>
   );
 }

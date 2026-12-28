@@ -6,6 +6,8 @@ export type FacultyDeadline = {
   deadline: string;
   daysLeft: number;
   laterRound: boolean;
+  /** The last day of the next round, when this one is not the final chance. */
+  nextRound: string | null;
   universityId: string;
   universityName: string;
   faculty: string;
@@ -45,11 +47,12 @@ export function daysUntil(today: string, date: string) {
   return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY);
 }
 
-/** The round still open on `today`: the main deadline, else a later round. */
+/** The round still open on `today`: the main deadline, else a later round,
+ *  and the round after it. */
 export function openDeadline(program: AdmissionProgram, today: string) {
-  if (program.application.deadline >= today) return { deadline: program.application.deadline, laterRound: false };
-  const later = program.application.laterRounds?.find((round) => round.deadline >= today);
-  return later ? { deadline: later.deadline, laterRound: true } : null;
+  const rounds = [program.application.deadline, ...(program.application.laterRounds ?? []).map((round) => round.deadline)];
+  const open = rounds.findIndex((deadline) => deadline >= today);
+  return open < 0 ? null : { deadline: rounds[open], laterRound: open > 0, nextRound: rounds[open + 1] ?? null };
 }
 
 export function feeText(program: AdmissionProgram) {
@@ -71,7 +74,7 @@ export function upcomingFacultyDeadlines(programs: readonly AdmissionProgram[], 
     // The field is part of the key: a faculty can teach programmes of two
     // fields (FP VUT: Economics and Management Informatics), and each field
     // filter must keep its own programmes.
-    const key = [program.universityId, program.faculty, program.category, open.deadline, fee ?? ""].join("|");
+    const key = [program.universityId, program.faculty, program.category, open.deadline, open.nextRound ?? "", fee ?? ""].join("|");
     const group = groups.get(key);
     const languages = program.instructionLanguages.map((language) => language.name);
     if (group) {
@@ -85,6 +88,7 @@ export function upcomingFacultyDeadlines(programs: readonly AdmissionProgram[], 
       deadline: open.deadline,
       daysLeft: daysUntil(today, open.deadline),
       laterRound: open.laterRound,
+      nextRound: open.nextRound,
       universityId: program.universityId,
       universityName: program.universityName,
       faculty: program.faculty,

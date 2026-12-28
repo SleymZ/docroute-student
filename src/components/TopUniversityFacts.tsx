@@ -1,6 +1,8 @@
 import { ExternalLink } from "lucide-react";
+import { Fragment } from "react";
 
 import { ApplyByStatus } from "@/components/ApplyByStatus";
+import house from "@/components/house/House.module.css";
 import { formatPlanDate } from "@/lib/residence/deadlines";
 import type { resolveTopAdmissions } from "@/lib/top-universities";
 import type {
@@ -35,7 +37,9 @@ export function TopUniversityFacts({
     <>
       <ApplyBy applyBy={admissions.applyBy} />
       {admissions.intake && (
-        <p className={styles.intake}>Source describes: {admissions.intake}</p>
+        <p className={styles.intake}>
+          <span>Source describes:</span> <span>{admissions.intake}</span>
+        </p>
       )}
 
       <dl className={styles.facts}>
@@ -56,9 +60,9 @@ export function TopUniversityFacts({
               ) : (
                 "None found"
               )}
-              {computerScience.note && <> · {computerScience.note}</>}
+              {computerScience.note && <>. {computerScience.note}</>}
               {computerScience.url && !computerScience.language && (
-                <> · The checked page does not state the teaching language; see the country rule below.</>
+                <>. The checked page does not state the teaching language; see the country rule below.</>
               )}
             </dd>
           </div>
@@ -76,12 +80,7 @@ export function TopUniversityFacts({
         ))}
       </dl>
 
-      {admissions.missing.length > 0 && (
-        <p className={styles.missing}>
-          Not checked yet: {admissions.missing.join(", ").toLowerCase()}.
-          See the university&apos;s own pages.
-        </p>
-      )}
+      <NotChecked labels={admissions.missing} />
       {admissions.notes && <p className={styles.note}>{admissions.notes}</p>}
 
       {fields && <TopFieldRequirementsList fields={fields} />}
@@ -113,7 +112,7 @@ function ApplyBy({ applyBy }: { applyBy?: TopApplyBy | null }) {
         </span>
       </p>
       <p className={styles.applyByDate}>
-        <strong>{formatPlanDate(applyBy.date)}</strong>
+        <strong className={pastCycle ? undefined : house.plate}>{formatPlanDate(applyBy.date)}</strong>
         <ApplyByStatus date={applyBy.date} pastCycle={pastCycle} lateUntil={applyBy.lateUntil} />
       </p>
       <p className={styles.applyByLabel}>{applyBy.label}</p>
@@ -124,6 +123,22 @@ function ApplyBy({ applyBy }: { applyBy?: TopApplyBy | null }) {
         </p>
       )}
     </div>
+  );
+}
+
+function NotChecked({ labels }: { labels: readonly string[] }) {
+  if (labels.length === 0) return null;
+  return (
+    <p className={styles.missing}>
+      <span>Not checked yet:</span>{" "}
+      {labels.map((label, index) => (
+        <Fragment key={label}>
+          {index > 0 && ", "}
+          <span>{label}</span>
+        </Fragment>
+      ))}
+      . <span>See the university&apos;s own pages.</span>
+    </p>
   );
 }
 
@@ -163,18 +178,14 @@ function TopFieldRequirementsList({ fields }: { fields: TopFieldRequirements }) 
                     <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 ) : null}
-                {item.requirements && <>{item.url ? " · " : ""}{item.requirements}</>}
-                {item.note && <>{item.url || item.requirements ? " · " : ""}{item.note}</>}
+                {item.requirements && <>{item.url ? ". " : ""}{item.requirements}</>}
+                {item.note && <>{item.url || item.requirements ? ". " : ""}{item.note}</>}
               </dd>
             </div>
           );
         })}
       </dl>
-      {missing.length > 0 && (
-        <p className={styles.missing}>
-          Not checked yet: {missing.join(", ").toLowerCase()}.
-        </p>
-      )}
+      <NotChecked labels={missing} />
     </section>
   );
 }
@@ -191,7 +202,7 @@ export function TopUniversitySources({
           <a href={source.url} target="_blank" rel="noreferrer">
             {source.title}
           </a>
-          <span> · checked {formatPlanDate(source.checkedAt)}</span>
+          <span>, checked {formatPlanDate(source.checkedAt)}</span>
         </li>
       ))}
     </ul>

@@ -10,13 +10,21 @@ export type SessionResult = {
   signedIn: boolean | null;
 };
 
-export async function updateSupabaseSession(request: NextRequest): Promise<SessionResult> {
+/**
+ * Refreshes the session cookies. `respond` builds the answer that passes the
+ * request on (a rewrite for a language address); it is called again when
+ * refreshed cookies have been written into the request.
+ */
+export async function updateSupabaseSession(
+  request: NextRequest,
+  respond: () => NextResponse = () => NextResponse.next({ request }),
+): Promise<SessionResult> {
   if (!isSupabaseConfigured()) {
-    return { response: NextResponse.next({ request }), signedIn: null };
+    return { response: respond(), signedIn: null };
   }
 
   const { url, publishableKey } = getSupabaseConfig();
-  let response = NextResponse.next({ request });
+  let response = respond();
 
   const supabase = createServerClient<Database>(url, publishableKey, {
     cookies: {
@@ -28,7 +36,7 @@ export async function updateSupabaseSession(request: NextRequest): Promise<Sessi
           request.cookies.set(name, value);
         }
 
-        response = NextResponse.next({ request });
+        response = respond();
 
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options);

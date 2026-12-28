@@ -1,0 +1,191 @@
+/* The wall with the heading of an inner page, see PageHead.tsx. It begins
+   at the very top, behind the header (Header.module.css). */
+.head {
+  margin-top: calc(-1 * var(--header-height));
+  padding-top: var(--header-height);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 clamp(28px, 6vw, 96px);
+  width: min(var(--page-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+  padding-block: clamp(24px, 3.2vw, 44px) clamp(28px, 3.6vw, 52px);
+}
+
+.words {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.words h1 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: var(--h1);
+  line-height: max(0.98, var(--lead));
+}
+
+.words > p,
+.words > div > p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--wall-soft);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.words > p a,
+.words > div > p a {
+  color: var(--wall-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* What the page was opened for: a flag and a few facts about it. */
+.words > p[data-about] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--wall-ink);
+  font-size: 16px;
+}
+
+.words > p[data-about] > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+.words > p[data-about] > span > strong {
+  flex: 0 0 100%;
+}
+
+/* The way back, above the heading. */
+.words > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--wall-soft);
+  font-size: 15.5px;
+}
+
+.words > nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wall-ink);
+  font-weight: 650;
+}
+
+.words > nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.view {
+  grid-column: 2;
+  grid-row: 1;
+  width: clamp(150px, 17vw, 236px);
+}
+
+.wide {
+  grid-column: 2;
+  grid-row: 1;
+  width: clamp(300px, 38vw, 540px);
+}
+
+.below {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+@media (max-width: 900px) {
+  .wide {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin-top: 24px;
+  }
+}
+
+/* Phones: the window stands beside the first lines and the text runs on
+   under it. */
+@media (max-width: 700px) {
+  .inner {
+    display: flow-root;
+    padding-block: 14px 26px;
+  }
+
+  .view {
+    float: right;
+    width: 104px;
+    margin: 4px -6px 8px 12px;
+  }
+
+  /* The heading says where you are, so only the way back is left. */
+  .words > nav:first-child > :not(:first-child) {
+    display: none;
+  }
+
+  /* The heading runs over the empty top of the float. */
+  .inner[data-heading-first] .view {
+    --drop: calc(var(--h1) * max(0.98, var(--lead)) * 2 + 16px);
+    margin-top: var(--drop);
+    shape-outside: inset(calc(var(--drop) - 8px) 0 0 0);
+  }
+
+  .words {
+    display: block;
+  }
+
+  .words > * + * {
+    margin-top: 12px;
+  }
+
+  .words > * + h1 {
+    margin-top: 8px;
+  }
+
+  .words > * + div {
+    margin-top: 14px;
+  }
+
+  .words > p,
+  .words > div > p {
+    font-size: 17px;
+  }
+
+  .words > * + p,
+  .words > div > p + p {
+    margin-top: 12px;
+  }
+
+  /* A map or a photo needs the whole width and comes after the words. */
+  .inner:has(> .wide) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide {
+    margin-top: 20px;
+  }
+
+  .below {
+    clear: both;
+  }
+}
+
+@media print {
+  .view,
+  .wide {
+    display: none;
+  }
+}

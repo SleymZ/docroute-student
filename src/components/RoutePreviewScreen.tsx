@@ -5,36 +5,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  CircleDashed,
-  Clock3,
-  ExternalLink,
-  FileCheck2,
-  Flag,
-  GraduationCap,
-  Info,
-  MapPin,
-  Route,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, ExternalLink, Info } from "lucide-react";
 
 import { findVerifiedProgram } from "@/data/verified-programs";
 import { AdmissionSources } from "@/components/AdmissionSources";
+import house from "@/components/house/House.module.css";
+import { StageMark } from "@/components/house/StageMark";
+import { StageWindow } from "@/components/house/StageWindow";
+import { EmptyPage } from "@/components/page/EmptyPage";
 import { MovePlanner } from "@/components/MovePlanner";
 import { ConfirmRoute } from "@/components/ConfirmRoute";
-import { LockedStep, PlusFeature, PlusMoreSteps, RemindersNote } from "@/components/Plus";
+import { LockedStep, PlusFeature, PlusMoreSteps } from "@/components/Plus";
 import { useAccess } from "@/hooks/useAccess";
 import { lockedStepCount, stepAccess } from "@/lib/access";
 import { PrintNote, SaveRoutePdf } from "@/components/SaveRoutePdf";
 import { FeedbackForm } from "@/components/FeedbackForm";
+import { SourceNote } from "@/components/SourceNote";
 import { WaitlistCta } from "@/components/WaitlistCta";
+import { paint } from "@/lib/house";
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
 import { planCzechiaDeadlines } from "@/lib/residence/czechia";
 import { useApplicantProfile } from "@/hooks/useApplicantProfile";
@@ -50,7 +38,10 @@ import {
 } from "@/lib/residence/slovakia";
 import type { RouteTaskStatus } from "@/types/route-preview";
 
+import { PageHead } from "@/components/page/PageHead";
+
 import styles from "./RoutePreviewScreen.module.css";
+import steps from "./WorkRouteScreen.module.css";
 import { flagSrc } from "@/lib/flags";
 import { PassportWarning } from "@/components/PassportWarning";
 import { PassportBadge } from "@/components/PassportBadge";
@@ -65,33 +56,11 @@ function formatDate(value: string) {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-const statusMeta: Record<
-  RouteTaskStatus,
-  {
-    label: string;
-    icon: typeof CheckCircle2;
-  }
-> = {
-  ready: {
-    label: "Condition met",
-    icon: CheckCircle2,
-  },
-  action: {
-    label: "Action required",
-    icon: CircleDashed,
-  },
-  attention: {
-    label: "Needs attention",
-    icon: AlertCircle,
-  },
-  information: {
-    label: "Important information",
-    icon: Info,
-  },
-  "not-applicable": {
-    label: "Not applicable",
-    icon: Check,
-  },
+/** What the box to tick does not say by itself. */
+const statusNotes: Partial<Record<RouteTaskStatus, string>> = {
+  ready: "Condition met",
+  attention: "Needs attention",
+  "not-applicable": "Not applicable",
 };
 
 // "ready" means the profile already meets the condition (e.g. recognition
@@ -144,6 +113,11 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
     if (!profile || !program || !route || !thirdCountry || !moveDate) {
       return null;
     }
+    // Only Slovakia and Czechia have a dated residence planner; other
+    // countries' routes show their steps without computed dates.
+    if (!czechRoute && program.countryCode !== "SK") {
+      return null;
+    }
 
     if (czechRoute) {
       return planCzechiaDeadlines(czechRoute, moveDate, asOfDate, program.application.admissionDate);
@@ -182,23 +156,17 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
   }
 
   if (profileState.loading) {
-    return <div className={styles.invalidPage} role="status">Loading your saved profile…</div>;
+    return <div className={`${steps.page} ${styles.loading}`} role="status">Loading your saved profile…</div>;
   }
 
   if (!profile || !program || !route) {
     return (
-      <div className={styles.invalidPage}>
-        <Route size={36} aria-hidden="true" />
-        <h1>Your route needs a compatible, current program</h1>
-        <p>
-          Select a verified program for your exact destination, subject, degree and intake.
-          A closed deadline or a different intake cannot be used to build an active route.
-        </p>
-        <Link href={profile ? `/route/universities?${createProfileSearchParams(profile).toString()}` : "/explore"}>
-          <ArrowLeft size={17} aria-hidden="true" />
-          {profile ? "Return to your options" : "Return to Explore"}
-        </Link>
-      </div>
+      <EmptyPage
+        title="Choose a programme that is still open"
+        text="A route needs a checked programme for your country, field, degree and intake. After its last day to apply, or for another intake, it cannot be used."
+        href={profile ? `/route/universities?${createProfileSearchParams(profile).toString()}` : "/explore"}
+        action={profile ? "Return to your options" : "Choose a university"}
+      />
     );
   }
 
@@ -226,367 +194,235 @@ export function RoutePreviewScreen({ asOfDate }: { asOfDate: string }) {
   const completedCount = actionableTasks.filter((task) =>
     completedTasks.has(task.id),
   ).length;
-  const progress = actionableTasks.length
-    ? Math.round((completedCount / actionableTasks.length) * 100)
-    : 100;
 
   return (
-    <div className={styles.page}>
-      <nav className={styles.breadcrumb} data-print-hide="">
-        <Link href={universityHref}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to program
-        </Link>
-        <span>/</span>
-        <strong>Preview route</strong>
-      </nav>
-
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>APPLICATION TO ARRIVAL</p>
-          <h1>
-            Your route to <span>{program.universityName}</span>
-          </h1>
-          <p>
-            One personalised sequence for university documents, admission
-            conditions, enrolment, and the residence stage that applies to
-            your citizenship and current status.
-          </p>
-          <p role="status">{matchStatusLabels[route.match.status]} — {route.match.summary}</p>
-        </div>
-
-        <div className={styles.heroRoute}>
-          <span className={styles.routePoint}>
-            <GraduationCap size={20} aria-hidden="true" />
-          </span>
-          <div>
-            <small>PROGRAM</small>
+    <>
+      <PageHead country={program.countryCode} thing="apply">
+        <nav data-print-hide="">
+          <Link href={universityHref}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to program
+          </Link>
+          <span>/</span>
+          <strong>Preview route</strong>
+        </nav>
+        <h1>
+          Your route to <span>{program.universityName}</span>
+        </h1>
+        <p>
+          One personalised sequence for university documents, admission
+          conditions, enrolment, and the residence stage that applies to
+          your citizenship and current status.
+        </p>
+        <p role="status">
+          <strong>{matchStatusLabels[route.match.status]}</strong>
+          <br />
+          <span>{route.match.summary}</span>
+        </p>
+        <p data-about="">
+          <Image src={flagSrc(program.countryCode)} alt={`${program.country} flag`} width={36} height={26} unoptimized />
+          <span>
             <strong>{program.programName}</strong>
-            <p>
-              {program.faculty} · {program.intake}
-            </p>
-          </div>
-          <Image
-            src={flagSrc(program.countryCode)}
-            alt={`${program.country} flag`}
-            width={36}
-            height={26}
-            unoptimized
-          />
+            <span>{program.faculty}</span>
+            <span>{program.intake}</span>
+          </span>
+        </p>
+        <div className={steps.headActions}>
+          <SaveRoutePdf title={`Route to ${program.universityName}`} stages={route.stages} completed={completedTasks} asOfDate={asOfDate} />
         </div>
-      </header>
-      <PrintNote asOfDate={asOfDate} />
-      <PassportBadge citizenship={profile?.citizenshipCountryCode} />
-      <ConfirmRoute title={`${program.programName} · ${program.universityName}`} purpose="study" countryCode={program.countryCode} routePath={confirmPath} routeKey={routeKey} stepIds={actionableTasks.map((task) => task.id)} />
-      <PassportWarning citizenship={profile?.citizenshipCountryCode} destination={program.countryCode} residenceStatus={profile?.currentResidenceStatus} />
+      </PageHead>
+      <div className={steps.page}>
+        <PrintNote asOfDate={asOfDate} />
+        <PassportBadge citizenship={profile?.citizenshipCountryCode} />
+        <PassportWarning citizenship={profile?.citizenshipCountryCode} destination={program.countryCode} residenceStatus={profile?.currentResidenceStatus} />
 
-      <section className={styles.routeFacts}>
-        <article>
-          <MapPin size={18} aria-hidden="true" />
+        <dl className={styles.routeFacts}>
           <div>
-            <small>DESTINATION</small>
-            <strong>
-              {program.city}, {program.country}
-            </strong>
+            <dt>Destination</dt>
+            <dd>
+              <span>{program.city}</span>, <span>{program.country}</span>
+            </dd>
           </div>
-        </article>
-        <article>
-          <CalendarDays size={18} aria-hidden="true" />
           <div>
-            <small>FIRST DEADLINE</small>
-            <strong>{formatDate(program.application.deadline)}</strong>
+            <dt>First deadline</dt>
+            <dd>{formatDate(program.application.deadline)}</dd>
           </div>
-        </article>
-        <article>
-          <Flag size={18} aria-hidden="true" />
           <div>
-            <small>CITIZENSHIP</small>
-            <strong>{REGION_NAMES[profile.citizenshipCountryCode] ?? profile.citizenshipCountryCode}</strong>
+            <dt>Citizenship</dt>
+            <dd>{REGION_NAMES[profile.citizenshipCountryCode] ?? profile.citizenshipCountryCode}</dd>
           </div>
-        </article>
-        <article>
-          <ShieldCheck size={18} aria-hidden="true" />
           <div>
             {/* The date the faculty's rules were checked; the internal route
                 version id meant nothing to applicants. */}
-            <small>RULES CHECKED</small>
-            <strong>{formatDate(program.verifiedAt)}</strong>
+            <dt>Rules checked</dt>
+            <dd>{formatDate(program.verifiedAt)}</dd>
           </div>
-        </article>
-      </section>
+        </dl>
 
-      <div className={styles.layout}>
-        <div className={styles.timeline}>
-          {access.plus ? (
-            <>
-          <MovePlanner
-            moveDate={moveDate}
-            minDate={addDays(asOfDate, 1)}
-            plan={deadlinePlan}
-            {...(czechRoute
-              ? {
-                  description:
-                    "Enter the date you need to be living in Czechia, for example the start of studies. DocRoute calculates when each residence step has to be done.",
-                  footnote:
-                    "Dates are calculated from the published maximum periods (calendar days). The Ministry of the Interior can decide sooner.",
-                }
-              : {})}
-            unavailableReason={
-              thirdCountry
-                ? null
-                : "Your profile does not use the third-country student residence procedure, so there are no residence deadlines to plan. See the residence stage below."
-            }
-            onMoveDateChange={changeMoveDate}
-          />
-              <RemindersNote />
-            </>
-          ) : (
-            <PlusFeature feature="dates" />
-          )}
+        <div className={styles.layout}>
+          <div className={styles.timeline}>
+            {access.plus ? (
+              <>
+            <MovePlanner
+              moveDate={moveDate}
+              minDate={addDays(asOfDate, 1)}
+              plan={deadlinePlan}
+              {...(czechRoute
+                ? {
+                    description:
+                      "Enter the date you need to be living in Czechia, for example the start of studies. DocRoute calculates when each residence step has to be done.",
+                    footnote:
+                      "Dates are calculated from the published maximum periods (calendar days). The Ministry of the Interior can decide sooner.",
+                  }
+                : {})}
+              unavailableReason={
+                !czechRoute && program?.countryCode !== "SK"
+                  ? "Dated residence planning is available for Slovakia and Czechia. For this country, follow the residence steps below."
+                  : thirdCountry
+                  ? null
+                  : "Your profile does not use the third-country student residence procedure, so there are no residence deadlines to plan. See the residence stage below."
+              }
+              onMoveDateChange={changeMoveDate}
+            />
+              </>
+            ) : (
+              <PlusFeature feature="dates" />
+            )}
 
-          {route.stages.map((stage) => {
-            const stageActionable = stage.tasks.filter(
-              (task) => isActionable(task.status),
-            );
-            const stageCompleted = stageActionable.filter((task) =>
-              completedTasks.has(task.id),
-            ).length;
-
-            return (
-              <section className={styles.stage} key={stage.id}>
-                <div className={styles.stageRail}>
-                  <span>{stage.number}</span>
-                </div>
-
-                <div className={styles.stageBody}>
-                  <header className={styles.stageHeader}>
-                    <div>
-                      <p className={styles.eyebrow}>{stage.eyebrow}</p>
-                      <h2>{stage.title}</h2>
-                      <p>{stage.description}</p>
-                    </div>
-
-                    <div className={styles.stageTiming}>
-                      <Clock3 size={15} aria-hidden="true" />
-                      {stage.timing}
-                    </div>
-                  </header>
-
-                  {stageActionable.length > 0 && (
-                    <div className={styles.stageProgress}>
-                      <span
-                        style={{
-                          width: `${Math.round(
-                            (stageCompleted / stageActionable.length) * 100,
-                          )}%`,
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <div className={styles.taskList}>
-                    {stepAccess(stage.tasks, access.tier).map(({ task, locked }, order) => {
-                      if (locked) return <LockedStep key={task.id} order={order} className={styles.task} as="article" />;
-                      const meta = statusMeta[task.status];
-                      const StatusIcon = meta.icon;
-                      const canComplete = isActionable(task.status);
-                      const completed = completedTasks.has(task.id);
-
-                      return (
-                        <article
-                          key={task.id}
-                          className={`${styles.task} ${
-                            completed ? styles.taskCompleted : ""
-                          }`}
-                        >
+            {route.stages.map((stage, index) => (
+              <section className={steps.stage} key={stage.id} aria-labelledby={`stage-${stage.id}-title`}>
+                <header className={steps.stageHead}>
+                  <StageMark index={index} tasks={stage.tasks} completed={completedTasks} />
+                  <div>
+                    <h2 id={`stage-${stage.id}-title`}>{stage.title}</h2>
+                    <p>{stage.description}</p>
+                    <p className={`${house.plate} ${styles.stageTiming}`}>{stage.timing}</p>
+                  </div>
+                </header>
+                <ul className={steps.tasks}>
+                  {stepAccess(stage.tasks, access.tier).map(({ task, locked }, order) => {
+                    if (locked) return <LockedStep key={task.id} order={order} className={steps.task} />;
+                    const canComplete = isActionable(task.status);
+                    const completed = completedTasks.has(task.id);
+                    const due = datedTaskLabels.get(task.id) ?? task.dueLabel;
+                    return (
+                      <li key={task.id} className={steps.task} data-status={task.status} data-done={completed || undefined}>
+                        {canComplete ? (
                           <button
                             type="button"
-                            className={styles.taskToggle}
-                            disabled={!canComplete}
-                            aria-label={
-                              completed
-                                ? `Mark ${task.title} as incomplete`
-                                : `Mark ${task.title} as complete`
-                            }
+                            className={steps.tick}
+                            aria-label={completed ? `Mark ${task.title} as incomplete` : `Mark ${task.title} as complete`}
                             aria-pressed={completed}
-                            onClick={() =>
-                              routeProgress.toggle(task.id)
-                            }
+                            onClick={() => routeProgress.toggle(task.id)}
                           >
-                            {completed ? (
-                              <Check size={16} aria-hidden="true" />
-                            ) : (
-                              <StatusIcon size={16} aria-hidden="true" />
-                            )}
+                            {completed && <Check size={14} aria-hidden="true" />}
                           </button>
-
-                          <div className={styles.taskCopy}>
-                            <div className={styles.taskHeading}>
-                              <strong>{task.title}</strong>
-                              <span
-                                className={`${styles.taskStatus} ${
-                                  styles[
-                                    `status${task.status
-                                      .split("-")
-                                      .map(
-                                        (part) =>
-                                          part[0].toUpperCase() + part.slice(1),
-                                      )
-                                      .join("")}`
-                                  ]
-                                }`}
-                              >
-                                {meta.label}
+                        ) : (
+                          <span className={steps.infoMark} aria-hidden="true">
+                            {task.status === "ready" ? <Check size={16} /> : <Info size={14} />}
+                          </span>
+                        )}
+                        <div className={steps.taskBody}>
+                          <div className={steps.taskTitle}>
+                            <h3>{task.title}</h3>
+                            {statusNotes[task.status] && (
+                              <span className={steps.flag} data-status={task.status}>
+                                {statusNotes[task.status]}
                               </span>
-                            </div>
-                            <p>{task.description}</p>
-                            {(datedTaskLabels.get(task.id) ?? task.dueLabel) && (
-                              <small>
+                            )}
+                          </div>
+                          <p>{task.description}</p>
+                          <div className={steps.taskMeta}>
+                            {due && (
+                              <span className={steps.due}>
                                 <CalendarDays size={13} aria-hidden="true" />
-                                {datedTaskLabels.get(task.id) ?? task.dueLabel}
-                              </small>
+                                <span>{due}</span>
+                              </span>
                             )}
                             <AdmissionSources sourceIds={task.sourceIds} sources={route.sources} />
                           </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                  <PlusMoreSteps hidden={lockedStepCount(stage.tasks, access.tier)} />
-                </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <PlusMoreSteps hidden={lockedStepCount(stage.tasks, access.tier)} />
               </section>
-            );
-          })}
+            ))}
 
-          <section className={styles.sources}>
-            <header>
-              <FileCheck2 size={21} aria-hidden="true" />
-              <div>
-                <p className={styles.eyebrow}>SOURCE REGISTER</p>
-                <h2>Rules used in this route</h2>
+            <section className={steps.sourceList} aria-labelledby="route-sources">
+              <h2 id="route-sources">Rules used in this route</h2>
+              <ul>
+                {route.sources.map((source) => (
+                  <li key={source.id}>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">
+                      {source.title}
+                      <ExternalLink size={13} aria-hidden="true" />
+                    </a>
+                    <SourceNote source={source} />
+                  </li>
+                ))}
+              </ul>
+              <p className={steps.disclaimer}>{route.disclaimer}</p>
+            </section>
+            <FeedbackForm route={program.countryCode === "CZ" ? "study-cz" : "study-sk"} />
+            <WaitlistCta route={program.countryCode === "CZ" ? "study-cz" : "study-sk"} />
+          </div>
+
+          <aside className={styles.controlPanel}>
+            {actionableTasks.length > 0 && (
+              <div className={`painted ${styles.house}`} style={paint(program.countryCode)}>
+                {actionableTasks.map((task, index) => (
+                  <StageWindow key={task.id} index={index} done={completedTasks.has(task.id)} />
+                ))}
               </div>
-            </header>
+            )}
 
-            <div>
-              {route.sources.map((source) => (
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  key={source.id}
-                >
-                  <span>
-                    <small>
-                      {source.authority === "official"
-                        ? "OFFICIAL SOURCE"
-                        : "AUTHORITATIVE GUIDANCE"}
-                    </small>
-                    <strong>{source.title}</strong>
-                    <p>
-                      {source.publisher} · checked {source.checkedAt}
-                    </p>
-                  </span>
-                  <ExternalLink size={16} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </section>
-          <FeedbackForm route={program.countryCode === "CZ" ? "study-cz" : "study-sk"} />
-          <WaitlistCta route={program.countryCode === "CZ" ? "study-cz" : "study-sk"} />
-        </div>
+            <h2>
+              {completedCount} of {actionableTasks.length} steps done
+            </h2>
 
-        <aside className={styles.controlPanel}>
-          <p className={styles.eyebrow}>ROUTE CONTROL</p>
-          <h2>{progress}% prepared</h2>
+            <p
+              className={styles.memoryStatus}
+              data-error={routeProgress.error ? "true" : undefined}
+              role={routeProgress.error ? "status" : undefined}
+            >
+              {routeProgress.loading
+                ? "Loading your progress…"
+                : routeProgress.error
+                  ? "Sync is unavailable. Progress is still saved on this device."
+                  : routeProgress.syncing
+                    ? "Saving progress…"
+                    : routeProgress.signedIn
+                      ? "Progress syncs with your DocRoute account."
+                      : "Progress is saved on this device."}
+            </p>
 
-          <p
-            className={styles.memoryStatus}
-            data-error={routeProgress.error ? "true" : undefined}
-            role={routeProgress.error ? "status" : undefined}
-          >
-            {routeProgress.loading
-              ? "Loading your progress…"
-              : routeProgress.error
-                ? "Sync is unavailable. Progress is still saved on this device."
-                : routeProgress.syncing
-                  ? "Saving progress…"
-                  : routeProgress.signedIn
-                    ? "Progress syncs with your DocRoute account."
-                    : "Progress is saved on this device."}
-          </p>
-
-          <div className={styles.progressRing}>
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="52" />
-              <circle
-                cx="60"
-                cy="60"
-                r="52"
-                pathLength="100"
-                style={{ strokeDashoffset: 100 - progress }}
-              />
-            </svg>
-            <strong>{completedCount}</strong>
-            <span>of {actionableTasks.length}</span>
-          </div>
-
-          <div className={styles.controlStats}>
-            <div>
-              <span>Stages</span>
-              <strong>{route.stages.length}</strong>
-            </div>
-            <div>
-              <span>Open actions</span>
-              <strong>{actionableTasks.length - completedCount}</strong>
-            </div>
-            <div>
-              <span>Official sources</span>
-              <strong>
-                {
-                  route.sources.filter(
-                    (source) => source.authority === "official",
-                  ).length
-                }
-              </strong>
-            </div>
-          </div>
-
-          <div className={styles.controlDeadline}>
-            <CalendarDays size={19} aria-hidden="true" />
-            <div>
-              <small>NEXT FIXED DEADLINE</small>
-              <strong>
-                {formatDate(program.application.deadline)}
-              </strong>
+            <div className={styles.controlDeadline}>
+              <span>Next fixed deadline</span>
+              <strong className={house.plate}>{formatDate(program.application.deadline)}</strong>
               <span>University application</span>
             </div>
-          </div>
 
-          <a
-            href={program.application.applicationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.officialApplication}
-          >
-            Official application
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+            <a
+              href={program.application.applicationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.officialApplication}
+            >
+              Official application
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
 
-          <Link href={universityHref} className={styles.editRoute} data-print-hide="">
-            Review requirements
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+            <p className={styles.panelLinks} data-print-hide="">
+              <Link href={universityHref}>Review requirements</Link>
+              <Link href={editProfileHref}>Edit my profile</Link>
+            </p>
 
-          <Link href={editProfileHref} className={styles.editRoute} data-print-hide="">
-            Edit my profile
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-
-          <SaveRoutePdf title={`Route to ${program.universityName}`} block stages={route.stages} completed={completedTasks} asOfDate={asOfDate} />
-
-          <p className={styles.disclaimer}>{route.disclaimer}</p>
-        </aside>
+            <ConfirmRoute name={`${program.programName}, ${program.universityName}`} purpose="study" countryCode={program.countryCode} routePath={confirmPath} routeKey={routeKey} stepIds={actionableTasks.map((task) => task.id)} />
+          </aside>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

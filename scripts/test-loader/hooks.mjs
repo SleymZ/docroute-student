@@ -45,5 +45,7 @@ export async function resolve(specifier, context, nextResolve) {
       return nextResolve(url, context);
     }
   }
+  // Next.js has no "exports" map, so Node needs the file name.
+  if (/^next\/[a-z]+$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
   return nextResolve(specifier, context);
 }

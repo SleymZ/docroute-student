@@ -48,7 +48,9 @@ function getServerSnapshot(): Theme | null {
 }
 
 function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+
+  root.dataset.theme = theme;
 
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -60,6 +62,32 @@ function applyTheme(theme: Theme) {
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
+/** Day turns into evening: the old and the new page fade into each other,
+ *  where the browser can do that and the visitor does not mind motion. */
+function turn(theme: Theme) {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (calm || typeof document.startViewTransition !== "function") {
+    applyTheme(theme);
+    return;
+  }
+
+  document.startViewTransition(async () => {
+    applyTheme(theme);
+    // The other half of the pictures was never loaded. Wait a moment for the
+    // ones on the screen, so that the windows do not appear one by one.
+    const seen = [...document.querySelectorAll<HTMLImageElement>("img[data-light]")].filter((image) => {
+      const { top, bottom, width } = image.getBoundingClientRect();
+      return width > 0 && bottom > 0 && top < window.innerHeight;
+    });
+    const ready = seen.map((image) => {
+      image.loading = "eager";
+      return image.decode().catch(() => undefined);
+    });
+    await Promise.race([Promise.all(ready), new Promise((done) => window.setTimeout(done, 900))]);
+  });
+}
+
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useSyncExternalStore(
     subscribe,
@@ -68,9 +96,8 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 
   const next = theme ? oppositeTheme(theme) : null;
-  const label = next
-    ? `Switch to ${next} theme`
-    : "Switch colour theme";
+  const label =
+    next === "dark" ? "Switch to the dark theme" : next === "light" ? "Switch to the light theme" : "Switch colour theme";
 
   return (
     <button
@@ -78,7 +105,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       className={`${styles.toggle} ${className ?? ""}`}
       aria-label={label}
       title={label}
-      onClick={() => applyTheme(oppositeTheme(getSnapshot()))}
+      onClick={() => turn(oppositeTheme(getSnapshot()))}
     >
       {/* Both icons are rendered and CSS shows the one for the theme the
           button switches to, so the server HTML already shows the right

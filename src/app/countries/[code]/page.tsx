@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowRight, Briefcase, Building2, CheckCircle2, GraduationCap, Link2, Users } from "lucide-react";
 
+import { ClosingList } from "@/components/ClosingList";
+import { CoverageSign } from "@/components/CoverageTable";
 import { Header } from "@/components/Header";
+import { Place, Places } from "@/components/house/Places";
+import page from "@/components/page/Page.module.css";
+import { PageHead } from "@/components/page/PageHead";
 import { PassportTrackBlock } from "@/components/PassportTrackBlock";
-import storyStyles from "@/components/Stories.module.css";
-import {
-  countryPages,
-  countryStudy,
-  findCountryPage,
-  purposeRoute,
-  type Coverage,
-  type CountryPurpose,
-} from "@/lib/countries";
+import { verifiedPrograms } from "@/data/verified-programs";
+import { getLocale, prepareServerLocale } from "@/i18n/server";
+import { getAdmissionDate } from "@/lib/admission-date";
+import { countryPages, countryStudy, findCountryPage } from "@/lib/countries";
+import { coverageRows, coveragePurposes, type CoveragePurpose } from "@/lib/coverage";
+import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
+import { decisionTimes } from "@/lib/decision-times";
+import { flagSrc } from "@/lib/flags";
+import type { SillThing } from "@/lib/house";
+import { pageMetadata } from "@/lib/page-metadata";
+import { purposeHref } from "@/lib/purpose-href";
+import { daysText } from "@/lib/timetable-format";
 
 import styles from "../Countries.module.css";
 
@@ -28,164 +36,118 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const country = findCountryPage(code);
   if (!country) return {};
-  return {
+  return pageMetadata({
+    path: `/countries/${country.code.toLowerCase()}`,
     title: `Moving to ${country.name}`,
-    description: `Study, work, family and business routes for ${country.name}: universities, verified checklists or official links, and what your passport changes.`,
-    alternates: { canonical: `/countries/${country.code.toLowerCase()}` },
-  };
+    description: `Study, work, family and business in ${country.name}: the steps, the official pages, universities and what your passport changes.`,
+  });
 }
 
-const purposeInfo: Record<CountryPurpose, { title: string; text: string; icon: typeof Briefcase }> = {
-  work: { title: "Work", text: "Job offer, work permits, EU Blue Card and registration.", icon: Briefcase },
-  family: { title: "Family", text: "Joining a spouse, parent or child who lives there.", icon: Users },
-  business: { title: "Business", text: "Self-employment, a company or a start-up.", icon: Building2 },
+const purposeInfo: Record<CoveragePurpose, { title: string; text: string; thing: SillThing }> = {
+  study: { thing: "apply", title: "Study", text: "Admission, then a student visa or residence permit." },
+  work: { thing: "vacancy", title: "Work", text: "Job offer, work permits, EU Blue Card and registration." },
+  family: { thing: "civil", title: "Family", text: "Joining a spouse, parent or child who lives there." },
+  business: { thing: "setup", title: "Business", text: "Self-employment, a company or a start-up." },
 };
 
-function CoverageBadge({ coverage }: { coverage: Coverage }) {
-  return coverage === "verified" ? (
-    <span className={styles.badge} data-coverage="verified">
-      <CheckCircle2 size={13} aria-hidden="true" /> Verified steps
-    </span>
-  ) : (
-    <span className={styles.badge} data-coverage="links">
-      <Link2 size={13} aria-hidden="true" /> Official links
-    </span>
-  );
-}
-
 export default async function CountryPage({ params }: Props) {
+  await prepareServerLocale();
   const { code } = await params;
   const country = findCountryPage(code);
   if (!country) notFound();
+  const locale = await getLocale();
+  const today = getAdmissionDate();
   const study = countryStudy(country.code);
+  const coverage = coverageRows().find((row) => row.code === country.code)!;
+  const waits = decisionTimes.find((item) => item.code === country.code)?.times ?? [];
+  const deadlines = upcomingFacultyDeadlines(
+    verifiedPrograms.filter((program) => program.countryCode === country.code),
+    today,
+  );
 
   return (
     <main>
       <Header />
-      <div className={storyStyles.page}>
-        <Link href="/countries" className={styles.back}>
-          <ArrowLeft size={15} aria-hidden="true" /> All countries
-        </Link>
-        <header className={storyStyles.hero}>
-          <div>
-            <p className={storyStyles.eyebrow}>COUNTRY GUIDE</p>
-            <h1>
-              Moving to <span>{country.name}</span>
-            </h1>
-            <p className={storyStyles.lead}>
-              Everything DocRoute has for {country.name}: universities, and routes for work, family and business.
-              “Verified steps” were checked line by line on official pages; “Official links” is a checklist that sends
-              you to the official page for each step, without amounts or deadlines.
+      <PageHead
+        country={country.code}
+        below={
+          <Places>
+            {coveragePurposes.map((purpose, index) => {
+              const info = purposeInfo[purpose];
+              const level = coverage.levels[purpose];
+              const days = waits.filter((time) => time.id.startsWith(`${country.code.toLowerCase()}-`) && time.label.startsWith(info.title));
+              return (
+                // Light only where we have checked the steps ourselves.
+                <Place
+                  key={purpose}
+                  title={info.title}
+                  href={purposeHref(country.code, purpose, country.name)}
+                  thing={info.thing}
+                  lit={level !== "links"}
+                  index={index}
+                >
+                  <p>{info.text}</p>
+                  <span className={styles.sign}>
+                    <CoverageSign level={level} />
+                  </span>
+                  {days.length ? (
+                    <span className={styles.wait}>
+                      <span>Decision within</span>{" "}
+                      <b translate="no">{daysText(Math.max(...days.map((item) => item.days)), locale)}</b>
+                    </span>
+                  ) : null}
+                </Place>
+              );
+            })}
+          </Places>
+        }
+      >
+        <div className={styles.title}>
+          <Image src={flagSrc(country.code)} alt="" width={72} height={54} unoptimized />
+          <h1>Moving to {country.name}</h1>
+        </div>
+      </PageHead>
+      <div className={`page-container ${page.page}`}>
+        <section className={page.section} aria-labelledby="universities-title">
+          <div className={page.text}>
+            <h2 id="universities-title">{deadlines.length ? "Which universities close first" : "Universities"}</h2>
+            {deadlines.length ? <p>The last day to apply for autumn 2027, read on the page of each faculty.</p> : null}
+            <p>
+              <span>In the directory:</span> <b translate="no">{study.universities}</b>
+              {study.top100.length ? (
+                <>
+                  . <span>In Europe&apos;s top 100:</span>{" "}
+                  {study.top100.map((item, index) => (
+                    <span key={item.rank}>
+                      {index > 0 && ", "}
+                      <span translate="no">
+                        {item.catalogId ? <Link href={`/universities/${item.catalogId}`}>{item.name}</Link> : item.name} (
+                        {item.rank})
+                      </span>
+                    </span>
+                  ))}
+                </>
+              ) : null}
             </p>
           </div>
-        </header>
-
-        <section className={styles.block} aria-labelledby="study-title">
-          <div className={styles.blockHead}>
-            <GraduationCap size={20} aria-hidden="true" />
-            <h2 id="study-title">Study</h2>
-            <CoverageBadge coverage={study.verified.length || study.residence === "verified" ? "verified" : "official-links"} />
-          </div>
-          <div className={styles.stats}>
-            <div>
-              <strong>{study.universities}</strong>
-              <span>universities in the directory</span>
-            </div>
-            <div>
-              <strong>{study.top100.length}</strong>
-              <span>in Europe&apos;s top 100</span>
-            </div>
-            <div>
-              <strong>{study.verified.reduce((sum, item) => sum + item.programs, 0)}</strong>
-              <span>verified programmes</span>
-            </div>
-            <div>
-              <strong>{study.comingSoon}</strong>
-              <span>faculties coming soon</span>
-            </div>
-          </div>
-
-          {study.verified.length > 0 && (
-            <ul className={styles.list}>
-              {study.verified.map((item) => (
-                <li key={`${item.universityName}-${item.faculty}-${item.category}`}>
-                  <span>
-                    <strong>{item.universityName}</strong> · {item.faculty}
-                  </span>
-                  <span className={styles.muted}>
-                    {item.category} · {item.programs} {item.programs === 1 ? "programme" : "programmes"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {study.top100.length > 0 && (
-            <p className={styles.inline}>
-              Top 100:{" "}
-              {study.top100.map((item, index) => (
-                <span key={item.rank}>
-                  {index > 0 && ", "}
-                  {item.catalogId ? <Link href={`/universities/${item.catalogId}`}>{item.name}</Link> : item.name} (#{item.rank})
-                </span>
-              ))}
-            </p>
-          )}
-
-          <p className={styles.muted}>
-            Student residence:{" "}
-            {study.residence === "verified"
-              ? "verified steps in the study route (first arrival, non-EU students)."
-              : "official links in the study route."}
-          </p>
-
+          {deadlines.length ? <ClosingList rows={deadlines.slice(0, 8)} locale={locale} country={false} /> : null}
           <div className={styles.actions}>
-            {study.universities > 0 && (
-              <Link href={`/explore/universities?country=${country.code}`} className={storyStyles.secondary}>
+            {study.universities > 0 ? (
+              <Link href={`/explore/universities?country=${country.code}`} className="secondary-button">
                 Universities in {country.name}
               </Link>
-            )}
-            {study.verifiedCategories.map((category) => (
-              <Link
-                key={category}
-                href={`/route/profile?${new URLSearchParams({ country: country.code, program: category }).toString()}`}
-                className={storyStyles.primary}
-              >
-                {category} route <ArrowRight size={15} aria-hidden="true" />
+            ) : null}
+            {deadlines.length > 8 ? (
+              <Link href={`/deadlines?country=${country.code.toLowerCase()}`} className="secondary-button">
+                All application deadlines
               </Link>
-            ))}
+            ) : null}
           </div>
         </section>
-
-        <div className={styles.purposes}>
-          {(["work", "family", "business"] as const).map((purpose) => {
-            const route = purposeRoute(country.code, purpose);
-            const info = purposeInfo[purpose];
-            const Icon = info.icon;
-            return (
-              <section key={purpose} className={styles.block} aria-labelledby={`${purpose}-title`}>
-                <div className={styles.blockHead}>
-                  <Icon size={20} aria-hidden="true" />
-                  <h2 id={`${purpose}-title`}>{info.title}</h2>
-                  <CoverageBadge coverage={route.coverage} />
-                </div>
-                <p className={styles.muted}>{info.text}</p>
-                <Link href={route.href} className={storyStyles.secondary}>
-                  Open the {info.title.toLowerCase()} route <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </section>
-            );
-          })}
-        </div>
 
         <Suspense fallback={null}>
           <PassportTrackBlock code={country.code} name={country.name} />
         </Suspense>
-
-        <p className={styles.note}>
-          Routes need a free account. DocRoute is a preparation tool, not legal advice: the authorities and universities
-          decide.
-        </p>
       </div>
     </main>
   );

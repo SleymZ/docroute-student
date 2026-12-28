@@ -32,7 +32,7 @@ export function LikeButton({
     return (
       <Link href={`/auth?mode=login&next=/stories/${storyId}`} className={styles.likeButton}>
         <Heart size={17} aria-hidden="true" />
-        {count} · Log in to like
+        {count} <span>Log in to like</span>
       </Link>
     );
   }
@@ -65,7 +65,7 @@ export function LikeButton({
         disabled={busy}
       >
         <Heart size={17} aria-hidden="true" />
-        {liked ? "Liked" : "Like"} · {count}
+        <span>{liked ? "Liked" : "Like"}</span> {count}
       </button>
       {failed && (
         <span className={styles.message} data-tone="error" role="alert">
@@ -124,7 +124,7 @@ export function CommentForm({ storyId, userId }: { storyId: string; userId: stri
           placeholder="Ask a question or share what worked for you. No documents, ID numbers or addresses."
         />
         <small>
-          {body.trim().length}/{storyLimits.comment.max} · comments are reviewed before they appear
+          {body.trim().length}/{storyLimits.comment.max}, comments are reviewed before they appear
         </small>
       </label>
       {message && (

@@ -1,71 +1,52 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Commissioner } from "next/font/google";
 
 import { ConsentedAnalytics } from "@/components/ConsentedAnalytics";
 import { CookieNotice } from "@/components/CookieNotice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALE_TAGS } from "@/i18n/config";
-import { dictionaryFor, prepareServerLocale } from "@/i18n/server";
+import { browserDictionaryFor, getT, prepareServerLocale } from "@/i18n/server";
 import { getSiteUrl } from "@/lib/site-url";
 import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
 
-// Inter, the brand typeface from the DocRoute style board.
-const inter = Inter({
-  variable: "--font-inter",
+// One family for the whole site, with full Cyrillic. The flares of its
+// letters are an axis: off for text, on for the lettering on the walls
+// (--sign in globals.css).
+const commissioner = Commissioner({
+  variable: "--font-commissioner",
   subsets: ["latin", "latin-ext", "cyrillic"],
+  axes: ["FLAR", "VOLM"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: "DocRoute | Your move to Europe, one route",
-    template: "%s | DocRoute",
-  },
-  description:
-    "Find European universities, the documents you need and the deadlines for each one, with a source-linked route from application to residence permit.",
-  applicationName: "DocRoute",
-  keywords: [
-    "European universities",
-    "university application",
-    "admission documents",
-    "student residence",
-    "study in Europe",
-    "move to Europe",
-    "residence permit",
-  ],
-  openGraph: {
-    type: "website",
-    siteName: "DocRoute",
-    title: "DocRoute",
-    description:
-      "One source-linked route from university application to residence permit, with deadlines for every document.",
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "DocRoute",
-    description:
-      "One source-linked route from university application to residence permit, with deadlines for every document.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+// For pages without words of their own; most pages set theirs
+// (src/lib/page-metadata.ts).
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  const title = t("Move to Europe on time");
+  const description = t(
+    "Your passport, your country, your date: the day for every document, counted from official rules.",
+  );
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: `${title} | DocRoute`, template: "%s | DocRoute" },
+    description: t(
+      "Choose your passport, country and date and see the day for every document: application, criminal record, apostille, embassy, residence permit. Free, no account.",
+    ),
+    applicationName: "DocRoute",
+    openGraph: { type: "website", siteName: "DocRoute", title, description, url: "/" },
+    twitter: { card: "summary_large_image", title, description },
+    robots: { index: true, follow: true },
+  };
+}
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef2f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#07121b" },
+    { media: "(prefers-color-scheme: light)", color: "#bdd4e4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1129" },
   ],
 };
 
@@ -76,7 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={LOCALE_TAGS[locale]}
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${commissioner.variable} h-full antialiased`}
       // The theme script below may set data-theme before React hydrates.
       suppressHydrationWarning
     >
@@ -86,7 +67,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <LocaleProvider locale={locale} dictionary={dictionaryFor(locale)}>
+        <LocaleProvider locale={locale} dictionary={browserDictionaryFor(locale)}>
           {children}
           <SiteFooter />
           <CookieNotice />

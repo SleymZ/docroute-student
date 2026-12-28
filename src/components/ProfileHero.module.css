@@ -1,0 +1,271 @@
+/* The top of /account: the person in a window of the house (ProfileHero.tsx).
+   Lettered straight on the wall; only the form gets a white plate. */
+
+.hero {
+  padding-bottom: clamp(20px, 3vw, 40px);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.avatarWrap {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 24px;
+}
+
+.avatarWrap[data-dragging] .avatarButton {
+  outline: 3px dashed var(--wall-ink);
+  outline-offset: 4px;
+}
+
+/* The window frame, with a sill under it like the photos of universities.
+   At night it is as warm as the frames of the windows below. */
+.avatarButton {
+  --frame: light-dark(#ffffff, #a5928a);
+  position: relative;
+  display: grid;
+  margin-bottom: 32px;
+  padding: 0;
+  border: 13px solid var(--frame);
+  border-radius: 2px;
+  background: none;
+  box-shadow: 0 1px 0 1px rgba(15, 26, 63, 0.14), 12px 16px 26px -8px rgba(7, 12, 34, 0.42);
+  cursor: pointer;
+}
+
+.avatarButton::after {
+  content: "";
+  position: absolute;
+  inset: auto -35px -31px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--frame);
+  box-shadow: 0 1px 0 rgba(15, 26, 63, 0.16), 6px 12px 18px -4px rgba(7, 12, 34, 0.4);
+}
+
+.avatarButton:disabled {
+  cursor: progress;
+}
+
+.avatarButton:focus-visible {
+  outline: 3px solid var(--wall-ink);
+  outline-offset: 4px;
+}
+
+.avatarPreview {
+  display: block;
+  width: 168px;
+  height: 168px;
+  object-fit: cover;
+}
+
+.avatarBadge {
+  position: absolute;
+  right: -20px;
+  bottom: -8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--enamel);
+  color: var(--enamel-ink);
+}
+
+.avatarNote {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  color: var(--text);
+}
+
+.body .form {
+  width: min(100%, 700px);
+  padding: clamp(18px, 2.4vw, 30px);
+}
+
+.identity,
+.form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.identity h1,
+.formTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity h1 {
+  font-size: var(--h1);
+  line-height: max(1, var(--lead));
+}
+
+.formTitle {
+  font-size: clamp(25px, 2.6vw, 33px);
+  line-height: max(1.05, var(--lead));
+}
+
+.bio {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.bioEmpty {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--border);
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+.field small {
+  justify-self: end;
+  font-weight: 400;
+}
+
+.hint {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* A link beside a button. */
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 6px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .quiet:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.message {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--tint-ok);
+  color: var(--green);
+  font-size: 15.5px;
+}
+
+.message[data-tone="error"] {
+  background: var(--selected);
+  color: var(--alert);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 6px;
+  }
+
+  .avatarWrap {
+    justify-items: start;
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* Nobody in the window yet, but the light is on. */
+.avatarEmpty {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  background: light-dark(#f3b153, #d98f35);
+  color: #17213a;
+}

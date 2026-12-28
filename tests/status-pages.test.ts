@@ -12,7 +12,7 @@ test("unknown addresses get a DocRoute 404 page with the header and ways back", 
   assert.match(page, /title: "Page not found"/);
   const frame = read("src/components/StatusPage.tsx");
   assert.match(frame, /<Header \/>/);
-  for (const href of ["/home", "/explore", "/countries"]) assert.match(frame, new RegExp(`href="${href}"`));
+  for (const href of ["/", "/explore", "/countries"]) assert.match(frame, new RegExp(`href="${href}"`));
 });
 
 test("a crash inside a page shows the error page with Try again, not a blank screen", () => {

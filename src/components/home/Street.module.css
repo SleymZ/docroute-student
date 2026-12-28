@@ -1,0 +1,313 @@
+/* The street on the first screen (Street.tsx). Everything on it is placed in
+   % of the rendered houses, and the letters grow with the house. */
+
+.place {
+  display: grid;
+}
+
+.street,
+.row {
+  display: flex;
+}
+
+.row {
+  flex: 1 1 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --w is the width of the house in metres, 14.42 its height with the sky. */
+.row > li {
+  position: relative;
+  flex: var(--w) 1 0;
+  min-width: 0;
+  aspect-ratio: var(--w) / 14.42;
+  container-type: inline-size;
+}
+
+.picture,
+.shut {
+  position: absolute;
+  inset: 0;
+}
+
+.picture img,
+.shut img {
+  height: 100%;
+}
+
+/* A dark window cut out of the dark picture, with a soft edge on the wall. */
+.shut {
+  mask-image:
+    linear-gradient(90deg, transparent calc(var(--l) - 1%), #000 calc(var(--l) + 2%) calc(var(--r) - 2%), transparent calc(var(--r) + 1%)),
+    linear-gradient(transparent calc(var(--t) - 2%), #000 var(--t) calc(var(--b) + 1.5%), transparent calc(var(--b) + 4%));
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- lettering */
+
+.front {
+  --lettering: light-dark(#17213a, #fbeed6);
+}
+
+/* Dark timber and brick take light letters by day too. */
+.front:is([data-house="CH"], [data-house="NL"]) {
+  --lettering: #fff4e2;
+}
+
+.front h2 {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  color: var(--lettering);
+  font-size: clamp(14.5px, 10cqw, 26px);
+  letter-spacing: -0.015em;
+  line-height: max(1.1, var(--lead));
+  transform: translateY(-50%);
+}
+
+.front h2 a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* Room for a finger. */
+.front h2 a::before {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+
+.front h2 img {
+  width: 1.05em;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 26, 63, 0.2);
+}
+
+.front > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.front > ul > li {
+  position: absolute;
+}
+
+.front > ul a {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+
+/* The word hangs under the sill and is part of the window. */
+.label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 0.1em 0.5em 0.18em;
+  border-radius: 0.3em;
+  color: var(--lettering);
+  font-size: clamp(13.5px, 7.2cqw, 19px);
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Chosen: the enamel plate with its white line. */
+.label[data-on] {
+  background: var(--enamel);
+  box-shadow: 0 1px 2px rgba(7, 12, 34, 0.35), 0 3px 8px rgba(7, 12, 34, 0.18);
+  color: var(--enamel-ink);
+}
+
+@media (hover: hover) {
+  .front h2 a:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .front > ul a:hover .label {
+    background: var(--enamel);
+    color: var(--enamel-ink);
+  }
+}
+
+/* You, on the pavement. */
+.you {
+  position: absolute;
+  bottom: 0.4%;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------- the square, the kerb */
+
+/* The two boards on the signpost. */
+.board {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0 6% 0 3%;
+  background: var(--enamel);
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%);
+  color: var(--enamel-ink);
+  font-size: clamp(12.5px, 5.9cqw, 18px);
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.board:nth-of-type(odd) {
+  padding: 0 3% 0 6%;
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 8% 100%, 0 50%);
+}
+
+@media (hover: hover) {
+  .board:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.kerb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 40px;
+  padding: 14px var(--page-gutter);
+  background: var(--background);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.legend,
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.legend .sample {
+  width: 26px;
+}
+
+.help {
+  display: none;
+}
+
+.help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ------------------------------------------- how the houses stand (metres:
+   SK 5 + CZ 4.8 + AT 5.6 + DE 5 = 20.4; CH 5.4 + PL 4.8 + NL 4.4 = 14.6; the
+   square 5.6) */
+
+/* Phones: one street, walk along it. */
+@media (max-width: 619px) {
+  .street {
+    --metre: min(9.1vw, 40px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .row {
+    flex: none;
+  }
+
+  .row > li {
+    flex: none;
+    width: calc(var(--w) * var(--metre));
+    scroll-snap-align: start;
+  }
+
+  .front[data-chosen] {
+    scroll-initial-target: nearest;
+  }
+
+  .board {
+    display: none;
+  }
+
+  .help {
+    display: flex;
+  }
+
+  .kerb {
+    font-size: 14.5px;
+  }
+}
+
+/* Tablets: two streets, one behind the other. */
+@media (min-width: 620px) and (max-width: 1079px) {
+  .street {
+    flex-wrap: wrap;
+  }
+
+  .row {
+    flex-basis: 100%;
+  }
+}
+
+/* Laptops: the seven houses, and the square as two links under them. */
+@media (min-width: 1080px) and (max-width: 1599px) {
+  .row:first-child {
+    flex-grow: 20.4;
+  }
+
+  .row:last-child {
+    flex-grow: 14.6;
+  }
+
+  .square {
+    display: none;
+  }
+
+  .help {
+    display: flex;
+  }
+}
+
+@media (min-width: 1600px) {
+  .row:first-child {
+    flex-grow: 20.4;
+  }
+
+  .row:last-child {
+    flex-grow: 20.2;
+  }
+}
+
+@media print {
+  .place {
+    display: none;
+  }
+}

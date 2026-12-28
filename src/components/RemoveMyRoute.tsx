@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { removeConfirmedRoute } from "@/lib/supabase/confirmed-route";
@@ -30,8 +29,7 @@ export function RemoveMyRoute({ userId }: { userId: string }) {
 
   if (!asking) {
     return (
-      <button type="button" className={styles.secondary} onClick={() => setAsking(true)}>
-        <Trash2 size={16} aria-hidden="true" />
+      <button type="button" className="secondary-button" onClick={() => setAsking(true)}>
         Remove from My route
       </button>
     );
@@ -42,7 +40,7 @@ export function RemoveMyRoute({ userId }: { userId: string }) {
       <button type="button" className={styles.danger} disabled={busy} onClick={() => void remove()}>
         {busy ? "Removing…" : "Yes, remove it"}
       </button>
-      <button type="button" className={styles.secondary} disabled={busy} onClick={() => setAsking(false)}>
+      <button type="button" className="secondary-button" disabled={busy} onClick={() => setAsking(false)}>
         Cancel
       </button>
       {error && <p role="alert">Could not remove it. Try again.</p>}

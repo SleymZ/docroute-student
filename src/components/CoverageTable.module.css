@@ -1,0 +1,156 @@
+.wrap {
+  width: 100%;
+}
+
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15.5px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  border-bottom: 3px solid var(--rule);
+  font-weight: 600;
+}
+
+.table tbody th a {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.table tbody th a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.table tbody th img {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 3px;
+  padding-left: 37px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+.table td a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.table td a:hover .level > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The three signs: a lit window, a dark window and a dash. */
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 15px;
+}
+
+.level::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  /* The bar of the window. */
+  background: linear-gradient(currentColor, currentColor) 0 42% / 100% 2px no-repeat;
+}
+
+.level[data-level="dates"] {
+  font-weight: 650;
+}
+
+.level[data-level="dates"]::before {
+  background-color: light-dark(#ffb52e, #ffc56b);
+}
+
+.level[data-level="links"] {
+  color: var(--muted);
+}
+
+.level[data-level="links"]::before {
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+
+@media (max-width: 700px) {
+
+  .table {
+    table-layout: fixed;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px 0;
+  }
+
+  .table thead th {
+    font-size: 13px;
+  }
+
+  .table thead th:first-child {
+    width: 38%;
+  }
+
+  .table td,
+  .table thead th + th {
+    text-align: center;
+  }
+
+  .table td a {
+    justify-content: center;
+  }
+
+  .table tbody th a {
+    gap: 8px;
+    font-size: 15.5px;
+  }
+
+  .count {
+    display: block;
+    padding-left: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .count > span {
+    display: block;
+  }
+
+  .table .level > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

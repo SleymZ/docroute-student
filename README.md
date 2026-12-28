@@ -1,10 +1,10 @@
 # DocRoute
 
-**One personal, source-linked route for moving to Europe to study or work.**
-DocRoute turns scattered university pages and immigration guidance into a
-single checklist: which documents you need, where you file them, and the
-date by which each step has to happen. Every rule links to the official
-page it came from and the date it was checked.
+**Move to Europe on time.** Choose your passport, the country, the purpose
+and the day you want to be there, and get a timetable: one date for every
+document, counted back from that day by the official rules. No account.
+Every step links to the official page it came from and shows the day it was
+checked.
 
 Live beta: https://docroute.app (free, non-commercial).
 
@@ -53,8 +53,8 @@ Current routes:
   Top 100 list (CWTS Leiden Ranking, open data) with admission facts for
   non-EU applicants.
 
-Each route can be saved as a PDF, ticked off step by step, and shared as a
-link without an account.
+A timetable can be added to a calendar, saved as a PDF or a picture, ticked
+off step by step and shared as a link, all without an account.
 
 ## How facts are sourced
 

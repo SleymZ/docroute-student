@@ -1,5 +1,6 @@
 import { citizenshipStage, isExistingResidentStatus } from "@/data/citizenship-notes";
 import { czechiaSources } from "@/data/czechia-residence";
+import { isEuMember } from "@/data/eu-members";
 import {
   euStudentResidenceSource,
   thirdCountryStudySource,
@@ -12,6 +13,7 @@ import {
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
 import { slovakiaResidentSources } from "@/data/slovakia-residents";
 import { czechStudyRoute } from "@/lib/build-route-preview";
+import { findVerifiedProgram } from "@/data/verified-programs";
 import { isEuEeaSwissCitizen } from "@/lib/profile-options";
 import { profileForDestination } from "@/lib/route-options";
 import { buildSlovakiaResidenceStage } from "@/lib/residence/slovakia";
@@ -55,15 +57,23 @@ export type FullPath = {
 };
 
 const verifiedResidenceCountries = new Set(["SK", "CZ"]);
-const euCountries = new Set([
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
-  "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
-  "SI", "ES", "SE",
-]);
 
 // Country names as they read inside a sentence ("in the Netherlands").
 export function countryLabel(group: Pick<PendingProgramGroup, "countryCode" | "country">) {
   return group.countryCode === "NL" ? "the Netherlands" : group.country;
+}
+
+// Coming-soon listings that became verified routes keep working links
+// (My route stores /route/full?group=<id>). Twente Business & IT was
+// dropped when Twente's Technical Computer Science was verified.
+const promotedGroups: Readonly<Record<string, string>> = {
+  "utwente-bit-bsc-2027": "utwente-tcs-bsc-2027",
+};
+
+/** The verified programme a former coming-soon listing became, if any. */
+export function promotedFullPathProgram(id: string | null) {
+  if (!id || findFullPathGroup(id)) return null;
+  return findVerifiedProgram(promotedGroups[id] ?? id);
 }
 
 export function findFullPathGroup(id: string | null) {
@@ -138,7 +148,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
   const choose: RouteStage = {
     id: "choose",
     number: "01",
-    eyebrow: "CHOOSE AND CHECK",
+    eyebrow: "Choose and check",
     title: `Check ${group.universityName} for ${group.intake}`,
     description: `${group.faculty}: ${programmeList}. ${group.statusNote}`,
     timing: "Now",
@@ -180,7 +190,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
     {
       id: "apply",
       number: "02",
-      eyebrow: "APPLICATION",
+      eyebrow: "Application",
       title: "Prepare and submit the application",
       description: "Documents and steps the faculty lists for the application.",
       timing: isCurrentReference(group) ? `${rules.intake} rules` : `Based on ${rules.intake} rules`,
@@ -189,7 +199,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
     {
       id: "entrance",
       number: "03",
-      eyebrow: "ENTRANCE REQUIREMENTS",
+      eyebrow: "Entrance requirements",
       title: "Meet the entrance requirements",
       description: "Exams, tests, grades or selection the faculty uses.",
       timing: isCurrentReference(group) ? `${rules.intake} rules` : `Based on ${rules.intake} rules`,
@@ -198,7 +208,7 @@ function admissionStages(group: PendingProgramGroup): RouteStage[] {
     {
       id: "enrol",
       number: "04",
-      eyebrow: "ADMISSION → ENROLMENT",
+      eyebrow: "Admission → enrolment",
       title: "Accept the offer and enrol",
       description: "What happens after the decision. The admission or enrolment confirmation is the proof of purpose for a student residence permit.",
       timing: "After the decision",
@@ -257,7 +267,7 @@ function linkedResidenceStages(
         {
           id: "residence",
           number: "05",
-          eyebrow: "RESIDENCE",
+          eyebrow: "Residence",
           title: "No residence permit needed",
           description: `You reported citizenship of ${country}, so there is no foreign student residence step.`,
           timing: "—",
@@ -268,7 +278,7 @@ function linkedResidenceStages(
   }
 
   const euCitizen = isEuEeaSwissCitizen(citizenship);
-  const destinationEu = euCountries.has(group.countryCode);
+  const destinationEu = isEuMember(group.countryCode);
 
   if (euCitizen && group.countryCode === "CH") {
     const source = thirdCountryStudySource("CH", country)!;
@@ -279,7 +289,7 @@ function linkedResidenceStages(
         {
           id: "residence",
           number: "05",
-          eyebrow: "REGISTRATION (EU/EFTA)",
+          eyebrow: "Registration (EU/EFTA)",
           title: "Register as an EU/EFTA student in Switzerland",
           description:
             "EU/EFTA students do not apply for a visa. For a stay longer than 90 days in six months you register with the cantonal immigration and employment market authority.",
@@ -300,7 +310,7 @@ function linkedResidenceStages(
   }
 
   if (euCitizen && destinationEu) {
-    const eu = isEuEeaSwissCitizen(citizenship) && euCountries.has(citizenship);
+    const eu = isEuEeaSwissCitizen(citizenship) && isEuMember(citizenship);
     return {
       coverage: "official-link",
       sources: [euStudentResidenceSource],
@@ -308,7 +318,7 @@ function linkedResidenceStages(
         {
           id: "residence",
           number: "05",
-          eyebrow: "REGISTRATION (EU)",
+          eyebrow: "Registration (EU)",
           title: `Live in ${country} as an EU student`,
           description: eu
             ? "EU citizens need no visa or residence permit to study in another EU country. After 3 months the country may ask you to register."
@@ -407,7 +417,7 @@ function linkedResidenceStages(
       {
         id: "residence",
         number: "05",
-        eyebrow: "VISA AND RESIDENCE",
+        eyebrow: "Visa and residence",
         title: `Student residence in ${country}`,
         description: `Not verified by DocRoute yet: follow the official page. A source-checked residence route for ${country} is coming.`,
         timing: "Start right after admission",
@@ -415,6 +425,16 @@ function linkedResidenceStages(
       },
     ],
   };
+}
+
+/** The residence part for a verified programme outside Slovakia and
+ *  Czechia: DocRoute's checked route where one exists (Austria, Germany,
+ *  Poland, Switzerland), otherwise the official-link checklist. */
+export function studyResidenceForProgram(
+  program: { countryCode: string; country: string },
+  answers: FullPathAnswers,
+) {
+  return linkedResidenceStages(program as PendingProgramGroup, answers);
 }
 
 function residenceStages(group: PendingProgramGroup, answers: FullPathAnswers) {

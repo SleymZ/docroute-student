@@ -4,9 +4,11 @@ import { connection } from "next/server";
 
 import { Header } from "@/components/Header";
 import { WorkRouteScreen } from "@/components/WorkRouteScreen";
+import { prepareServerLocale } from "@/i18n/server";
 import { getAdmissionDate } from "@/lib/admission-date";
+import { translatedMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Work route in Slovakia",
   description:
     "Your route to working in Slovakia as a non-EU citizen: job offer, Labour Office confirmation, residence application and duties after arrival.",
@@ -17,7 +19,12 @@ export const metadata: Metadata = {
   },
 };
 
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
+
 export default async function WorkRoutePage() {
+  await prepareServerLocale();
   await connection();
 
   return (

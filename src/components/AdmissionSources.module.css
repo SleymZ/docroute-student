@@ -3,16 +3,16 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 13.5px;
   line-height: 1.6;
 }
 
 .sources a {
-  color: light-dark(#256e7b, #80c6d4);
+  color: var(--text);
   text-underline-offset: 3px;
 }
 
 .sources a:hover,
 .sources a:focus-visible {
-  color: light-dark(#192628, #e3f4f7);
+  color: var(--text);
 }

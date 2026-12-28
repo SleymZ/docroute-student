@@ -5,7 +5,10 @@ import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Header } from "@/components/Header";
 import { CommentModerationActions } from "@/components/StoryEngagement";
+import { PageHead } from "@/components/page/PageHead";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
+import { translatedMetadata } from "@/lib/page-metadata";
 import type { PublicProfile, StoryComment, StoryStatus } from "@/lib/stories";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -19,10 +22,14 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Review comments",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return translatedMetadata(metadata);
+}
 
 const tabs: { status: StoryStatus; label: string }[] = [
   { status: "pending", label: "Waiting for review" },
@@ -37,6 +44,7 @@ export default async function ReviewCommentsPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  await prepareServerLocale();
   if (!isSupabaseConfigured()) notFound();
 
   const supabase = await createSupabaseServerClient();
@@ -86,24 +94,18 @@ export default async function ReviewCommentsPage({
   return (
     <main>
       <Header />
+      <PageHead country="DE" thing="legalise">
+        <h1>Review comments</h1>
+        <p>
+          Publish comments that are on topic and safe to show. Decline ones
+          with personal data, advertising, insults or anything unlawful.
+          A declined comment stays visible only to its author.
+        </p>
+        <Link href="/stories/review" className={styles.secondary}>
+          Review stories
+        </Link>
+      </PageHead>
       <div className={styles.page}>
-        <header className={styles.hero}>
-          <div>
-            <p className={styles.eyebrow}>MODERATION</p>
-            <h1>
-              Review <span>comments.</span>
-            </h1>
-            <p className={styles.lead}>
-              Publish comments that are on topic and safe to show. Decline ones
-              with personal data, advertising, insults or anything unlawful.
-              A declined comment stays visible only to its author.
-            </p>
-          </div>
-          <Link href="/stories/review" className={styles.secondary}>
-            Review stories
-          </Link>
-        </header>
-
         <nav className={styles.filters} aria-label="Comment status">
           {tabs.map((tab) => (
             <Link

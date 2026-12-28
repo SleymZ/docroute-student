@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "node --experimental-strip-types --no-warnings --import ./scripts/test-loader/register.mjs --test tests/*.test.ts",
     "test:ssr": "node tests/server-smoke.mjs",
-    "i18n:extract": "node scripts/i18n/extract.mjs"
+    "i18n:extract": "node scripts/i18n/extract.mjs",
+    "i18n:client": "node scripts/i18n/client-keys.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

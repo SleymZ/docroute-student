@@ -1,0 +1,122 @@
+{
+  "station-ru": {
+    "lines": [
+      "Внимание, отъезжающие в Европу!",
+      "Казахстан, Словакия. Учёба, первое сентября.",
+      "Университеты закрывают приём с двадцать первого февраля.",
+      "Справка о несудимости: не раньше пятого марта, иначе устареет.",
+      "Документы в посольство: до третьего июня. Решение занимает до девяноста дней.",
+      "Опоздавшие едут через год.",
+      "Составь своё расписание бесплатно. Адрес на табло."
+    ],
+    "seconds": [
+      1.95,
+      2.91,
+      3.06,
+      3.15,
+      4.44,
+      1.59,
+      2.9
+    ]
+  },
+  "station-en": {
+    "lines": [
+      "Attention, passengers for Europe!",
+      "India to Slovakia. Studies, first of September.",
+      "Universities close applications from the twenty-first of February.",
+      "Criminal record: not before the fifth of March, or it expires.",
+      "Documents at the embassy by the third of June. The decision can take ninety days.",
+      "Late passengers travel next year.",
+      "Make your own timetable, free. The address is on the board."
+    ],
+    "seconds": [
+      2.0,
+      3.03,
+      3.47,
+      3.32,
+      4.52,
+      2.08,
+      3.14
+    ]
+  },
+  "late-ru": {
+    "lines": [
+      "Внимание, отъезжающие в Европу!",
+      "Из Казахстана в Чехию. Переезд к семье. На первое сентября посадка окончена.",
+      "Последний день подачи был пятого декабря.",
+      "Через посольство решение занимает до двухсот семидесяти дней.",
+      "Документы до четвёртого февраля, переезд первого ноября.",
+      "Считайте назад от дня приезда.",
+      "Составь своё расписание бесплатно. Адрес на табло."
+    ],
+    "seconds": [
+      1.93,
+      4.65,
+      2.37,
+      3.3,
+      3.24,
+      1.58,
+      2.91
+    ]
+  },
+  "work-ru": {
+    "lines": [
+      "Внимание, отъезжающие в Европу!",
+      "Узбекистан, Словакия. Работа, первое сентября.",
+      "Работодатель сообщает о вакансии до седьмого июня.",
+      "Справка о несудимости: не раньше четвёртого апреля, иначе устареет.",
+      "Документы в посольство: до третьего июля. Решение занимает до шестидесяти дней.",
+      "Считайте назад от дня приезда.",
+      "Составь своё расписание бесплатно. Адрес на табло."
+    ],
+    "seconds": [
+      1.93,
+      3.1,
+      2.94,
+      3.35,
+      4.55,
+      1.55,
+      2.9
+    ]
+  },
+  "late-en": {
+    "lines": [
+      "Attention, passengers for Europe!",
+      "Vietnam to Czechia, family. The September departure is closed.",
+      "The last day to file was the fifth of December.",
+      "Through an embassy, the decision can take two hundred and seventy days.",
+      "File by the fourth of February, and plan for the first of November.",
+      "Always count back from the day you want to arrive.",
+      "Make your own timetable, free. The address is on the board."
+    ],
+    "seconds": [
+      2.0,
+      3.88,
+      2.29,
+      3.44,
+      3.46,
+      2.47,
+      3.14
+    ]
+  },
+  "nigeria-en": {
+    "lines": [
+      "Attention, passengers for Europe!",
+      "Nigeria to Czechia. Studies, first of September.",
+      "Universities close applications from the twenty-eighth of February.",
+      "An apostille is not enough. Your papers need legalisation through the embassy.",
+      "Documents at the embassy by the third of July. The decision can take sixty days.",
+      "Late passengers travel next year.",
+      "Make your own timetable, free. The address is on the board."
+    ],
+    "seconds": [
+      2.0,
+      3.1,
+      3.41,
+      4.47,
+      4.58,
+      2.08,
+      3.14
+    ]
+  }
+}

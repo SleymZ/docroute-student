@@ -1,0 +1,59 @@
+/* The first screen of the home page and the wall with the plan under it. */
+
+/* The one gradient of the site, because a sky is one: lighter towards the
+   roofs, by day and after sunset. */
+.sky {
+  background: linear-gradient(light-dark(#bdd4e4, #0b1129), light-dark(#e3ecf0, #25345f) 62%);
+}
+
+.sign {
+  display: grid;
+  grid-template-columns: auto minmax(0, 27rem);
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px clamp(28px, 5vw, 90px);
+  margin: clamp(12px, 1.6vw, 30px) var(--page-gutter) 0;
+  color: var(--text);
+}
+
+.sign h1 {
+  margin: 0;
+  font-size: clamp(38px, 4.3vw, 80px);
+  letter-spacing: -0.025em;
+  line-height: max(1, var(--lead));
+}
+
+.sign p {
+  margin: 0;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.45;
+}
+
+.plan {
+  scroll-margin-top: 0;
+}
+
+.floor {
+  width: min(100% - 2 * var(--page-gutter), 1500px);
+  margin-inline: auto;
+  padding: clamp(24px, 2.8vw, 44px) 0 clamp(34px, 4.6vw, 72px);
+}
+
+@media (max-width: 1079px) {
+  .sign {
+    grid-template-columns: minmax(0, 40rem);
+    justify-content: start;
+  }
+}
+
+@media (max-width: 619px) {
+  .sign h1 {
+    font-size: clamp(34px, 10vw, 48px);
+  }
+}
+
+@media print {
+  .sky {
+    display: none;
+  }
+}

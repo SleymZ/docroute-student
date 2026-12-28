@@ -34,12 +34,23 @@ test("templates translate as a whole, with their parts translated too", () => {
   assert.equal(translateText(catalog, "Not in the catalog"), "Not in the catalog");
   assert.equal(translateText(null, "Countries"), "Countries");
   // English dates follow the language.
-  assert.equal(lookup(catalog, "15 March 2027"), "15 марта 2027 г.");
+  assert.equal(lookup(catalog, "15 March 2027"), "15 марта 2027");
   // A sentence around an inline element keeps the element.
   const link = { type: "a" };
   assert.deepEqual(translateChildren(catalog, ["Read the ", link, " first."]), ["Сначала прочитайте ", link, "."]);
   // Text and variables are joined before lookup.
   assert.equal(translateChildren(catalog, [3, " of ", 10, " steps done"]), "Выполнено шагов: 3 из 10");
+});
+
+test("a template whose first word runs into a variable is found", () => {
+  const catalog = buildCatalog("ru", {
+    "#{0} in Europe's top 100": "№ {0} в топ-100 Европы",
+    "({0} waiting)": "({0} ждут)",
+    "In Europe's top 100:": "В топ-100 Европы:",
+  });
+  assert.equal(translateText(catalog, "#78 in Europe's top 100"), "№ 78 в топ-100 Европы");
+  assert.equal(translateText(catalog, "(3 waiting)"), "(3 ждут)");
+  assert.equal(translateText(catalog, "In Europe's top 100:"), "В топ-100 Европы:");
 });
 
 test("catalogs keep every variable and element of the English text", () => {
@@ -57,6 +68,20 @@ test("the brand name and the account-deletion word are never translated", () => 
     const catalog = JSON.parse(readFileSync(join(root, "src/i18n/catalogs", `${locale}.json`), "utf8")) as Record<string, string>;
     for (const key of ["Doc", "Route", "DocRoute", "DELETE"]) assert.equal(catalog[key], undefined, `${locale}: ${key}`);
   }
+});
+
+test("a price on its own is written the way the language writes it", () => {
+  const ru = buildCatalog("ru", {});
+  const es = buildCatalog("es", {});
+  const zh = buildCatalog("zh", {});
+  assert.equal(translateText(ru, "€100"), "100\u00a0€");
+  assert.equal(translateText(ru, "€10,800"), "10\u00a0800\u00a0€");
+  assert.equal(translateText(ru, "€726.72"), "726,72\u00a0€");
+  assert.equal(translateText(es, "€10,800"), "10.800\u00a0€");
+  assert.equal(translateText(zh, "€100"), "€100");
+  // Only a whole price: a range or a date stays as it is.
+  assert.equal(translateText(ru, "€100–200"), "€100–200");
+  assert.equal(translateText(ru, "2027/28"), "2027/28");
 });
 
 test("joined sentences translate run by run, never half-way", () => {
@@ -81,7 +106,13 @@ test("joined sentences translate run by run, never half-way", () => {
 
 test("a template variable is a name, number or date, not an English phrase", () => {
   const catalog = buildCatalog("ru", { "Before {0}": "До {0}", "Programmes at {0}": "Программы: {0}" });
-  assert.equal(translateText(catalog, "Before 1 September 2027"), "До 1 сентября 2027 г.");
+  assert.equal(translateText(catalog, "Before 1 September 2027"), "До 1 сентября 2027");
   assert.equal(translateText(catalog, "Before the entry visa expires"), "Before the entry visa expires");
   assert.equal(translateText(catalog, "Programmes at Faculty of Arts and Letters of the University"), "Программы: Faculty of Arts and Letters of the University");
+});
+
+test("a list in a variable is translated word by word, or not at all", () => {
+  const catalog = buildCatalog("ru", { "Taught in {0}": "Язык обучения: {0}", Slovak: "Словацкий", French: "Французский" });
+  assert.equal(translateText(catalog, "Taught in Slovak, French"), "Язык обучения: Словацкий, Французский");
+  assert.equal(translateText(catalog, "Taught in Slovak, Latin"), "Язык обучения: Slovak, Latin");
 });

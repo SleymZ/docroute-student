@@ -138,7 +138,7 @@ export function getResidenceStatusLabel(
     case "eu-eea-swiss-passport":
       return "EU, EEA or Swiss passport";
     case "non-eu-passport-no-residence":
-      return "Non-EU passport · no residence permit";
+      return "Non-EU passport, no residence permit";
     case "destination-study-residence":
       return `Temporary residence for study in ${destinationName}`;
     case "destination-residence":

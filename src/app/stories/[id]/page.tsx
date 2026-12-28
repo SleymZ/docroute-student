@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
 
 import { Avatar } from "@/components/Avatar";
 import { Header } from "@/components/Header";
+import { purposeThings } from "@/components/match/labels";
+import { PageHead } from "@/components/page/PageHead";
 import { storyCountryName } from "@/components/StoryCard";
 import {
   CommentForm,
@@ -14,6 +16,7 @@ import {
 } from "@/components/StoryEngagement";
 import { DeleteStoryButton } from "@/components/StoryForm";
 import styles from "@/components/Stories.module.css";
+import { prepareServerLocale } from "@/i18n/server";
 import {
   isUuid,
   storyExcerpt,
@@ -72,6 +75,7 @@ const statusNotes = {
 } as const;
 
 export default async function StoryPage({ params, searchParams }: Props) {
+  await prepareServerLocale();
   const { id } = await params;
   const raw = (await searchParams) ?? {};
   const pageParam = Number(Array.isArray(raw.comments) ? raw.comments[0] : raw.comments);
@@ -122,44 +126,44 @@ export default async function StoryPage({ params, searchParams }: Props) {
   return (
     <main>
       <Header />
+      {/* The wall wears the paint of the country the person moved to. */}
+      <PageHead country={story.to_country_code} thing={purposeThings[story.purpose]}>
+        <nav>
+          <Link href="/stories">
+            <ArrowLeft size={16} aria-hidden="true" />
+            All stories
+          </Link>
+        </nav>
+        <h1 className={styles.storyTitle}>{story.title}</h1>
+        <ul className={styles.storyFacts}>
+          <li>
+            {storyCountryName(story.from_country_code)}
+            <ArrowRight size={15} aria-label="to" />
+            {storyCountryName(story.to_country_code)}
+          </li>
+          <li>{storyPurposeLabels[story.purpose]}</li>
+          <li>{story.moved_year}</li>
+          {story.university && (
+            <li>
+              <GraduationCap size={17} aria-hidden="true" />
+              {story.university}
+            </li>
+          )}
+        </ul>
+        {author ? (
+          <Link href={`/u/${author.user_id}`} className={`${styles.author} ${styles.storyBy}`}>
+            <Avatar name={authorName} path={author.avatar_path} />
+            <span>
+              <strong>{authorName}</strong>
+              <small>{new Date(date).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</small>
+            </span>
+          </Link>
+        ) : null}
+      </PageHead>
       <div className={styles.page}>
-        <Link href="/stories" className={styles.backLink}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          All stories
-        </Link>
-
         <article className={styles.storyArticle}>
           {story.status !== "published" && (
             <p className={styles.notice}>{statusNotes[story.status]}</p>
-          )}
-
-          {author ? (
-            <Link href={`/u/${author.user_id}`} className={styles.author}>
-              <Avatar name={authorName} path={author.avatar_path} />
-              <span>
-                <strong>{authorName}</strong>
-                <small>
-                  {new Date(date).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
-                </small>
-              </span>
-            </Link>
-          ) : null}
-
-          <p className={styles.routeLine}>
-            {storyCountryName(story.from_country_code)}
-            <ArrowRight size={14} aria-label="to" />
-            {storyCountryName(story.to_country_code)}
-            <span className={styles.tag}>{storyPurposeLabels[story.purpose]}</span>
-            <span className={styles.tag}>{story.moved_year}</span>
-          </p>
-
-          <h1>{story.title}</h1>
-
-          {story.university && (
-            <p className={styles.routeLine}>
-              <GraduationCap size={15} aria-hidden="true" />
-              {story.university}
-            </p>
           )}
 
           {photos.length > 0 && (
@@ -265,7 +269,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
                     href={commentPage === 2 ? `/stories/${story.id}` : `/stories/${story.id}?comments=${commentPage - 1}`}
                     className={styles.chip}
                   >
-                    ← Earlier comments
+                    Earlier comments
                   </Link>
                 )}
                 <span className={styles.chip}>
@@ -273,7 +277,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
                 </span>
                 {commentPage < commentPages && (
                   <Link href={`/stories/${story.id}?comments=${commentPage + 1}`} className={styles.chip}>
-                    Later comments →
+                    Later comments
                   </Link>
                 )}
               </nav>

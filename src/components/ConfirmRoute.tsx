@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, LogIn, MapPinned, RefreshCw } from "lucide-react";
+import { Check } from "lucide-react";
 
+import { stripLocalePrefix } from "@/i18n/config";
 import {
   clampTitle,
   isSameRoute,
@@ -28,7 +29,10 @@ import { useAccess } from "@/hooks/useAccess";
 import styles from "./ConfirmRoute.module.css";
 
 type ConfirmRouteProps = {
-  title: string;
+  /** The name of the route in English. Not called "title": that property is
+   *  translated on the way (src/i18n), and what is stored must not depend on
+   *  the language of the page. */
+  name: string;
   purpose: RoutePurpose;
   countryCode: string;
   routeKey: string | null;
@@ -47,7 +51,7 @@ type State =
 // "Confirm this route" on every route page. Confirming needs an account: the
 // route is then listed on /my-route ("My route") and can be reopened any time.
 // One confirmed route per account; confirming another replaces it.
-export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, routePath: pathOverride }: ConfirmRouteProps) {
+export function ConfirmRoute({ name, purpose, countryCode, routeKey, stepIds, routePath: pathOverride }: ConfirmRouteProps) {
   const stepKey = stepIds.join(",");
   const access = useAccess();
   const router = useRouter();
@@ -56,7 +60,10 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
   const routePath = useMemo(
     () =>
       normaliseRoutePath(
-        pathOverride ?? `${pathname}${searchParams.size ? `?${searchParams.toString()}` : ""}`,
+        // /ru/route/… and /route/… are one route: it is saved without the language.
+        stripLocalePrefix(
+          pathOverride ?? `${pathname}${searchParams.size ? `?${searchParams.toString()}` : ""}`,
+        ),
       ),
     [pathOverride, pathname, searchParams],
   );
@@ -104,7 +111,8 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
   // is kept for a retry and the block says so).
   const saveChain = useRef<Promise<boolean>>(Promise.resolve(true));
   const [syncFailed, setSyncFailed] = useState(false);
-  // Saving to My route is a Plus feature (the database refuses it otherwise).
+  // Open to every account during the open beta (src/lib/access.ts); the
+  // database checks the same with has_plus().
   const needsSync =
     access.plus &&
     state.kind === "ready" &&
@@ -193,7 +201,7 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
       const saved = await saveConfirmedRoute(createSupabaseBrowserClient(), state.userId, {
         routePath: current.routePath,
         routeKey,
-        title: clampTitle(title),
+        title: clampTitle(name),
         purpose,
         countryCode,
         stepIds,
@@ -210,17 +218,11 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
 
   if (state.kind === "signed-out") {
     return (
-      <section className={styles.box} aria-label="Confirm this route">
-        <span className={styles.icon}>
-          <MapPinned size={18} aria-hidden="true" />
-        </span>
-        <div className={styles.copy}>
-          <strong>Is this your route?</strong>
-          <p>Confirm it to keep it in My route and come back to it any time. Confirming needs an account with Plus.</p>
-        </div>
-        <Link href={myRouteLoginHref(routePath)} className={styles.primary}>
-          <LogIn size={15} aria-hidden="true" />
-          Sign up to confirm
+      <section className={styles.box} aria-label="Save this route">
+        <strong>Keep this route</strong>
+        <p>It will wait for you in My route on every device. It needs a free account.</p>
+        <Link href={myRouteLoginHref(routePath)} className="secondary-button">
+          Sign up and save
         </Link>
       </section>
     );
@@ -228,11 +230,9 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
 
   if (state.kind === "error") {
     return (
-      <section className={styles.box} aria-label="Confirm this route">
-        <div className={styles.copy}>
-          <strong>My route is unavailable right now</strong>
-          <p>Your progress on this page is still saved. Try again later.</p>
-        </div>
+      <section className={styles.box} aria-label="Save this route">
+        <strong>My route is unavailable right now</strong>
+        <p>Your progress on this page is still saved. Try again later.</p>
       </section>
     );
   }
@@ -248,87 +248,70 @@ export function ConfirmRoute({ title, purpose, countryCode, routeKey, stepIds, r
 
   if (isThis) {
     return (
-      <section className={styles.box} data-confirmed="true" aria-label="Your confirmed route">
-        <span className={styles.icon}>
-          <CheckCircle2 size={18} aria-hidden="true" />
-        </span>
-        <div className={styles.copy}>
-          <strong>This is your confirmed route</strong>
-          {syncFailed ? (
-            <p className={styles.error} role="alert">
-              The new date could not be saved to My route yet. Check your connection and try again.
-            </p>
-          ) : (
-            <p>It is saved in My route. Changes to the move date are saved there too.</p>
-          )}
-        </div>
-        <div className={styles.actions}>
-          {syncFailed && (
-            <button type="button" className={styles.primary} onClick={() => void flushSave()}>
-              <RefreshCw size={15} aria-hidden="true" />
-              Try again
-            </button>
-          )}
-          <Link
-            href="/my-route"
-            className={styles.secondary}
-            onClick={(event) => {
-              // Wait for pending and running saves so My route shows the new
-              // date; stay here if saving failed.
-              event.preventDefault();
-              void flushSave().then((saved) => {
-                if (saved) router.push("/my-route");
-              });
-            }}
-          >
-            Open My route
-          </Link>
-        </div>
+      <section className={styles.box} aria-label="Save this route">
+        <strong className={styles.saved}>
+          <Check size={19} aria-hidden="true" />
+          Saved in My route
+        </strong>
+        {syncFailed ? (
+          <p className={styles.error} role="alert">
+            The new date could not be saved to My route yet. Check your connection and try again.
+          </p>
+        ) : (
+          <p>A new move date is saved there too.</p>
+        )}
+        {syncFailed && (
+          <button type="button" className="secondary-button" onClick={() => void flushSave()}>
+            Try again
+          </button>
+        )}
+        <Link
+          href="/my-route"
+          className="secondary-button"
+          onClick={(event) => {
+            // Wait for pending and running saves so My route shows the new
+            // date; stay here if saving failed.
+            event.preventDefault();
+            void flushSave().then((saved) => {
+              if (saved) router.push("/my-route");
+            });
+          }}
+        >
+          Open My route
+        </Link>
       </section>
     );
   }
 
   return (
-    <section className={styles.box} aria-label="Confirm this route">
-      <span className={styles.icon}>
-        <MapPinned size={18} aria-hidden="true" />
-      </span>
-      <div className={styles.copy}>
-        <strong>Is this your route?</strong>
-        {askReplace && confirmed ? (
-          <p>
-            You already confirmed <b>{confirmed.title}</b>. Confirming this one replaces it in My route. Ticks you
-            made there stay saved.
-          </p>
-        ) : (
-          <p>Confirm it to keep it in My route and come back to it any time.</p>
-        )}
-        {message && (
-          <p className={styles.error} role="alert">
-            {message}
-          </p>
-        )}
-      </div>
-      <div className={styles.actions}>
-        {askReplace && (
-          <button type="button" className={styles.secondary} onClick={() => setAskReplace(false)}>
-            Keep the old one
-          </button>
-        )}
-        <button
-          type="button"
-          className={styles.primary}
-          disabled={saving}
-          onClick={() => (confirmed && !askReplace ? setAskReplace(true) : void confirm())}
-        >
-          {confirmed && !askReplace ? (
-            <RefreshCw size={15} aria-hidden="true" />
-          ) : (
-            <CheckCircle2 size={15} aria-hidden="true" />
-          )}
-          {saving ? "Saving…" : askReplace ? "Replace my route" : "Confirm this route"}
+    <section className={styles.box} aria-label="Save this route">
+      <strong>Keep this route</strong>
+      {askReplace && confirmed ? (
+        <p>
+          <b>{confirmed.title}</b> is in My route now. This route will take its place. The ticks you made there stay
+          saved.
+        </p>
+      ) : (
+        <p>It will wait for you in My route on every device.</p>
+      )}
+      {message && (
+        <p className={styles.error} role="alert">
+          {message}
+        </p>
+      )}
+      <button
+        type="button"
+        className="secondary-button"
+        disabled={saving}
+        onClick={() => (confirmed && !askReplace ? setAskReplace(true) : void confirm())}
+      >
+        {saving ? "Saving…" : askReplace ? "Replace my route" : "Save to My route"}
+      </button>
+      {askReplace && (
+        <button type="button" className={styles.keep} onClick={() => setAskReplace(false)}>
+          Keep the old one
         </button>
-      </div>
+      )}
     </section>
   );
 }

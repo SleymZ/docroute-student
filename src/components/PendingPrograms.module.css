@@ -1,100 +1,67 @@
+/* Programmes whose rules are not in force yet: plain text between rules,
+   nothing in a frame. */
 .section {
   display: grid;
-  gap: 12px;
-  margin: 16px 0;
-  padding: 16px;
-  border: 1px solid light-dark(rgba(168, 127, 20, 0.22), rgba(243, 200, 107, 0.22));
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 96% 0, light-dark(rgba(193, 152, 55, 0.08), rgba(243, 200, 107, 0.08)), transparent 38%),
-    light-dark(rgba(242, 249, 253, 0.78), rgba(10, 32, 43, 0.78));
-}
-
-.sectionHeading {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.icon {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid light-dark(rgba(168, 127, 20, 0.2), rgba(243, 200, 107, 0.2));
-  border-radius: 10px;
-  background: light-dark(rgba(193, 152, 55, 0.07), rgba(243, 200, 107, 0.07));
-  color: light-dark(#7a5c10, #f3c86b);
-}
-
-.eyebrow {
-  margin: 0 0 4px;
-  color: light-dark(#7a5c10, #f3c86b);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-}
-
-.lead {
-  margin: 0;
-  color: light-dark(#4c616c, #a6bdca);
-  font-size: 13px;
-}
-
-.card {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid light-dark(#88a5b2, #294b59);
-  border-radius: 12px;
-  background: light-dark(rgba(241, 246, 250, 0.6), rgba(7, 24, 33, 0.6));
-}
-
-.cardHeading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.cardHeading > div {
-  display: grid;
-  gap: 2px;
+  gap: clamp(30px, 3.6vw, 46px);
   min-width: 0;
 }
 
-.cardHeading strong {
-  color: light-dark(#22211d, #f5f3ee);
-  font-size: 16px;
-  font-weight: 700;
+.intro h2 {
+  margin: 0;
+  font-size: var(--h2);
 }
 
-.cardHeading span {
-  color: light-dark(#4a6876, #8fb0be);
-  font-size: 12px;
+.intro p {
+  max-width: 66ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
 }
 
-.badge {
-  flex: 0 0 auto;
-  padding: 5px 9px;
-  border-radius: 999px;
-  background: light-dark(rgba(193, 152, 55, 0.1), rgba(243, 200, 107, 0.1));
-  color: light-dark(#7a5c10, #f3c86b) !important;
-  font-size: 10px !important;
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 3px solid var(--rule);
+}
+
+.group > header h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: max(1.25, var(--lead));
+}
+
+.group > header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .scope {
-  margin: 0;
-  color: light-dark(#0e707e, #79ddef);
-  font-size: 12px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.status strong {
+  margin-right: 8px;
+  color: var(--warn);
+  font-weight: 700;
 }
 
 .programs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -102,193 +69,124 @@
 
 .programs li {
   display: grid;
-  gap: 2px;
-  padding: 9px 11px;
-  border: 1px solid light-dark(rgba(68, 107, 123, 0.18), rgba(132, 184, 206, 0.18));
-  border-radius: 10px;
-}
-
-.programs strong {
-  color: light-dark(#273133, #dbe7ea);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.programs span {
-  color: light-dark(#4a6876, #8fb0be);
-  font-size: 11px;
-}
-
-.note {
-  margin: 0;
-  color: light-dark(#38474d, #c2d3db);
-  font-size: 13px;
-}
-
-.sources {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sources li {
-  display: grid;
   gap: 1px;
 }
 
-.sources a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: light-dark(#1a6f7b, #8cdae7);
-  font-size: 12px;
-  text-decoration: none;
+.programs strong {
+  font-size: 17px;
+  font-weight: 700;
 }
 
-.sources a:hover {
-  text-decoration: underline;
+.programs span {
+  color: var(--muted);
+  font-size: 15px;
 }
 
-.sources small {
-  color: light-dark(#486976, #6f919f);
-  font-size: 10px;
+.note {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
 }
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 13px;
-  border: 1px solid light-dark(#7e9ca9, #365a69);
-  border-radius: 10px;
-  color: light-dark(#1a6f7b, #8cdae7);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.link:hover {
-  border-color: light-dark(#2896a7, #79ddef);
-}
-
-.previous {
-  display: block;
-  padding: 10px 12px;
-  border: 1px solid light-dark(rgba(68, 107, 123, 0.28), rgba(132, 184, 206, 0.24));
-  border-radius: 10px;
-  background: light-dark(rgba(255, 255, 255, 0.55), rgba(4, 18, 26, 0.45));
-}
-
+/* The rules themselves: open on the page of the university, folded in lists. */
 .previous summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  width: fit-content;
   min-height: 32px;
-  color: light-dark(#1a6f7b, #8cdae7);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
   cursor: pointer;
 }
 
-.previous[open] > summary {
-  margin-bottom: 10px;
+.previous > div {
+  display: grid;
+  gap: 24px;
+  margin-top: 14px;
 }
 
-.previousWarning {
-  margin: 0 0 10px;
-  padding: 9px 11px;
-  border-left: 3px solid light-dark(#a87f14, #f3c86b);
-  border-radius: 6px;
-  background: light-dark(rgba(193, 152, 55, 0.1), rgba(243, 200, 107, 0.08));
-  color: light-dark(#3d3420, #ece2c8);
-  font-size: 13px;
-  line-height: 1.45;
+/* The one tinted thing here: it must be read before the dates under it. */
+.warning {
+  max-width: 78ch;
+  margin: 0;
+  padding: 13px 16px;
+  border-radius: 8px;
+  background: var(--tint-warn);
+  color: var(--warn);
+  font-size: 15.5px;
+  line-height: 1.5;
 }
 
 .facts {
   display: grid;
-  gap: 8px;
-  margin: 0 0 10px;
+  margin: 0;
+  border-top: 1px solid var(--border);
 }
 
-.facts div {
+.facts > div {
   display: grid;
-  grid-template-columns: minmax(130px, 180px) 1fr;
-  gap: 4px 12px;
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr);
+  gap: 4px 26px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .facts dt {
-  color: light-dark(#273133, #dbe7ea);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .facts dd {
+  max-width: 66ch;
   margin: 0;
-  color: light-dark(#38474d, #c2d3db);
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-.programRules {
+.sources {
   display: grid;
-  gap: 8px;
-  margin: 0 0 10px;
+  gap: 7px;
+  margin: 0;
   padding: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
   list-style: none;
 }
 
-.programRules li {
-  display: grid;
-  gap: 2px;
-  padding: 9px 11px;
-  border: 1px solid light-dark(rgba(68, 107, 123, 0.18), rgba(132, 184, 206, 0.18));
-  border-radius: 10px;
+.sources a {
+  margin-right: 5px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.programRules strong {
-  color: light-dark(#273133, #dbe7ea);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.programRules span {
-  color: light-dark(#38474d, #c2d3db);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-@media (max-width: 560px) {
-  .facts div {
-    grid-template-columns: 1fr;
-  }
+.sources svg {
+  display: inline;
+  margin-left: 5px;
+  vertical-align: -1px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px 22px;
+  margin: 0;
 }
 
-.pathButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 15px;
-  border-radius: 10px;
-  background: light-dark(#1a6f7b, #8cdae7);
-  color: light-dark(#ffffff, #06212a);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
+.actions a:not([class]) {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.pathButton:hover {
-  background: light-dark(#14596a, #a9e7f2);
+@media (max-width: 620px) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

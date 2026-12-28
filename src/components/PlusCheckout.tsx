@@ -43,7 +43,7 @@ export function PlusCheckout({ price, ordersUrl }: { price: string | null; order
           <Sparkles size={16} aria-hidden="true" /> You have Plus. Every step, date and export is open.
         </p>
         <div className={styles.row}>
-          <Link href="/home" className={storyStyles.primary}>
+          <Link href="/" className={storyStyles.primary}>
             Go to my routes
           </Link>
           <Link href="/account" className={storyStyles.secondary}>
