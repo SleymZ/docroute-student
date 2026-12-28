@@ -390,11 +390,14 @@
   align-items: center;
   gap: 4px 14px;
   padding: 22px 18px 18px 14px;
-  border-left: 1px solid var(--wall-line);
+}
+
+/* Three houses wall to wall: a hairline where two of them meet. */
+.pick + .pick .house {
+  box-shadow: inset 1px 0 var(--wall-line);
 }
 
 .pick:first-child .house {
-  border-left: 0;
   border-radius: 12px 0 0 12px;
 }
 
@@ -630,12 +633,11 @@
     grid-template-rows: none;
   }
 
-  .house,
   .pick:first-child .house,
-  .pick:last-child .house {
+  .pick + .pick .house {
     grid-template-columns: 112px minmax(0, 1fr);
-    border-left: 0;
     border-radius: 12px;
+    box-shadow: none;
   }
 
   .about,
