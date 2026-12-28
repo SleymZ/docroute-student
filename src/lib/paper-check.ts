@@ -126,33 +126,35 @@ export function checkPath(plan: { from: string; to: string; purpose: MovePurpose
 /** Slovakia asks the other EU countries for their records itself. */
 export const recordIsShared = (to: FilingCountry, country: string) => to === "SK" && isEuMember(country);
 
+/** The United States have records of the states and one federal record;
+ *  Slovakia takes only the federal one. About its apostille the official pages
+ *  disagree (read 2026-12-28): the migration centre and the US embassy in
+ *  Bratislava write that it is not needed, the Slovak embassy in Washington
+ *  that every federal document needs one. So it stays on the list, and the
+ *  embassy is asked first. */
+const federalRecord =
+  "It has to be the federal record from the FBI: a record of one state is not enough. Allow about 13 weeks. Official sources disagree on whether it needs an apostille, so ask the embassy before you pay for one.";
+
 function records(query: FilingQuery, lived: readonly string[]): Paper[] {
   const base = query.to === "SK" ? sk.record : cz.record;
-  const own: Paper = {
+  const issued = (country: string, text: string): Paper => ({
     ...base,
-    id: `record:${query.from}`,
-    country: query.from,
-    ...(query.to === "SK" && query.from === "US"
-      ? {
-          text: "The federal record from the FBI: a record of one state is not enough. Allow about 13 weeks. It needs no apostille.",
-          stamp: false,
-        }
-      : {}),
-  };
+    id: `record:${country}`,
+    country,
+    text,
+    ...(query.to === "SK" && country === "US" ? { note: federalRecord } : {}),
+  });
   const others = [...new Set(lived)]
     .filter((country) => country !== query.from && country !== query.to && !recordIsShared(query.to, country))
-    .map(
-      (country): Paper => ({
-        ...base,
-        id: `record:${country}`,
+    .map((country) =>
+      issued(
         country,
-        text:
-          query.to === "SK"
-            ? "You lived there for more than 90 days within six months in the last three years."
-            : "You lived there for more than six months in total in the last three years.",
-      }),
+        query.to === "SK"
+          ? "You lived there for more than 90 days within six months in the last three years."
+          : "You lived there for more than six months in total in the last three years.",
+      ),
     );
-  return [own, ...others];
+  return [issued(query.from, base.text), ...others];
 }
 
 const noRecord: ReadonlySet<FilingWho> = new Set(["pupil", "child"]);

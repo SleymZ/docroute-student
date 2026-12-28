@@ -157,11 +157,20 @@ test("records: every country of the last three years, but Slovakia asks the EU i
     buildFolder(item, lived).map(({ id }) => id).filter((id) => id.startsWith("record"));
   assert.deepEqual(ids(query(), ["PL", "TR", "TR", "UA", "SK"]), ["record:UA", "record:TR"]);
   assert.deepEqual(ids(query({ to: "CZ" }), ["PL", "TR", "CZ"]), ["record:UA", "record:PL", "record:TR"]);
-  // The FBI record needs no apostille; a record of another country does.
-  const american = buildFolder(query({ from: "US" }), ["TR"]);
-  assert.equal(paper(american, "record:US").stamp, false);
-  assert.equal(paper(american, "record:TR").stamp, true);
-  assert.equal(paper(buildFolder(query({ from: "US", to: "CZ" })), "record:US").stamp, true);
+});
+
+test("a record from the United States is the federal one, whoever applies", () => {
+  const citizen = paper(buildFolder(query({ from: "US" }), ["TR"]), "record:US");
+  const resident = paper(buildFolder(query({ from: "KZ" }), ["US"]), "record:US");
+  assert.match(citizen.note ?? "", /FBI/);
+  assert.equal(resident.note, citizen.note);
+  // Official pages disagree on its apostille: it stays on the list, and
+  // "The embassy does not need it" is one of the answers.
+  assert.equal(citizen.stamp, true);
+  assert.equal(resident.stamp, true);
+  assert.match(resident.text, /^You lived there/);
+  assert.equal(paper(buildFolder(query({ from: "KZ" }), ["TR"]), "record:TR").note, undefined);
+  assert.equal(paper(buildFolder(query({ from: "US", to: "CZ" })), "record:US").note, undefined);
 });
 
 test("the stamp follows the country that issued the paper", () => {

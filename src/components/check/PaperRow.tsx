@@ -61,7 +61,15 @@ export function PaperRow({
             <ExternalLink size={14} aria-hidden="true" />
           </a>
         </p>
-        <p>{paper.text}</p>
+        <p>
+          <span>{paper.text}</span>
+          {paper.note ? (
+            <>
+              {" "}
+              <span>{paper.note}</span>
+            </>
+          ) : null}
+        </p>
 
         {state.skip ? null : state.have ? (
           <div className={styles.fields}>

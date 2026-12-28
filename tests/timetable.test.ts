@@ -5,6 +5,8 @@ import { test } from "node:test";
 
 import { slovakiaResidenceRules } from "@/data/slovakia-residence";
 import { slovakiaWorkRules } from "@/data/slovakia-work";
+import { verifiedPrograms } from "@/data/verified-programs";
+import { upcomingFacultyDeadlines } from "@/lib/deadline-list";
 import { legalisationFor } from "@/lib/legalisation";
 import { countryGuides } from "@/lib/residence/country-guides";
 import { buildCzechiaRoute, planCzechiaDeadlines } from "@/lib/residence/czechia";
@@ -25,6 +27,7 @@ import {
   parseTimetableQuery,
   stopState,
   studyWindow,
+  studyPlanPath,
   timetableDestinations,
   timetableParams,
   type Stop,
@@ -297,4 +300,15 @@ test("every answer is sent with the form when scripts are off", () => {
   for (const name of ['name="on"', 'name="for"', 'name="to"', 'name="field"']) assert.ok(planner.includes(name), name);
   // The picker is drawn by a script, so a plain list of passports comes first.
   assert.ok(planner.indexOf('<select name="from"') > 0 && planner.indexOf('<select name="from"') < planner.indexOf('type="hidden" name="from"'));
+});
+
+test("a row of the deadlines leads to the plan of its own field of study", () => {
+  const asOf = "2026-12-28";
+  const rows = upcomingFacultyDeadlines(verifiedPrograms, asOf);
+  assert.ok(rows.some((row) => row.countryCode === "SK" && row.category === "Medicine"));
+  for (const row of rows) {
+    const link = new URL(studyPlanPath(row.countryCode, row.category), "https://example.test");
+    const plan = parseTimetableQuery(link.searchParams, asOf, { from: "KZ" });
+    assert.deepEqual([plan.to, plan.purpose, plan.field, link.hash], [row.countryCode, "study", row.category, "#plan"], row.faculty);
+  }
 });

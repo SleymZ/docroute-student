@@ -19,6 +19,7 @@ import {
 } from "@/lib/deadline-list";
 import { flagSrc } from "@/lib/flags";
 import { pageMetadata } from "@/lib/page-metadata";
+import { studyPlanPath } from "@/lib/timetable";
 import { daysText, fullDay, shortDay } from "@/lib/timetable-format";
 
 import styles from "./Deadlines.module.css";
@@ -61,12 +62,6 @@ function filterHref(country: string | null, field: string | null) {
   if (field) params.set("field", field);
   const query = params.toString();
   return query ? `/deadlines?${query}` : "/deadlines";
-}
-
-/** The timetable for this country and field: the papers after admission. */
-function timetableHref(row: FacultyDeadline) {
-  const field = Object.entries(FIELD_SLUGS).find(([, name]) => name === row.category)?.[0];
-  return `/?${new URLSearchParams({ to: row.countryCode, for: "study", ...(field ? { field } : {}) })}`;
 }
 
 function Row({ row, locale }: { row: FacultyDeadline; locale: Locale }) {
@@ -112,7 +107,7 @@ function Row({ row, locale }: { row: FacultyDeadline; locale: Locale }) {
         </ul>
       </div>
       <div className={styles.links}>
-        <Link href={timetableHref(row)}>Dates for the other papers</Link>
+        <Link href={studyPlanPath(row.countryCode, row.category)}>Dates for the other papers</Link>
         <a href={row.applicationUrl} target="_blank" rel="noopener noreferrer">
           Official page <ArrowUpRight size={15} aria-hidden="true" />
         </a>

@@ -143,12 +143,31 @@ Home, countries, find my country, top 100 and the check at 390 px: nothing wider
 than the screen, no missing pictures, no errors in the console. The pages of a
 signed-in person were not opened there.
 
+**After the review of #133** (Codex, 2026-12-28): two findings, both right.
+
+- "Dates for the other papers" on the page of deadlines sent the short name of
+  the field ("medicine"), which the plan does not know, so the plan showed the
+  dates of all faculties. Now `studyPlanPath` in `src/lib/timetable.ts` writes
+  the link; a test walks every row.
+- In the check of the papers a criminal record from the United States had its
+  own rules only for a US passport, not for people who had lived there. Now the
+  country that issues the paper decides. The official pages also disagree about
+  its apostille: the migration centre (`mic.iom.sk`, 23 July 2026) and the US
+  embassy in Bratislava write that it is not needed, the Slovak embassy in
+  Washington that every federal document needs one. The check used to say "It
+  needs no apostille"; now it says that sources disagree and to ask the embassy.
+
+521 tests pass, the build and `test:ssr` too.
+
 **Open**: the Czech information portal (`ipc.gov.cz`) did not open from this
 machine on 2026-12-28; the Czech rules of the check come from the pages of the
 Foreign Ministry (`mzv.gov.cz`) named in `filing-papers.ts`. Before the check
 is sold it needs a gate on the server (docs/ACCESS.md, "Limits"). Pull request
 #133 (`design/new-look` into `main`) also holds the commits of #131, because the
-look was built on top of `relaunch`: once it is merged, #131 is not needed.
+look was built on top of `relaunch`: once it is merged, #131 is not needed. The
+link check of #133 found 13 official pages that answer 404 (the list is in its
+comment there), three of them in the guides for Switzerland. They are older than
+this branch and need a pull request of their own.
 
 ## New look: a window to Europe (2026-12-24)
 

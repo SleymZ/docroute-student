@@ -178,6 +178,8 @@ export type Paper = {
   thing: SillThing;
   /** What it has to be. */
   text: string;
+  /** What to know about the country that issues it. */
+  note?: string;
   /** Who gives it: an office or bank at home, the new country, yourself. */
   from: "home" | "there" | "you";
   /** How old it may be on the day of filing; null: any age. */

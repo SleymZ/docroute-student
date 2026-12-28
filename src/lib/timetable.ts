@@ -318,6 +318,11 @@ export function timetableParams(query: TimetableQuery): URLSearchParams {
   return params;
 }
 
+/** The plan for studying one field in one country, for links from other
+ *  pages. The field goes by its full name, as the form knows it. */
+export const studyPlanPath = (to: string, field: string) =>
+  `/?${new URLSearchParams({ to, for: "study", field }).toString()}#plan`;
+
 /** Destinations of the form: exact dates first, then checked steps, then
  *  the countries with official links only. */
 export function timetableDestinations(): Array<{ code: string; name: string; coverage: "dates" | "steps" | "links" }> {
