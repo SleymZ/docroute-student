@@ -165,9 +165,11 @@ Foreign Ministry (`mzv.gov.cz`) named in `filing-papers.ts`. Before the check
 is sold it needs a gate on the server (docs/ACCESS.md, "Limits"). Pull request
 #133 (`design/new-look` into `main`) also holds the commits of #131, because the
 look was built on top of `relaunch`: once it is merged, #131 is not needed. The
-link check of #133 found 13 official pages that answer 404 (the list is in its
-comment there), three of them in the guides for Switzerland. They are older than
-this branch and need a pull request of their own.
+link check of #133 found 13 official pages that answered 404. All 13 are replaced
+by the current page of the same office or university in a pull request of its own
+(`claude/xenodochial-cori-b26180`, 2026-12-29), with the facts next to them read
+again: new 2027/28 dates for Florence, Vienna, Vilnius and Malta, and corrected
+rules for TU Delft, Exeter and Innsbruck.
 
 ## New look: a window to Europe (2026-12-24)
 

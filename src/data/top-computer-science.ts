@@ -90,7 +90,7 @@ export const topComputerScience: Record<number, TopComputerScience> = {
   83: {"checkedAt": "2026-10-28", "name": "Grau en Enginyeria Informàtica", "url": "https://www.uab.cat/web/estudiar/llistat-de-graus/informacio-general/enginyeria-informatica-1216708251447.html?param1=1263367146646"},
   84: {"checkedAt": "2026-10-28", "name": "Datalogi (bachelor)", "url": "https://www.sdu.dk/da/uddannelse/bachelor/datalogi"},
   85: {"checkedAt": "2026-10-28", "name": "Angewandte Informatik (B.Sc.)", "url": "https://www.uni-goettingen.de/de/640717.html"},
-  86: {"checkedAt": "2026-11-08", "name": "Matematica – curriculum Computer Science and Artificial Intelligence (Brescia)", "url": "https://www.unicatt.it/en/programmes/undergraduate-and-integrated-degree-programmes/mathematics-brescia/piani-di-studio-2026-27.html", "note": "A curriculum of the mathematics bachelor, not a separate computer science degree."},
+  86: {"checkedAt": "2026-12-29", "name": "Matematica – curriculum Computer Science and Artificial Intelligence (Brescia)", "url": "https://www.unicatt.it/en/corsi/triennale/matematica-brescia/piano-di-studi.html", "note": "A curriculum of the mathematics bachelor, not a separate computer science degree."},
   87: {"checkedAt": "2026-10-28", "name": "BSc Informatik", "url": "https://www.uni-muenster.de/FB10/en/Studium/studiengaenge/bsc_informatik.shtml"},
   88: {"checkedAt": "2026-10-28", "name": "Grado en Ingeniería Informática", "url": "https://www.uv.es/uvweb/college/en/undergraduate-studies/undergraduate-studies-/degree-programmes-offered/degree-computer-engineering-1285846094474/Titulacio.html?id=1285847366789"},
   89: {"checkedAt": "2026-10-28", "name": "Datalogi (bachelor)", "url": "https://www.aau.dk/uddannelser/bachelor/datalogi"},

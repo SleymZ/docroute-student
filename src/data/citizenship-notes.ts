@@ -85,8 +85,8 @@ const sources = {
     id: "ch-sem-visa-list-i",
     title: "ID and visa provisions by nationality, letter I (version of 3 April 2026)",
     publisher: "State Secretariat for Migration SEM",
-    url: "https://www.sem.admin.ch/sem/en/home/publiservice/weisungen-kreisschreiben/visa/liste1_staatsangehoerigkeit/i.html",
-    checkedAt: checked,
+    url: "https://www.sem.admin.ch/en/annex-ch-1-list-1",
+    checkedAt: "2026-12-29",
     authority: "official",
   },
   meaApostille: {
