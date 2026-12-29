@@ -645,8 +645,8 @@ const atBusiness: CountryGuide = {
 
 const checkedDeCh = "2026-11-05";
 
-function srcDeCh(id: string, title: string, publisher: string, url: string): RouteSource {
-  return { id, title, publisher, url, checkedAt: checkedDeCh, authority: "official" };
+function srcDeCh(id: string, title: string, publisher: string, url: string, checkedAt = checkedDeCh): RouteSource {
+  return { id, title, publisher, url, checkedAt, authority: "official" };
 }
 
 const MIIG = "Make it in Germany (Federal Ministry for Economic Affairs and Energy)";
@@ -1056,9 +1056,10 @@ const deBusiness: CountryGuide = {
 
 // ------------------------------------------------------------- Switzerland
 // Checked 2026-11-05 against the State Secretariat for Migration (SEM,
-// pages last modified 5 July 2026 and 22 December 2020) and the federal
-// portal ch.ch. Swiss pages state conditions without fixed amounts; DocRoute
-// adds none. EU/EFTA citizens follow free movement (passport track).
+// pages published 5 July 2026 and 23 December 2020; both moved and were read
+// again at the new addresses on 2026-12-29) and the federal portal ch.ch.
+// Swiss pages state conditions without fixed amounts; DocRoute adds none.
+// EU/EFTA citizens follow free movement (passport track).
 
 const SEM = "State Secretariat for Migration SEM";
 const CHCH = "Swiss Confederation, ch.ch";
@@ -1066,15 +1067,17 @@ const CHCH = "Swiss Confederation, ch.ch";
 const chSources: RouteSource[] = [
   srcDeCh(
     "ch-sem-admission",
-    "Basis for admission to the Swiss employment market (last modification 5 Jul 2026)",
+    "Basis for admission to the Swiss employment market (published 5 Jul 2026)",
     SEM,
-    "https://www.sem.admin.ch/sem/en/home/themen/arbeit/nicht-eu_efta-angehoerige/grundlagen_zur_arbeitsmarktzulassung.html",
+    "https://www.sem.admin.ch/en/basis-for-admission-to-the-swiss-employment-market",
+    "2026-12-29",
   ),
   srcDeCh(
     "ch-sem-procedure",
-    "Procedure for non-EU/EFTA work permits (last modification 22 Dec 2020)",
+    "Procedure for non-EU/EFTA work permits (published 23 Dec 2020)",
     SEM,
-    "https://www.sem.admin.ch/sem/en/home/themen/arbeit/nicht-eu_efta-angehoerige/verfahrensablauf.html",
+    "https://www.sem.admin.ch/en/procedure-en",
+    "2026-12-29",
   ),
   srcDeCh("ch-sem-work-faq", "FAQ: working in Switzerland (last modification 5 Jul 2026)", SEM, "https://www.sem.admin.ch/sem/en/home/themen/arbeit/faq.html"),
   srcDeCh("ch-chch-working", "Working in Switzerland as a foreign national", CHCH, "https://www.ch.ch/en/foreign-nationals-in-switzerland/working-in-switzerland/"),

@@ -47,10 +47,10 @@ const nationalSources: Record<string, Record<LinkedPurpose, RouteSource>> = {
   CH: {
     work: {
       id: "ch-sem-work-non-eu",
-      title: "Working in Switzerland: non-EU/EFTA nationals (last modification 5 Jul 2026)",
+      title: "Working in Switzerland: non-EU/EFTA nationals (published 5 Jul 2026)",
       publisher: "State Secretariat for Migration SEM",
-      url: "https://www.sem.admin.ch/sem/en/home/themen/arbeit/nicht-eu_efta-angehoerige.html",
-      checkedAt: WORK_PORTAL_CHECKED,
+      url: "https://www.sem.admin.ch/en/non-eu-efta-nationals",
+      checkedAt: "2026-12-29",
       authority: "official",
     },
     family: {

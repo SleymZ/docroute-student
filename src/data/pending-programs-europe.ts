@@ -10,6 +10,7 @@ import type { PendingProgramGroup, ReferenceRules } from "@/data/pending-program
 
 const checked = "2026-10-29";
 const rechecked = "2026-10-30";
+const relinked = "2026-12-29"; // pages that had moved, read again at the new address
 
 function source(id: string, title: string, publisher: string, url: string, at = checked): OfficialSource {
   return { id, title, publisher, url, checkedAt: at };
@@ -538,30 +539,30 @@ export const europePendingGroups: readonly PendingProgramGroup[] = [
     category: "Computer Science",
     degreeLevel: "bachelor",
     status: "rules-published",
-    statusNote: publishedNote("The application portal shows 1 July 2027 as the deadline, while the programme page gives 1 May for non-EU applicants (no year): use 1 May to be safe."),
+    statusNote: publishedNote("Applicants from outside the EU/EFTA apply by 1 May 2027. The portal shows 1 July 2027, which is for EU/EFTA citizens and for others who still have days left of a 90-day visa-free stay."),
     programs: [{ programName: "Software Engineering (English)", localProgramName: "Software Engineering" }],
-    sources: [source("vu-lt-se-apply-2027", "Software Engineering: apply (Fall 2027/28)", "Vilnius University", "https://apply.vu.lt/courses/course/145-software-engineering", rechecked)],
+    sources: [source("vu-lt-se-apply-2027", "Software Engineering: apply (Fall 2027/28)", "Vilnius University", "https://apply.vu.lt/courses/course/145-software-engineering", relinked)],
     referenceRules: {
       intake: "2027/28",
-      approvedNote: "Vilnius University application portal for the Fall 2027/28 intake (applications open 1 December 2026).",
+      approvedNote: "Vilnius University admissions announcement, application portal and programme page for the 2027/28 intake (applications opened on 1 December 2026).",
       facts: [
-        { label: "Application deadline", value: "Applications open 1 December 2026. Portal deadline 1 July 2027 (23:59:59 EET); the programme page says 1 May for non-EU/EFTA applicants. Fee €100." },
-        { label: "Requirements", value: "Secondary education (non-EU/EFTA: completed within the last 5 years), motivation letter, possible interview; English B2 (e.g. IELTS Academic 6.0+)." },
-        { label: "Tuition", value: "€4,800 a year on the portal (subject to national rules); the programme page shows €4,560 non-EU." },
+        { label: "Application deadline", value: "Applicants from outside the EU/EFTA: 1 May 2027. EU/EFTA citizens, and others who still have days left of a 90-day visa-free stay: 1 July 2027. Application fee €100." },
+        { label: "Requirements", value: "Secondary education (non-EU/EFTA: completed within the last 5 years), motivation letter, possible interview; English B2 (e.g. IELTS Academic 6.0+). Some non-EU applicants also need the OMPT-A maths test (55% or more)." },
+        { label: "Tuition", value: "€4,800 a year for non-EU students on the programme page; the application portal shows €4,345 (subject to national rules)." },
       ],
       programRules: [{ localProgramName: "Software Engineering", rule: "English-taught bachelor; studies start 1 September 2027." }],
       overview: {
-        applicationDocuments: ["Online application from 1 December 2026 (by 1 May 2027 to be safe), €100.", "Motivation letter and English B2."],
+        applicationDocuments: ["Online application by 1 May 2027 if you are from outside the EU/EFTA, €100.", "Motivation letter and English B2."],
         entranceRequirements: ["Possible interview with the admissions committee."],
-        afterAdmission: ["Tuition about €4,800 a year.", "Start 1 September 2027."],
+        afterAdmission: ["Tuition €4,800 a year for non-EU students.", "Start 1 September 2027."],
       },
       sources: [
-        source("vu-lt-se-apply-2027-ref", "Software Engineering (Fall 2027/28)", "Vilnius University", "https://apply.vu.lt/courses/course/145-software-engineering", rechecked),
-        source("vu-lt-plan-2027", "Plan ahead for 2027/2028 (applications open 1 December 2026)", "Vilnius University", "https://apply.vu.lt/news/new/189-missed-deadline-plan-ahead-20272028", rechecked),
-        source("vu-lt-se-page-ref", "Software Engineering (programme page)", "Vilnius University", "https://www.vu.lt/en/studies/bachelor-studies/software-engineering", rechecked),
+        source("vu-lt-se-apply-2027-ref", "Software Engineering (Fall 2027/28)", "Vilnius University", "https://apply.vu.lt/courses/course/145-software-engineering", relinked),
+        source("vu-lt-admissions-open-2027", "Admissions are open! (deadlines for 2027/2028)", "Vilnius University", "https://apply.vu.lt/news/new/197-admissions-open", relinked),
+        source("vu-lt-se-page-ref", "Software Engineering (programme page)", "Vilnius University", "https://www.vu.lt/en/studies/bachelor-studies/software-engineering", relinked),
       ],
     },
-  }, rechecked),
+  }, relinked),
 
   // ---------------- Ireland ----------------
   group({
@@ -995,30 +996,30 @@ export const europePendingGroups: readonly PendingProgramGroup[] = [
     category: "Computer Science",
     degreeLevel: "bachelor",
     status: "rules-not-published",
-    statusNote: standingNote("Innsbruck lists deadlines for winter 2026/27; its Informatics admission ordinance was suspended for 2026/27."),
+    statusNote: standingNote("Innsbruck lists deadlines for winter 2026/27; it has already suspended the admission procedure for Computer Science for 2027/28."),
     programs: [{ programName: "Computer Science (German)", localProgramName: "Informatik" }],
-    sources: [source("uibk-deadlines", "Application and admission deadlines", "University of Innsbruck", "https://www.uibk.ac.at/en/admission-department/application-and-admission-deadlines/", rechecked)],
+    sources: [source("uibk-deadlines", "Application and admission deadlines", "University of Innsbruck", "https://www.uibk.ac.at/en/admission-department/application-and-admission-deadlines/", relinked)],
     referenceRules: {
       intake: "2026/27",
-      approvedNote: "Innsbruck deadline page for winter 2026/27 and the Informatics admission ordinance (suspended for 2026/27).",
+      approvedNote: "Innsbruck deadline page for winter 2026/27 and its admission procedures page for 2027/28 (Computer Science suspended).",
       facts: [
         { label: "Application deadline", value: "Third-country applicants: application 1 April – 15 May 2026, admission 13 July – 5 September 2026." },
-        { label: "Admission procedure", value: "The ordinance (166 places, self-assessment and written test only if more register; fee up to €100) was suspended for 2026/27." },
+        { label: "Admission procedure", value: "None for Computer Science in 2027/28: the university suspended it (Bulletin of 4 December 2026)." },
         { label: "Language", value: "Taught in German, 6 semesters / 180 ECTS; language certificates required." },
       ],
       programRules: [{ localProgramName: "Informatik", rule: "German-taught bachelor." }],
       overview: {
         applicationDocuments: ["Application 1 April – 15 May (third countries).", "School certificate and language certificates."],
-        entranceRequirements: ["No admission test in 2026/27 (ordinance suspended)."],
+        entranceRequirements: ["No admission test: the procedure is suspended for 2027/28, as it was for 2026/27."],
         afterAdmission: ["Enrolment by 5 September."],
       },
       sources: [
-        source("uibk-deadlines-ref", "Application and admission deadlines (winter 2026/27)", "University of Innsbruck", "https://www.uibk.ac.at/en/admission-department/application-and-admission-deadlines/", rechecked),
-        source("uibk-informatik-ordinance", "Admission procedure BA Informatik (ordinance)", "University of Innsbruck", "https://www.uibk.ac.at/zentraler-rechtsdienst/richtlinien-und-verordnungen-des-rektorats/studienrecht/aufnahmeverfahren-ba-informatik.html", rechecked),
-        source("uibk-cs-programme", "Computer Science (BA)", "University of Innsbruck", "https://www.uibk.ac.at/en/programmes/ba-computer-science/", rechecked),
+        source("uibk-deadlines-ref", "Application and admission deadlines (winter 2026/27)", "University of Innsbruck", "https://www.uibk.ac.at/en/admission-department/application-and-admission-deadlines/", relinked),
+        source("uibk-admission-procedures-2027", "Admission procedures for 2027/2028 (Computer Science suspended)", "University of Innsbruck", "https://www.uibk.ac.at/en/college-service-center/admission-procedures/", relinked),
+        source("uibk-cs-programme", "Computer Science (BA)", "University of Innsbruck", "https://www.uibk.ac.at/en/programmes/ba-computer-science/", relinked),
       ],
     },
-  }, rechecked),
+  }, relinked),
   group({
     id: "plus-informatik-bsc-2027",
     universityId: "2f0a07a4fa79ef057e01",
@@ -1237,27 +1238,30 @@ export const europePendingGroups: readonly PendingProgramGroup[] = [
     city: "Msida",
     category: "Computer Science",
     degreeLevel: "bachelor",
-    status: "rules-not-published",
-    statusNote: standingNote("The course page is for the 2026/27 intake."),
+    status: "rules-published",
+    statusNote: publishedNote("If you need a visa for Malta, apply by 1 July 2027."),
     programs: [{ programName: "Computing Science (Honours)", localProgramName: "B.Sc. (Hons) Computing Science" }],
-    sources: [source("um-cs-2026", "B.Sc. (Hons) Computing Science (2026/7)", "University of Malta", "https://www.um.edu.mt/courses/overview/ubschicgcft-2026-7-o/", rechecked)],
+    sources: [source("um-cs-2027", "B.Sc. (Hons) Computing Science (2027/8)", "University of Malta", "https://www.um.edu.mt/courses/overview/ubschicgcft-2027-8-o/", relinked)],
     referenceRules: {
-      intake: "2026/27",
-      approvedNote: "Course overview for the 2026/27 intake.",
+      intake: "2027/28",
+      approvedNote: "Course overview (2027/8) and the university's dates page for the October 2027 intake.",
       facts: [
         { label: "Entry", value: "Two Advanced Level passes at grade C or better (one in Pure Mathematics) plus an Intermediate pass, or international equivalents." },
-        { label: "Application deadline", value: "Varies by intake; apply early if you need a visa." },
+        { label: "Application deadline", value: "October 2027 intake: 1 July 2027 (14:00) for non-EU applicants who need a visa, otherwise 21 July 2027 (14:00)." },
         { label: "Tuition", value: "€10,800 a year (non-EU)." },
       ],
       programRules: [{ localProgramName: "B.Sc. (Hons) Computing Science", rule: "3 years, 180 ECTS." }],
       overview: {
-        applicationDocuments: ["Online application (deadline per intake)."],
+        applicationDocuments: ["Online application by 1 July 2027 if you need a visa, otherwise by 21 July 2027."],
         entranceRequirements: ["A-level-equivalent maths."],
         afterAdmission: ["€10,800 a year (non-EU)."],
       },
-      sources: [source("um-cs-2026-ref", "B.Sc. (Hons) Computing Science", "University of Malta", "https://www.um.edu.mt/courses/overview/ubschicgcft-2026-7-o/", rechecked)],
+      sources: [
+        source("um-cs-2027-ref", "B.Sc. (Hons) Computing Science (2027/8)", "University of Malta", "https://www.um.edu.mt/courses/overview/ubschicgcft-2027-8-o/", relinked),
+        source("um-dates-2027", "Dates and deadlines (October 2027 intake)", "University of Malta", "https://www.um.edu.mt/study/datesdeadlines/", relinked),
+      ],
     },
-  }, rechecked),
+  }, relinked),
   group({
     id: "bocconi-bai-bsc-2027",
     universityId: "d0534debd9abbca9fd10",
